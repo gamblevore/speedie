@@ -754,6 +754,7 @@ JB_CP_LowerCase
 JB_CP_Render
 JB_CPath_ReadAll
 JB_CakeVM_Load
+JB_CakeVM_SetBreakLevel
 JB_CharSet_SyntaxAccess
 JB_ClassData_CreateLayerAndUse
 JB_Class_DefaultLayer
