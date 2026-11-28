@@ -130,7 +130,16 @@ dylib libXML (XML)
 	
 
 	
-	
+...
+
+Even More future plan.
+
+I could make the entire system replace the "compile_linking" thing, and needing cpp_func all over the place.
+
+Maybe rename this to 'library' from 'dylib', and rename 'syntax DylibFail' to 'dynamic'.
+
+So... if the thing is "dynamic", we load the lib dynamically, otherwise load it at link-time. And Cake is always
+dynamic. This lets us get more speed on C++ compiles.
 
 	
 */

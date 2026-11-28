@@ -76,3 +76,5 @@ main  (|file.existing| xml_file)
 	libxml.xmlFreeDoc(doc)
 	libxml.xmlCleanupParser()
 
+
+unfinished // disables unused warnings!
