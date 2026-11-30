@@ -79,19 +79,23 @@ function @scclass.NewLibrary (CollectFunc)
 	|| arg = node.arg$
 	require arg.Find(@tmp, "cpp_func", true)
 
-	|| Normal = node ~= "library"
 	|| paths = libname.next
 	require paths.ExpectString
 
-	if Options.ModeCpp and normal	/// Hmmm... well... now what? its not really a struct is it.
-									/// if it becomes a module here, and a struct in cake, that will make user-funcs added
-									/// start to fail. Or not? Maybe not. Lets try.
-		Compiler.Dylibs <~ paths
-		arg <~ paths
-		paths.Type = @sheb
-		return scmodule.NewModule(node, name_space, errplace)
-		
-		
+	|| LibType = libname.name
+	if node ~= "library"
+		if Options.ModeCpp or compiler.InPerry
+			// if we are in perry, we just want it to do whatever it was meant to do.
+			// and "library" even in cake, should behave as library module.
+			
+			/// Hmmm... well... now what? its not really a struct is it.
+			/// if it becomes a module here, and a struct in cake, that will make user-funcs added
+			/// start to fail. Or not? Maybe not. Lets try.
+			Compiler.Dylibs <~ paths
+			arg <~ paths
+			paths.Type = @sheb
+			return scmodule.NewModule(node, name_space, errplace)
+		LibType = libType + "_"		
 
 	using node
 	|| bra = @bra.msg
@@ -104,7 +108,7 @@ function @scclass.NewLibrary (CollectFunc)
 // but even then... man IDK.
 	
 	|| tmp = macro.TmpPrms
-	tmp <~ @thg + libname.name
+	tmp <~ @thg + LibType
 	tmp <~ paths
 	tmp <~ arg.Dylibfuncs
 	arg.AppendMacro(macros.DylibModule, tmp)
@@ -112,17 +116,17 @@ function @scclass.NewLibrary (CollectFunc)
 	if paths in node // oof
 		paths.remove // macro behaviour needs cleanup. (^^^ above note)
 
+	if (node ~= "library")
+		|| NewDot = «dot "new" // overcomplex. let them make it.
+			«thg (LibType) »
+			«prm »
+		»
+		
+		|| Rel = NewEqRel(@thg + Libname.name, newdot)
+		|| D = NewDecl(LibType, rel)
+		Compiler.AppInitGlobals <~ D
 
-//	|| NewDot = «dot "New" // overcomplex. let them make it.
-//		«thg (name2) »
-//		«prm »
-//	»
-//	
-//	|| Rel = NewEqRel(@thg + name, newdot)
-//	|| D = NewDecl(name2, rel)
-//	Compiler.AppInitGlobals <~ D
-	
-
+	LibName.name = LibType
 	|| struct = NewStruct(node, name_space, errplace)
 	node.name = "struct"
 	return struct

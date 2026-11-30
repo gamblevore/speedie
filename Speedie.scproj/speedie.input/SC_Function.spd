@@ -24,7 +24,7 @@ datatype FunctionType (uint)
 		AlreadyExported
 		Render
 		FlowDisabled
-		ExternalLib
+		ExternalLib // remove this? Or at laest... remove old uses, should only use the sharedlib use now.
 		CantInline
 		OptInline
 		LinkInline
@@ -36,7 +36,7 @@ datatype FunctionType (uint)
 		Cpp
 		UsedByASM
 		Dylib		// Loaded at runtime. Perhaps at the users request, or auto-generated.
-		SharedLib	// Loaded at link time, only accessed via C++ // isnt this the same as external lib?
+		SharedLib	// we are using externallib instead?
 		
 		
 		NoExport = LinkInline + Disabled + InitFunc
@@ -1971,6 +1971,9 @@ function SCFunction.Init_Sub (|message| node, |SCNode| name_space)
 	.ParseName( node )
 
 	if name_space
+		if name_space isa SCModule
+			if name_space.IsExternalLib
+				is SharedLib
 		if name_space is EmbeddedOnly
 			self|scnode| is EmbeddedOnly
 		if name_space is LibInternalAll

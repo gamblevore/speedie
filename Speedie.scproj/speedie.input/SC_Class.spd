@@ -1034,7 +1034,7 @@ module
 				cls.TypeInfo = DataTypeCode._voidptr
 		cls.ASMTypeInfo = cls.TypeInfo
 		cls.IsRole = (node ~= "role")|int|
-		(cls is dylib) = (node ~= "dylib")
+		(cls is dylib) = (node ~= "dylib" or "library")
 
 		cls.loadlinkage
 		Compiler.ClassList <~ cls

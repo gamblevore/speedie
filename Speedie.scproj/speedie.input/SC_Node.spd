@@ -413,7 +413,7 @@ function SCFunction.FoundOneCpp (|string| n, |bool|)
 		.IsCppInBuilt = 2 // speedie will turn these into ASM isntructions
 		return true
 	
-	if n == "cpp_libwrapper"
+	if n == "cpp_libwrapper" // remove this?
 		.NoAutoComplete = 1
 		Is ExternalLib
 		return true
@@ -799,7 +799,7 @@ function SCObject.RehomeExport (|bool|)
 function scobject.NameConflict (|SCObject| Old, |string| name)
 	opt norefcounts
 	|| msg = "Name conflict: " + name
-	error ( .source,   msg)
+/	error ( .source,   msg)
 	|| e = stderr.lasterror 
 		(e is dontstrip)
 	error (old.source, msg)
@@ -1034,7 +1034,7 @@ function DontRemove (CollectFunc)
 dispatch RootCollectTable (CollectFunc)
 	+'function'				SCFunction.NewFunc
 	+'api'					SCFunction.NewFunc
-	+'cpp_libwrapper'		SCFunction.NewCppWrapper
+	+'cpp_libwrapper'		SCFunction.NewCppWrapper // remove this? Only used for debugging speedie from perry. we have the library/dylib feature now
 	+'cpp_func'				SCFunction.NewCppWrapper
 	+'cpp_nothing'			SCFunction.NewCppWrapper
 	+'helper'				SCFunction.NewHelper
@@ -1089,7 +1089,7 @@ dispatch ClsCollectTable (CollectFunc)
 	+'iterator'				SCIterator.NeuIter
 	+'syx'					SCFunction.NeuSyx				// jeebox specific
 	+'cpp_func'				SCFunction.NewCppWrapper
-	+'cpp_libwrapper'		SCFunction.NewCppWrapper
+	+'cpp_libwrapper'		SCFunction.NewCppWrapper		// remove this? Only used for debugging speedie from perry. we have library/dylib now.
 	+'prototype'			SCFunction.NewProtoType
 	+'syntax'				SCClass.LoadSyntax
 	+'operator'				SCClass.LoadSyntax

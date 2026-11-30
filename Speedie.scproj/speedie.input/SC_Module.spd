@@ -102,7 +102,9 @@ function SafeName (|string|)
 
 function LoadModule (|Message| node)
 	opt norefcounts
-	.IsExternalLib = node ~= "library"
+	if node ~= "library"
+		.IsExternalLib = true
+		node.name = "module"
 	
 	node.obj = self
 	|| NameMsg = node.first
