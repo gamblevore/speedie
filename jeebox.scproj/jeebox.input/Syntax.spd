@@ -131,7 +131,7 @@ class SyntaxObj
 		cpp_part Fn
 	visible			true
 
-	|fpMsgRender|			RenderAddr // shouldn't change after creation
+	|fpMsgRender|			RenderAddr						// shouldn't change after creation
 	|fpMsgExport|			ExportAddr
 	|String|				Name
 	|String|				FullName

@@ -87,10 +87,6 @@ function @scclass.NewLibrary (CollectFunc)
 		if Options.ModeCpp or compiler.InPerry
 			// if we are in perry, we just want it to do whatever it was meant to do.
 			// and "library" even in cake, should behave as library module.
-			
-			/// Hmmm... well... now what? its not really a struct is it.
-			/// if it becomes a module here, and a struct in cake, that will make user-funcs added
-			/// start to fail. Or not? Maybe not. Lets try.
 			Compiler.Dylibs <~ paths
 			arg <~ paths
 			paths.Type = @sheb
@@ -116,8 +112,8 @@ function @scclass.NewLibrary (CollectFunc)
 	if paths in node // oof
 		paths.remove // macro behaviour needs cleanup. (^^^ above note)
 
-	if (node ~= "library")
-		|| NewDot = «dot "new" // overcomplex. let them make it.
+	if node ~= "library"
+		|| NewDot = «dot "new"
 			«thg (LibType) »
 			«prm »
 		»
@@ -157,7 +153,7 @@ function scfunction.ProtectGlobals
 	// done after the nil-checker, so we know what this func returns.
 	opt norefcounts
 	|| tocopy = Compiler.AppInitTest.find("NilChecking")
-	tocopy = tocopy.first #require
+	tocopy = tocopy.first						#require
 	
 	|| arg = .SourceArg
 	for rel.flat in arg
