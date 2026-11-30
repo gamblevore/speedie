@@ -406,8 +406,7 @@ class XVar (list)
 
 		|| C = .type
 		if !C and !type
-			|| T = .DataType ||| datatypecode.Numeric
-			T.Render(Fs)
+			.DataType.Render(Fs)
 			return
 		
 		require C
