@@ -7,7 +7,7 @@ main
 	expect (inpath!=outpath)				("InPath = OutPath??")
 	|| b		= inpath.file.Readall(1GB, true)	#require
 	if b.isjbin
-		OutPath ?= inpath.trimext.UniqueFile
+		OutPath ?= inpath.trimext + ".out"
 		expect (outpath) ("Can't make a unique file path at: " + inpath)
 	  else
 		Outpath ?= inpath + ".jbin"
