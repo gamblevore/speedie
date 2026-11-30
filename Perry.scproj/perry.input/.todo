@@ -2,7 +2,6 @@
 
 							/// Get perry ASMing ///
 
-* int8 instead of bool. (why not byte even)
 * Chained obj destructor bug in branch_test.spd
 	* cake crashing a lot
 
