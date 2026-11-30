@@ -44,9 +44,13 @@ bool JB_dylib_Open (JB_Dylib* Self, JB_String* Path, int Mode) {
 	JB_dylib_Close(Self);
 	auto R = dlopen(tmp, Mode);
 	Self->_handle = R;
-	Dl_info* Info = (Dl_info*)(&Buffer[0]);
-	dladdr(R, Info);
-	JB_SetRef(Self->_LibPath, JB_StrC(Info->dli_fname));
+//	if (R) {  /// does not work reliably
+//		Dl_info Info = {};
+//		int Err = dladdr(R, &Info);
+//		if (Err) {
+//			JB_SetRef(Self->_LibPath, JB_StrC(Info.dli_fname));
+//		}
+//	}
 	return R;
 }
 
