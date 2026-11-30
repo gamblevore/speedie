@@ -89,6 +89,9 @@ function app.SyntaxAppend (|string| name, |string| type="")
 	
 
 function app.relax (|string| Path, |errorint|)
+	// why am i not using file.relax?? is not not good enough?
+	// if not... I should upgrade it?
+	
 	// sudo keeps forcing speedie/gcc to create files owned by root
 	// which is useless and makes it impossible to actually USE the files.
 	|| Status = .run("chmod", "775", Path)
