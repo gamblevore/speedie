@@ -7,14 +7,12 @@
 
 
 dylib libxml_ `libxml2`
-	// path `libxml2` // this would look better.
 	cpp_func xmlReadFile			(|cstring| path, |?&nil| IDK, |int| Flags,  |?&xmlDocument|)
 	cpp_func xmlDocGetRootElement	(|&xmlDocument| doc, |&xmlNode|)
 	cpp_func xmlFreeDoc				(|&xmlDocument| doc)
 	cpp_func xmlCleanupParser
 
 || libxml = libxml_.new
-
 
 
 datatype xmlNodeType (Byte)
