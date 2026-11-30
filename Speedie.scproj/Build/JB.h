@@ -1327,6 +1327,7 @@ struct SCModule_Behaviour: SCBetterNode_Behaviour {
 };
 
 JBClass ( SCModule , SCBetterNode , 
+	bool IsExternalLib;
 	bool IsImport;
 	bool Inited;
 	int ModuleNum;
@@ -1336,8 +1337,8 @@ JBClass ( SCModule , SCBetterNode ,
 	Array* Consts;
 	Array* ModGlobals;
 	Message* InitCodeArg;
-	Message* InitVarsArg;
 	SCClass* Cls;
+	Message* InitVarsArg;
 );
 #define JB__App_Usage JB__.App_Usage
 #define JB__App__Conf JB__.App__Conf
@@ -1372,6 +1373,7 @@ extern Message* SC__Comp_AppInitGlobals;
 extern Message* SC__Comp_AppInitTest;
 extern SCModule* SC__Comp_Program;
 extern Array* SC__Comp_ClassList;
+extern Array* SC__Comp_Dylibs;
 extern Array* SC__Comp_ReachedClassTable;
 extern Array* SC__Comp_ModuleList;
 extern Array* SC__Comp_FuncList;
@@ -1497,7 +1499,7 @@ extern Message* SC__Macros_MainArgBasicReq;
 extern Message* SC__Macros_MainArgDefault;
 extern Message* SC__Macros_MainArgArray;
 extern Message* SC__Macros_MainArgNone;
-extern Message* SC__Macros_DylibConstructor;
+extern Message* SC__Macros_DylibModule;
 #define kJB__Math_E (2.7182818284590452353602874713526f)
 #define kJB__Math_iTau (0.15915494309f)
 #define kJB__Math_Phi (1.61803398875f)
@@ -2254,6 +2256,7 @@ extern ASM SC__ASMType_WriteASM[5];
 #define kSC__FunctionType_Cpp ((FunctionType)67108864)
 #define kSC__FunctionType_UsedByASM ((FunctionType)134217728)
 #define kSC__FunctionType_Dylib ((FunctionType)268435456)
+#define kSC__FunctionType_SharedLib ((FunctionType)536870912)
 #define kSC__FunctionType_NoExport ((FunctionType)5243008)
 #define kSC__FunctionType_DontCheckInCakeLib ((FunctionType)4194432)
 #define kSC__FunctionType_ConOrDes ((FunctionType)3)
@@ -2305,11 +2308,11 @@ extern ASM SC__ASMType_WriteASM[5];
 #define kSC__khalai_WhileNeg ((NilCheckMode)801)
 #define kSC__khalai_Active ((NilCheckMode)3)
 extern Array* SC__NilReason_values;
+#define kSC__NilReason_Reading ((uint)0)
 #define kSC__NilReason_Accessing ((uint)1)
 #define kSC__NilReason_Property ((uint)2)
-#define kSC__NilReason_Reading ((uint)3)
-#define kSC__NilReason_Using ((uint)4)
-#define kSC__NilReason_Passing ((uint)5)
+#define kSC__NilReason_Using ((uint)3)
+#define kSC__NilReason_Passing ((uint)4)
 #define kSC__NilState_Failed ((uint)0)
 #define kSC__NilState_Nilish ((uint)1)
 #define kSC__NilState_Realish ((uint)2)
@@ -5838,7 +5841,7 @@ int JB_MzSt__Init_();
 
 
 // JB_DynamicLibrary
-bool JB_dylib_IsOpen(JB_Dylib* Self);
+bool JB_dylib_DylibIsOpen(JB_Dylib* Self);
 
 
 
@@ -10232,7 +10235,7 @@ ErrorInt JB_File_CopyAll(JB_File* Self, JB_String* Dest, bool AttrOnly);
 
 ErrorInt JB_File_DeleteAll(JB_File* Self, bool KeepSelf);
 
-bool JB_File_DirectoryContains(JB_File* Self, JB_String* Path);
+bool SC_File_DirectoryContains(JB_File* Self, JB_String* Path);
 
 bool JB_File_FileExistance(JB_File* Self);
 
@@ -10629,9 +10632,9 @@ SCNode* SC_Class__NeuRole(Message* Node, SCNode* Name_space, Message* ErrPlace);
 
 SCNode* SC_Class__NewDataType(Message* Node, SCNode* Name_space, Message* ErrPlace);
 
-SCNode* SC_Class__NewDylib(Message* Node, SCNode* Name_space, Message* ErrPlace);
-
 SCNode* SC_Class__NewInnerClass(Message* Node, SCNode* Name_space, Message* ErrPlace);
+
+SCNode* SC_Class__NewLibrary(Message* Node, SCNode* Name_space, Message* ErrPlace);
 
 SCNode* SC_Class__NewStruct(Message* Node, SCNode* Name_space, Message* ErrPlace);
 
@@ -10993,8 +10996,6 @@ bool SC_Func__InType(SCNodeType Ty);
 
 JB_String* SC_Func__NameList();
 
-SCNode* SC_Func__NeuLibrary(Message* Node, SCNode* Name_space, Message* ErrPlace);
-
 SCNode* SC_Func__NeuMain(Message* Node, SCNode* Name_space, Message* ErrPlace);
 
 SCNode* SC_Func__NeuSyx(Message* Node, SCNode* Name_space, Message* ErrPlace);
@@ -11196,9 +11197,9 @@ SCNode* SC_Mod__DoInitAfter(Message* Node, SCNode* Name_space, Message* ErrPlace
 
 int SC_Mod__Init_();
 
-SCNode* SC_Mod__NeuModule(Message* Node, SCNode* Name_space, Message* ErrPlace);
-
 SCModule* SC_Mod__NewContainer(JB_String* S);
+
+SCNode* SC_Mod__NewModule(Message* Node, SCNode* Name_space, Message* ErrPlace);
 
 SortComparison SC_Mod__Sorter(SCModule* Self, SCModule* B);
 

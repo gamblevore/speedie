@@ -175,21 +175,15 @@ function SCModule.InitDeclFixer (|message| list)
 	opt norefcounts
 	for msg.fast in list
 		if .InitRootDecl( msg )
-			msg.type = @sheb 
+			msg.type = @sheb
 
 
 function SCModule.CallOurInits (|message| DestVars, |message| DestCode)
 	opt norefcounts
-	debugat 0
-	|| Found = destvars.findnested("libxml").parent.parent.parent
-	|| P2 = Found.parent
-
 	.CallInit(.InitCodeArg, destcode, "InitCode_")
 	|| list = .InitVarsArg.first
 		.InitDeclFixer(list)	
 		.CallInit(list.parent!, destvars, "Init_")
-	
-	if found.parent!=p2
 		
 
 

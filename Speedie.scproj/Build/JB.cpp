@@ -1730,6 +1730,8 @@ int SC_Comp__Init_() {
 		//;
 		JB_SetRef(SC__Comp_ClassList, JB_Array_Constructor0(nil));
 		//;
+		JB_SetRef(SC__Comp_Dylibs, JB_Array_Constructor0(nil));
+		//;
 		JB_SetRef(SC__Comp_ReachedClassTable, JB_Array_Constructor0(nil));
 		//;
 		JB_SetRef(SC__Comp_ModuleList, JB_Array_Constructor0(nil));
@@ -5900,7 +5902,7 @@ int SC_Macros__Init_() {
 		//;
 		JB_SetRef(SC__Macros_MainArgNone, JB_Macro_Constructor(nil, JB_Str_ParseJbin(((JB_LUB[13])), 1073741824), false));
 		//;
-		JB_SetRef(SC__Macros_DylibConstructor, JB_Macro_Constructor(nil, JB_Str_ParseJbin(((JB_LUB[14])), 1073741824), false));
+		JB_SetRef(SC__Macros_DylibModule, JB_Macro_Constructor(nil, JB_Str_ParseJbin(((JB_LUB[14])), 1073741824), false));
 		//;
 	}
 	;
@@ -10111,10 +10113,10 @@ Array* SC_Ext__CreateCompileString(Array* FileList, JB_String* Product, JB_Strin
 	JB_Decr(Cmode);
 	JB_String* Spdroot = JB_File__SpeedieDir(nil);
 	JB_Incr(Spdroot);
-	JB_String* _tmPf5 = JB_Str_Append4(JB_LUB[369], Spdroot, JB_LUB[434], nil);
-	JB_Incr(_tmPf5);
-	SC_Array_AppendWords(Rz, _tmPf5);
-	JB_Decr(_tmPf5);
+	JB_String* _tmPf8 = JB_Str_Append4(JB_LUB[369], Spdroot, JB_LUB[434], nil);
+	JB_Incr(_tmPf8);
+	SC_Array_AppendWords(Rz, _tmPf8);
+	JB_Decr(_tmPf8);
 	SC_Array_AppendWords(Rz, JB_LUB[370]);
 	SC_Array_AppendWords(Rz, JB_LUB[368]);
 	if (JB_Platform__OSX()) {
@@ -10123,25 +10125,46 @@ Array* SC_Ext__CreateCompileString(Array* FileList, JB_String* Product, JB_Strin
 			SC_Array_AppendWords(Rz, JB_LUB[365]);
 			SC_Array_AppendWords(Rz, JB_LUB[387]);
 		}
-		JB_String* _tmPf6 = JB_Str_Append4(JB_LUB[388], Spdroot, JB_LUB[435], nil);
-		JB_Incr(_tmPf6);
-		SC_Array_AppendWords(Rz, _tmPf6);
-		JB_Decr(_tmPf6);
+		JB_String* _tmPf9 = JB_Str_Append4(JB_LUB[388], Spdroot, JB_LUB[435], nil);
+		JB_Incr(_tmPf9);
+		SC_Array_AppendWords(Rz, _tmPf9);
+		JB_Decr(_tmPf9);
 	}
 	JB_Decr(Spdroot);
 	SC_Array_AppendWords(Rz, JB_LUB[391]);
 	SC_Array_AppendWords(Rz, JB_LUB[377]);
 	SC_Array_AppendWords(Rz, JB_LUB[378]);
-	JB_String* _tmPf8 = JB_Platform();
-	JB_Incr(_tmPf8);
-	JB_String* _tmPf7 = SC_Linkage__CombineFlags(_tmPf8);
-	JB_Incr(_tmPf7);
-	JB_Decr(_tmPf8);
-	SC_Array_AppendWords(Rz, _tmPf7);
-	JB_Decr(_tmPf7);
+	JB_String* _tmPf11 = JB_Platform();
+	JB_Incr(_tmPf11);
+	JB_String* _tmPf10 = SC_Linkage__CombineFlags(_tmPf11);
+	JB_Incr(_tmPf10);
+	JB_Decr(_tmPf11);
+	SC_Array_AppendWords(Rz, _tmPf10);
+	JB_Decr(_tmPf10);
 	if (JB_Platform__Lin()) {
 		SC_Array_AppendWords(Rz, JB_LUB[174]);
 	}
+	{
+		Array* _LoopSrcf7 = SC__Comp_Dylibs;
+		JB_Incr(_LoopSrcf7);
+		int _if5 = 0;
+		while (true) {
+			Message* Dylib = ((Message*)JB_Array_Value(_LoopSrcf7, _if5));
+			JB_Incr(Dylib);
+			if (Dylib == nil) {
+				JB_EarlyDecr(Dylib);
+				break;
+			}
+			JB_String* _tmPf12 = JB_Str_OperatorPlus(JB_LUB[688], Dylib->Name);
+			JB_Incr(_tmPf12);
+			JB_Decr(Dylib);
+			SC_Array_AppendWords(Rz, _tmPf12);
+			JB_Decr(_tmPf12);
+			(++_if5);
+		};
+		JB_Decr(_LoopSrcf7);
+	}
+	;
 	SC_Array_AppendWords(Rz, JB_LUB[376]);
 	int Opt = SC__Options_Optimise;
 	bool Aslib = SC__Options_ProjectIsLibrary;
@@ -10201,11 +10224,11 @@ Array* SC_Ext__CreateCompileString(Array* FileList, JB_String* Product, JB_Strin
 	JB_FS_AppendString(_fsf2, Cgcf);
 	JB_Decr(Cgcf);
 	JB_FS_AppendByte(_fsf2, ' ');
-	JB_String* _tmPf9 = JB_FS_GetResult(_fsf2);
-	JB_Incr(_tmPf9);
+	JB_String* _tmPf13 = JB_FS_GetResult(_fsf2);
+	JB_Incr(_tmPf13);
 	JB_Decr(_fsf2);
-	SC_Array_AppendWords(Rz, _tmPf9);
-	JB_Decr(_tmPf9);
+	SC_Array_AppendWords(Rz, _tmPf13);
+	JB_Decr(_tmPf13);
 	if (SC_Linkage__VM()) {
 		SC_Array_AppendWords(Rz, JB_LUB[366]);
 	}
@@ -11817,8 +11840,9 @@ int JB_SP_AppInitSub_() {
 	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1863], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_SCThe__NewInsertion)))));
 	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1654], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_Comp__WrongConf)))));
 	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1676], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_RootCollectTable_crash)))));
-	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1961], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_Mod__NeuModule)))));
-	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1720], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_Class__NewDylib)))));
+	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1961], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_Mod__NewModule)))));
+	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1720], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_Class__NewLibrary)))));
+	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1922], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_Class__NewLibrary)))));
 	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[2176], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_RootCollectTable_static)))));
 	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1636], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_Class__NeuClass)))));
 	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[2207], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_SCTasks__NewTask)))));
@@ -11835,7 +11859,6 @@ int JB_SP_AppInitSub_() {
 	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1746], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_Class__StoreExtendModule)))));
 	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1747], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_RootCollectTable_extends)))));
 	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1941], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_Func__NeuMain)))));
-	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1922], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_Func__NeuLibrary)))));
 	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1850], JB_Wrap_ConstructorVoidPtr(nil, ((void*)((&SC_DontRemove))))));
 	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1673], JB_Wrap_ConstructorVoidPtr(nil, ((void*)((&SC_Base__LoadCppPart))))));
 	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1657], JB_Wrap_ConstructorVoidPtr(nil, ((void*)((&SC_Mod__ConstantCollector))))));
@@ -12423,15 +12446,18 @@ Message* SC_DeclsDefault(Message* Def) {
 
 Message* SC_DefaultStitch(Message* Default, Message* Dcl) {
 	Message* Rz = nil;
-	//using;
-	MessagePosition _usingf0 = ((MessagePosition){});
-	JB_Msg_SyntaxUsing(Dcl, (&_usingf0));
-	Rz = JB_Msg_Msg(Dcl, kJB_SyxRel, nil);
-	JB_Tree_SyntaxAppend(Rz, ((Message*)JB_Tree_Second(Dcl)));
-	JB_Msg_AppendSyx(Rz, kJB_SyxOpp, JB_LUB[500]);
-	JB_Tree_SyntaxAppend(Rz, Default);
-	JB_MsgPos_SyntaxUsingComplete((&_usingf0), Dcl);
-	JB_MsgPos_Destructor((&_usingf0));
+	Message* Second = ((Message*)JB_Tree_Second(Dcl));
+	if (Second) {
+		//using;
+		MessagePosition _usingf0 = ((MessagePosition){});
+		JB_Msg_SyntaxUsing(Dcl, (&_usingf0));
+		Rz = JB_Msg_Msg(Dcl, kJB_SyxRel, nil);
+		JB_Tree_SyntaxAppend(Rz, Second);
+		JB_Msg_AppendSyx(Rz, kJB_SyxOpp, JB_LUB[500]);
+		JB_Tree_SyntaxAppend(Rz, Default);
+		JB_MsgPos_SyntaxUsingComplete((&_usingf0), Dcl);
+		JB_MsgPos_Destructor((&_usingf0));
+	}
 	return Rz;
 }
 
@@ -13778,7 +13804,6 @@ bool SC_Tran_Log(SCFunction* Fn, Message* Node, SCNode* Name_space) {
 		Message* F = ((Message*)JB_List_First(Node));
 		Message* Plat = JB_Msg_Msg(Node, kJB_SyxThg, JB_LUB[2047]);
 		Message* Prm = JB_Msg_Msg(Node, kJB_SyxPrm, nil);
-		JB_DoAt(1);
 		while (true) {
 			Message* P = ((Message*)JB_List_PrevSib(Plat));
 			if ((!P)) {
@@ -18355,12 +18380,9 @@ bool SC_khalai_SyntaxIs(NilCheckMode Self, NilCheckMode Other) {
 }
 
 NilCheckMode SC_khalai_SyntaxIsSet(NilCheckMode Self, NilCheckMode Other, bool Value) {
-	if (Value) {
-		return Self | Other;
-	}
-	 else {
-		return Self & (~Other);
-	}
+	Self = (Self & (~Other));
+	Self = (Self | (Other * Value));
+	return Self;
 }
 
 
@@ -18371,9 +18393,9 @@ bool SC_NilReason_SyntaxIs(uint /*NilReason*/ Self, uint /*NilReason*/ X) {
 int SC_NilReason__Init_() {
 	{
 		Array* _tmPf0 = (JB_Array_Constructor0(nil));
+		JB_Array_Append(_tmPf0, JB_LUB[1205]);
 		JB_Array_Append(_tmPf0, JB_LUB[538]);
 		JB_Array_Append(_tmPf0, JB_LUB[539]);
-		JB_Array_Append(_tmPf0, JB_LUB[1205]);
 		JB_Array_Append(_tmPf0, JB_LUB[1403]);
 		JB_Array_Append(_tmPf0, JB_LUB[1145]);
 		JB_SetRef(SC__NilReason_values, _tmPf0);
@@ -19727,8 +19749,11 @@ void SC_nil_ValueSet(ArchonPurger* Self, NilRecord Dest) {
 NilState SC_nil__Access(Message* Msg, NilCheckMode Test) {
 	Message* Index = SC_Msg_UnBra(((Message*)JB_List_First(((Message*)JB_Tree_Second(Msg)))));
 	SC_nil__FlowJump(Index, 0);
-	int Mode = kSC__NilReason_Accessing * ((JB_Msg_EqualsSyx(Index, kJB_SyxNum)) and (JB_Msg_SyntaxEquals(Index, JB_LUB[461], false)));
-	return SC_nil__UseChildAsReal(Msg, Test, Mode);
+	uint Reason = kSC__NilReason_Reading;
+	if ((!JB_Msg_EqualsSyx(Index, kJB_SyxNum)) or (!JB_Msg_SyntaxEquals(Index, JB_LUB[461], false))) {
+		Reason = kSC__NilReason_Accessing;
+	}
+	return SC_nil__UseChildAsReal(Msg, Test, Reason);
 }
 
 NilState SC_nil__Arel(Message* Msg, NilCheckMode Test) {
@@ -20834,7 +20859,7 @@ int JB_MzSt__Init_() {
 
 
 
-bool JB_dylib_IsOpen(JB_Dylib* Self) {
+bool JB_dylib_DylibIsOpen(JB_Dylib* Self) {
 	return Self->_handle != nil;
 }
 
@@ -27887,6 +27912,8 @@ void SC_Cpp_CodifyInlines(Cpp_Export* Self) {
 			if ((SC_Func_SyntaxIs(F, kSC__FunctionType_OptInline)) and SC_Cpp_CanExportFunc(Self, F)) {
 				SC_Cpp_CppFunc(Self, Self->Inlines, F);
 			}
+			if (SC_Func_SyntaxIs(F, kSC__FunctionType_SharedLib)) {
+			}
 			(++_if0);
 		};
 	}
@@ -31680,7 +31707,7 @@ bool SC_Imp_CanBan(SCImport* Self, SCFile* Scf) {
 		JB_File* P = SC__Comp_BaseProjectPath;
 		JB_Incr(P);
 		if (P) {
-			Rz = JB_File_DirectoryContains(P, Scf);
+			Rz = SC_File_DirectoryContains(P, Scf);
 		}
 		JB_Decr(P);
 	}
@@ -31698,7 +31725,7 @@ SCImport* SC_Imp_Constructor(SCImport* Self, JB_File* F, bool Builtin) {
 	JB_Incr2(Self->Resources, JB_Dict_Constructor(nil));
 	Self->BlindCast = JB_Ternary((Builtin), 0, ((int)kJB__ErrorSeverity_Error));
 	JB_Incr2(Self->DeclLayer, JB_Layer_Constructor(nil, &SCDeclData, Self));
-	SCModule* M = ((SCModule*)SC_Mod__NeuModule(nil, SC__Comp_Program, nil));
+	SCModule* M = ((SCModule*)SC_Mod__NewModule(nil, SC__Comp_Program, nil));
 	JB_Incr(M);
 	JB_Incr2(Self->Mod, M);
 	M->Project = Self;
@@ -32591,7 +32618,7 @@ void SC_SCObject_MakeID(SCObject* Self, FastString* Fs, void** Table, bool IsFun
 		(SC_SCObject_PackIDSet(Self, IsFunc, Id));
 	}
 	if (Table) {
-		if (!JB_dylib_IsOpen((&SC_SelfLib))) {
+		if (!JB_dylib_DylibIsOpen((&SC_SelfLib))) {
 			JB_dylib_Open((&SC_SelfLib), nil, kJB__dylib_Default);
 		}
 		void* Fn = JB_dylib_Load((&SC_SelfLib), Self->ExportName);
@@ -33397,10 +33424,12 @@ void SC_PA_StructReturner(SCParamArray* Self, SCDecl* Type, SCFunction* Fn) {
 	if ((F == kJB_SyxPrm) or ((F == kJB_SyxRel) and (!SC_Msg_SecondIs(Rel, kJB_SyxOpp, JB_LUB[500])))) {
 		Message* P = SC_Msg_UpToArg(Rel);
 		SCNode* Nsp = ((SCNode*)((Message*)JB_List_Parent(P))->Obj);
-		Message* NewThg = SC_Func__TempMoveOut(S, P);
-		Message* Dcl = ((Message*)JB_List_Parent(((Message*)JB_List_Parent(S))));
-		SC_Msg_CollectFromBody(Dcl, Nsp);
-		JB_SetRef(NewThg->Obj, Dcl->Obj);
+		if (Nsp) {
+			Message* NewThg = SC_Func__TempMoveOut(S, P);
+			Message* Dcl = ((Message*)JB_List_Parent(((Message*)JB_List_Parent(S))));
+			SC_Msg_CollectFromBody(Dcl, Nsp);
+			JB_SetRef(NewThg->Obj, Dcl->Obj);
+		}
 		return;
 	}
 	if (SC_ASMType_SyntaxIs(SC_Msg_ASMType(Rel), kSC__ASMType_kReturn)) {
@@ -38599,6 +38628,7 @@ SCFunction* SC_Msg_DylibFix(Message* Self, SCFunction* F, SCDecl* D) {
 
 Message* SC_Msg_DylibFuncs(Message* Self) {
 	FastString* Fs = JB_FS__Shared();
+	(JB_FS_LengthSet(Fs, 0));
 	{
 		Message* Ch = ((Message*)JB_List_First(Self));
 		while (Ch) {
@@ -38620,6 +38650,9 @@ Message* SC_Msg_DylibFuncs(Message* Self) {
 		;
 	}
 	;
+	if (!Fs->Length) {
+		JB_Msg_Fail(Self, JB_LUB[2368]);
+	}
 	return JB_Syx_OperatorPlus(kJB_SyxStr, JB_FS_GetResult(Fs));
 }
 
@@ -51266,7 +51299,7 @@ ErrorInt JB_File_DeleteAll(JB_File* Self, bool KeepSelf) {
 	return Rz;
 }
 
-bool JB_File_DirectoryContains(JB_File* Self, JB_String* Path) {
+bool SC_File_DirectoryContains(JB_File* Self, JB_String* Path) {
 	JB_StringC* _tmPf0 = JB_File_PathFix(Path);
 	JB_Incr(_tmPf0);
 	JB_String* _tmPf1 = JB_Str_PathDir(Self);
@@ -54685,9 +54718,16 @@ SCNode* SC_Class__NewDataType(Message* Node, SCNode* Name_space, Message* ErrPla
 	return SC_Class__DataTypeSub(Node, Name_space, ErrPlace, JB_LUB[0], kSC__SCNodeType_DataType);
 }
 
-SCNode* SC_Class__NewDylib(Message* Node, SCNode* Name_space, Message* ErrPlace) {
-	Message* Libname = JB_Msg_NeedSyx(Node, kJB_SyxThg);
-	if (!Libname) {
+SCNode* SC_Class__NewInnerClass(Message* Node, SCNode* Name_space, Message* ErrPlace) {
+	if (JB_Object_FastIsa(Name_space, &SCClassData)) {
+		return SC_Class__NeuClass(Node, ((SCClass*)Name_space)->Modul, ErrPlace);
+	}
+	return nil;
+}
+
+SCNode* SC_Class__NewLibrary(Message* Node, SCNode* Name_space, Message* ErrPlace) {
+	Message* LibName = JB_Msg_NeedSyx(Node, kJB_SyxThg);
+	if (!LibName) {
 		return nil;
 	}
 	Message* Arg = JB_Msg_Arg(Node);
@@ -54697,18 +54737,28 @@ SCNode* SC_Class__NewDylib(Message* Node, SCNode* Name_space, Message* ErrPlace)
 	if (!JB_Msg_FindSyxName(Arg, kJB_SyxTmp, JB_LUB[1669], true)) {
 		return nil;
 	}
+	bool Normal = (JB_Msg_SyntaxEquals(Node, JB_LUB[1922], true));
+	Message* Paths = ((Message*)JB_List_NextSib(LibName));
+	if (!JB_Msg_ExpectString(Paths)) {
+		return nil;
+	}
+	if (SC_Options__ModeCpp() and Normal) {
+		JB_Array_Append(SC__Comp_Dylibs, Paths);
+		JB_Tree_SyntaxAppend(Arg, Paths);
+		Paths->Type = kJB_SyxSheb;
+		return SC_Mod__NewModule(Node, Name_space, ErrPlace);
+	}
 	//using;
 	MessagePosition _usingf0 = ((MessagePosition){});
 	JB_Msg_SyntaxUsing(Node, (&_usingf0));
 	Message* Bra = JB_Syx_Msg(kJB_SyxBra, nil);
-	(JB_List_NextSibSet(Libname, Bra));
+	(JB_List_NextSibSet(LibName, Bra));
 	JB_FreeIfDead(JB_Msg_Msg(Bra, kJB_SyxThg, JB_LUB[764]));
-	Message* Paths = ((Message*)JB_List_NextSib(Bra));
 	Array* Tmp = JB_Macro__TmpPrms();
-	JB_Array_Append(Tmp, JB_Syx_OperatorPlus(kJB_SyxThg, Libname->Name));
+	JB_Array_Append(Tmp, JB_Syx_OperatorPlus(kJB_SyxThg, LibName->Name));
 	JB_Array_Append(Tmp, Paths);
 	JB_Array_Append(Tmp, SC_Msg_DylibFuncs(Arg));
-	JB_Msg_AppendMacro(Arg, SC__Macros_DylibConstructor, nil, Tmp);
+	JB_Msg_AppendMacro(Arg, SC__Macros_DylibModule, nil, Tmp);
 	(JB_Array_LengthSet(Tmp, 0));
 	if (JB_Tree_OperatorIn(Paths, Node)) {
 		JB_Tree_Remove(Paths);
@@ -54718,13 +54768,6 @@ SCNode* SC_Class__NewDylib(Message* Node, SCNode* Name_space, Message* ErrPlace)
 	JB_MsgPos_SyntaxUsingComplete((&_usingf0), Node);
 	JB_MsgPos_Destructor((&_usingf0));
 	return Struct;
-}
-
-SCNode* SC_Class__NewInnerClass(Message* Node, SCNode* Name_space, Message* ErrPlace) {
-	if (JB_Object_FastIsa(Name_space, &SCClassData)) {
-		return SC_Class__NeuClass(Node, ((SCClass*)Name_space)->Modul, ErrPlace);
-	}
-	return nil;
 }
 
 SCNode* SC_Class__NewStruct(Message* Node, SCNode* Name_space, Message* ErrPlace) {
@@ -58763,14 +58806,6 @@ JB_String* SC_Func__NameList() {
 	return _tmPf3;
 }
 
-SCNode* SC_Func__NeuLibrary(Message* Node, SCNode* Name_space, Message* ErrPlace) {
-	if (true) {
-		JB_Msg_Fail(Node, JB_LUB[688]);
-	}
-	SC__Options_ProjectIsLibrary = true;
-	return SC_Func__NeuMain(Node, Name_space, ErrPlace);
-}
-
 SCNode* SC_Func__NeuMain(Message* Node, SCNode* Name_space, Message* ErrPlace) {
 	SCNode* Rz = nil;
 	if (Name_space != SC__Comp_Program) {
@@ -58848,6 +58883,9 @@ SCNode* SC_Func__NewCppWrapper(Message* Node, SCNode* Name_space, Message* ErrPl
 		((SCFunction*)Rz)->NoAutoComplete = 1;
 		if (IsNothing) {
 			(SC_Func_IsCppInBuiltSet(((SCFunction*)Rz), 2));
+		}
+		if (JB_Object_FastIsa(Name_space, &SCModuleData)) {
+			IsLib = ((bool)(IsLib | ((SCModule*)Name_space)->IsExternalLib));
 		}
 		((SC_Func_SyntaxIsSet(((SCFunction*)Rz), kSC__FunctionType_ExternalLib, IsLib)));
 		(SC_Func_SyntaxIsSet(((SCFunction*)Rz), kSC__FunctionType_Cpp, true));
@@ -61387,6 +61425,7 @@ SCModule* SC_Mod_Constructor(SCModule* Self) {
 		Self = ((SCModule*)JB_NewClass(&SCModuleData));
 	}
 	SC_SCBetterNode_ConstructorWith0(Self);
+	Self->IsExternalLib = false;
 	Self->IsImport = false;
 	Self->Inited = false;
 	Self->ModuleNum = 0;
@@ -61394,8 +61433,8 @@ SCModule* SC_Mod_Constructor(SCModule* Self) {
 	JB_Incr2(Self->CppPart, JB_LUB[0]);
 	Self->Consts = nil;
 	Self->InitCodeArg = nil;
-	Self->InitVarsArg = nil;
 	Self->Cls = nil;
+	Self->InitVarsArg = nil;
 	Self->ModGlobals = nil;
 	JB_Incr2(Self->DefaultRefs, SC_CppRefs_Constructor(nil, nil));
 	Array* C = SC__Comp_ModuleList;
@@ -61486,8 +61525,8 @@ void SC_Mod_Destructor(SCModule* Self) {
 	JB_Clear(Self->Consts);
 	JB_Clear(Self->ModGlobals);
 	JB_Clear(Self->InitCodeArg);
-	JB_Clear(Self->InitVarsArg);
 	JB_Clear(Self->Cls);
+	JB_Clear(Self->InitVarsArg);
 	SC_SCBetterNode_Destructor(Self);
 }
 
@@ -61570,9 +61609,6 @@ bool SC_Mod_InitRootDecl(SCModule* Self, Message* DeclMsg) {
 	if (!Decl) {
 		return nil;
 	}
-	if (SC_Decl_IsBareStruct(Decl)) {
-		return true;
-	}
 	Message* NewDefault = ((Message*)JB_Ternary((JB_Msg_OperatorIn(Name, kJB_SyxRel)), ((Message*)JB_List_Last(((Message*)JB_List_Parent(Name)))), nil));
 	if ((!NewDefault) and (!SC_Decl_IsNormal(Decl))) {
 		return true;
@@ -61611,6 +61647,7 @@ bool SC_Mod_IsNotLib(SCModule* Self, Message* C) {
 }
 
 void SC_Mod_LoadModule(SCModule* Self, Message* Node) {
+	Self->IsExternalLib = (JB_Msg_SyntaxEquals(Node, JB_LUB[1922], true));
 	JB_SetRef(Node->Obj, Self);
 	Message* NameMsg = ((Message*)JB_List_First(Node));
 	if (!Self->Cls) {
@@ -61826,7 +61863,18 @@ int SC_Mod__Init_() {
 	return 0;
 }
 
-SCNode* SC_Mod__NeuModule(Message* Node, SCNode* Name_space, Message* ErrPlace) {
+SCModule* SC_Mod__NewContainer(JB_String* S) {
+	SCModule* Rz = nil;
+	JB_Incr(Rz);
+	JB_SetRef(Rz, SC_Mod_Constructor(nil));
+	JB_SetRef(Rz->Name, S);
+	JB_SetRef(Rz->Source, JB_Syx_Msg(kJB_SyxArg, nil));
+	SC_Base_TryAdd(SC__Comp_Program, nil, Rz, S);
+	JB_SafeDecr(Rz);
+	return Rz;
+}
+
+SCNode* SC_Mod__NewModule(Message* Node, SCNode* Name_space, Message* ErrPlace) {
 	SCModule* M = SC_Mod_Constructor(nil);
 	JB_Incr(M);
 	M->Project = SC__Imp_Curr;
@@ -61839,17 +61887,6 @@ SCNode* SC_Mod__NeuModule(Message* Node, SCNode* Name_space, Message* ErrPlace) 
 	}
 	JB_SafeDecr(M);
 	return M;
-}
-
-SCModule* SC_Mod__NewContainer(JB_String* S) {
-	SCModule* Rz = nil;
-	JB_Incr(Rz);
-	JB_SetRef(Rz, SC_Mod_Constructor(nil));
-	JB_SetRef(Rz->Name, S);
-	JB_SetRef(Rz->Source, JB_Syx_Msg(kJB_SyxArg, nil));
-	SC_Base_TryAdd(SC__Comp_Program, nil, Rz, S);
-	JB_SafeDecr(Rz);
-	return Rz;
 }
 
 SortComparison SC_Mod__Sorter(SCModule* Self, SCModule* B) {
@@ -61876,4 +61913,4 @@ SortComparison SC_Mod__Sorter(SCModule* Self, SCModule* B) {
 
 }
 
-// 6265503471705881076 -839948759953600811
+// 1209290230328438118 -4567825335620547827
