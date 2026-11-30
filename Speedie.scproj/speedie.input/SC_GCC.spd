@@ -244,6 +244,8 @@ function CreateCompileString (|[File]| FileList,  |string| Product,  |string| Ty
 	rz.AppendWords( Linkage.CombineFlags(Platform.name) )
 	if platform.linux
 		rz.appendwords( " -lrt" )
+	for dylib in Compiler.Dylibs
+		rz.AppendWords( "-l" + dylib.name )
 	
 	// Gaming64Bit
 	rz.AppendWords("-ffast-math -fno-math-errno -fwrapv")

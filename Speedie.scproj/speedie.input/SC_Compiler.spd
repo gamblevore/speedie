@@ -78,6 +78,7 @@ linkage
 
 |SCModule|					Program = InternalFile.Proj.Mod
 |[SCClass]|					ClassList
+|[message]|					Dylibs
 |[SCClass]|					ReachedClassTable
 |[SCModule]|				ModuleList
 |[SCFunction]|				FuncList

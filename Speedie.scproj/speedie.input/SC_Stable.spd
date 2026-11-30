@@ -71,7 +71,7 @@ module LibStability
 			.PackID(isfunc) = id
 		
 		if table
-			if !SelfLib.IsOpen
+			if !SelfLib.dylibIsOpen
 				selflib.DyLibOpen(nil)
 			|| fn = SelfLib[.exportname] // an actual function pointer for testing
 				Table[id+31] = fn

@@ -180,10 +180,17 @@ function SCModule.InitDeclFixer (|message| list)
 
 function SCModule.CallOurInits (|message| DestVars, |message| DestCode)
 	opt norefcounts
+	debugat 0
+	|| Found = destvars.findnested("libxml").parent.parent.parent
+	|| P2 = Found.parent
+
 	.CallInit(.InitCodeArg, destcode, "InitCode_")
 	|| list = .InitVarsArg.first
 		.InitDeclFixer(list)	
 		.CallInit(list.parent!, destvars, "Init_")
+	
+	if found.parent!=p2
+		
 
 
 
@@ -204,8 +211,6 @@ function SCModule.InitRootDecl (|Message| DeclMsg, |bool|)
 	|| name = declmsg.GetDclName$
 	
 	|| decl = .LookUpVarRootDecl( name.name, name )$
-	if decl.isbarestruct
-		return true
 
 	|| NewDefault = (name in @Rel)(name.parent.last, nil)
 	if !NewDefault and !Decl.IsNormal

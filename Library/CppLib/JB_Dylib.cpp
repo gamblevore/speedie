@@ -9,21 +9,6 @@
 
 extern "C" {
 
-static void* curl_bloody_wrapper (void* curl, int Type, void* Value) {
-	// writing a special-purpose wrapper like this, just for curl...
-	// so I can call something lik:   int curl_easy_setopt (CURL* curl, int Type, ...)  // (varg)
-	
-	// That would defeat the purpose of making a dylib import system.
-	
-	// Now, I CAN generate the correct C++ code easily, but not compile it for Cake.
-	// I would need (Mac,Linux,Windows) * (ARM,x86) ASM written, up to 6 variants of
-	// the varg ASM calling code. No fun.
-	
-	// So is it worth continuing on this and making our C++-only dylib wrapper for vargs
-	// and just error when compiling for Cake?
-	return 0;
-}
-
 
 void* JB_dylib_Load (JB_Dylib* Self, JB_String* Name) {
 	if (JB_Str_IsC(Name))
@@ -47,8 +32,9 @@ const char* JB_dylib_Error (JB_Dylib* Self) {
 }
 
 bool JB_dylib_Open (JB_Dylib* Self, JB_String* Path, int Mode) {
-	char* tmp = 0;
 	uint8 Buffer[PATH_MAX];
+	char* tmp = (char*)Buffer;
+	tmp[0] = 0;
 	if (JB_Str_Length(Path)) {
 		tmp = (char*)JB_FastFileString( Path, Buffer );
 		if (!tmp)
@@ -58,6 +44,9 @@ bool JB_dylib_Open (JB_Dylib* Self, JB_String* Path, int Mode) {
 	JB_dylib_Close(Self);
 	auto R = dlopen(tmp, Mode);
 	Self->_handle = R;
+	Dl_info* Info = (Dl_info*)(&Buffer[0]);
+	dladdr(R, Info);
+	JB_SetRef(Self->_LibPath, JB_StrC(Info->dli_fname));
 	return R;
 }
 

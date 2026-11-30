@@ -1045,8 +1045,9 @@ dispatch RootCollectTable (CollectFunc)
 	+'insertion'			SCThe.NewInsertion
 	+'conf'					compiler.WrongConf
 	+'crash'				{app.crash(node.firstname)}
-	+'module'				SCModule.NeuModule
-	+'dylib'				SCClass.NewDylib
+	+'module'				SCModule.NewModule
+	+'dylib'				SCClass.NewLibrary
+	+'library'				SCClass.NewLibrary
 	+'static'				{error (node, "static is called 'module' in speedie.")}
 	+'class'				SCClass.neuClass
 	+'task'					sctasks.NewTask
@@ -1063,7 +1064,6 @@ dispatch RootCollectTable (CollectFunc)
 	+'extend_module'		SCClass.StoreExtendModule
 	+'extends'				{ error (node, "I think you mean 'extend'"); return compiler.program }
 	+'main'					SCFunction.NeuMain
-	+'library'				SCFunction.NeuLibrary
 	+'ignore'				(DontRemove)
 	+'cpp_part'				(SCNode.LoadCppPart)
 	+'constants'			(SCModule.ConstantCollector)

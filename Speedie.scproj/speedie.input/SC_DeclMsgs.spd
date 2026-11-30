@@ -67,11 +67,12 @@ function SCDecl.IntsOnly (|Message| exp, |bool|)
 
 function DefaultStitch (|Message| Default, |Message| dcl, |message|)
 	opt norefcounts
-	using (dcl)
-	rz = dcl.msg(@rel)
-	rz <~ dcl.second
-	rz <~ (@Opp, "=")
-	rz <~ Default
+	|| second = dcl.second
+		using (dcl)
+		rz = dcl.msg(@rel)
+		rz <~ second
+		rz <~ (@Opp, "=")
+		rz <~ Default
 
 
 function SCFunction.CollectDeclsParams (|Message| prms, |SCNode| AddToSpace)
@@ -288,7 +289,7 @@ function Message.CollectDeclDefault (|scfunction| FuncPrmz, |message| Name, |mes
 	return op.next #expect (name, "Missing right hand side")
 
 
-function Message.CollectDecl (|SCNode| P, |SCNode| Recv, |declmode| Mode, |scclass| cls=nil, |scfunction| FuncPrmz=nil,  |scdecl|) // collectdecls
+function Message.CollectDecl (|SCNode?| P, |SCNode| Recv, |declmode| Mode, |scclass| cls=nil, |scfunction| FuncPrmz=nil,  |scdecl?|) // collectdecls
 	|message--| Type = .first							#expect (self, errorreceiver.InternalError)
 	|message--| Name = type.Next
 	

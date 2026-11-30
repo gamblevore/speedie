@@ -82,10 +82,10 @@ function scparamarray.StructReturner (|SCDecl| type, |SCFunction| fn)
 	if (f == @prm) or ((f == @rel) and !rel.secondis(@opp, "="))
 		|| p = rel.UpToArg!
 		|| nsp = p.parent!.obj|scnode|
-		|| NewThg = SCFunction.TempMoveOut(s, p)
-		|| dcl = s.parent!.parent!
-		dcl.CollectFromBody(nsp)							// right? this will call back into here!
-		NewThg.obj = dcl.obj
+			|| NewThg = SCFunction.TempMoveOut(s, p)
+			|| dcl = s.parent!.parent!
+			dcl.CollectFromBody(nsp)							// right? this will call back into here!
+			NewThg.obj = dcl.obj
 		return
 		
 

@@ -1,26 +1,18 @@
 
 
-// unfinished // still need to rework the functions to be callable.
 
 extend_module Macros
-	|| DylibConstructor = `
+	|| DylibModule = `
 module {
-function New (|?&_0| self=nil, |string--?| paths=nil, |int| Mode=DynamicLibrary.default,  |&_0|) {
-// consistant with speedie's object-constructor design.
-	|| Orig = self
-	if !self
-		self = Memory.zalloc(–sizeof _0)|&_0|
+function New (|string--?| paths=nil, |_0|) {
 	if paths == nil
 		paths = "_1"
-	if self
-		if .DyLibInit(paths, mode, "_2")
-			return self
+	if !rz.DyLibInit(paths, "_2")
 		|faststring--| reason = faststring.shared
-		.DyLibInit(paths, mode, "_2", reason)
+		rz.DyLibInit(paths, "_2", reason)
 		error reason
-	if orig != self
-		Memory.free(self)
 }
+
 }`.macro
 
 
@@ -28,46 +20,109 @@ function New (|?&_0| self=nil, |string--?| paths=nil, |int| Mode=DynamicLibrary.
 function message.DylibFuncs (|message|)
 	opt norefcounts
 	|| fs = FastString.shared
-
+	fs.Length = 0
 	for ch in self
 		if ch istmp "cpp_func"
 			|| name = ch.firstname
 				if fs.Length
 					fs <~ '\n'
 				fs <~ name
-				
 				|| dcl = .msg(@decl)
 				dcl <~ (@ques, "dylib")
 				dcl <~ (@thg, name)
+
+	check (fs.Length) (self, "Library must have at least one function.")
 	
 	return @str + fs.GetResult
 
 
 
-function @scclass.NewDylib (CollectFunc)
+/*
+The main issue here, is that... we want to be able to link to libraries normally, without dsym.
+It probably just is more debuggable, faster, etc.
+
+So... to do that, we need to NOT need to declare the thing.
+		dylib abc (def)
+		// || xml = libxml.new // nope.
+		
+But if we always do it, its not very... composeable.
+
+If its composeable, it can't be hotswapped with dynamic/link-time
+
+So... we need a switch simply. And how. Lets just list out all the cases
+
+	// intended to be constructed whenever I want.
+		|| x = abc.new
+		dylib abc (def) // cake
+			
+		|| x = abc.new
+		dylib abc (def)
+			
+			
+		|| x = abc.new // fail, already made.
+		library x (def) // cake
+		|| x = abc.new
+		library x (def)
+
+One issue, is that the struct-name will change, if we do this. We can't have a struct with the same name
+as the decl. So... how to fix this.
+
+W
+	
+
+*/
+
+
+function @scclass.NewLibrary (CollectFunc)
 	opt norefcounts
-	|| libname = node[@thg]$
+	|| LibName = node[@thg]$
 	|| arg = node.arg$
 	require arg.Find(@tmp, "cpp_func", true)
+
+	|| Normal = node ~= "library"
+	|| paths = libname.next
+	require paths.ExpectString
+
+	if Options.ModeCpp and normal	/// Hmmm... well... now what? its not really a struct is it.
+									/// if it becomes a module here, and a struct in cake, that will make user-funcs added
+									/// start to fail. Or not? Maybe not. Lets try.
+		Compiler.Dylibs <~ paths
+		arg <~ paths
+		paths.Type = @sheb
+		return scmodule.NewModule(node, name_space, errplace)
+		
+		
+
 	using node
 	|| bra = @bra.msg
 	libname.next = bra
 	bra.Msg(@thg, "DynamicLibrary")
-	|| paths = bra.next
 
-	// For some reason... @thg is used directly, but strings are copied?
-	// well... that is awkward. we should use standard behaviour all over!
-	// i understand somethings shouldn't be put in directly. Like @dot stuff I guess?
-	// but even then... man IDK.
+// For some reason... @thg is used directly, but strings are copied?
+// well... that is awkward. we should use standard behaviour all over!
+// i understand somethings shouldn't be put in directly. Like @dot stuff I guess?
+// but even then... man IDK.
 	
 	|| tmp = macro.TmpPrms
 	tmp <~ @thg + libname.name
 	tmp <~ paths
 	tmp <~ arg.Dylibfuncs
-	arg.AppendMacro(macros.DylibConstructor, tmp)
+	arg.AppendMacro(macros.DylibModule, tmp)
 	tmp.Length = 0
 	if paths in node // oof
 		paths.remove // macro behaviour needs cleanup. (^^^ above note)
+
+
+//	|| NewDot = «dot "New" // overcomplex. let them make it.
+//		«thg (name2) »
+//		«prm »
+//	»
+//	
+//	|| Rel = NewEqRel(@thg + name, newdot)
+//	|| D = NewDecl(name2, rel)
+//	Compiler.AppInitGlobals <~ D
+	
+
 	|| struct = NewStruct(node, name_space, errplace)
 	node.name = "struct"
 	return struct
@@ -113,11 +168,9 @@ function scfunction.ProtectOneGlobal (|message| Rel, |message| test)
 	|| d = f.AsDecl
 	|| fn = f.type
 	
-	//
 	require d and (fn == @thg or @dot) and (d is global or property)
 	|| l = rel.last!
 	require l != @arr					// assume arrays are never nil
-//	|| input = l.AsDecl
 
 	require D.StatedReal and D.TypeSuffers
 	rel.ProtectOneSub(f, l, test)
@@ -131,25 +184,4 @@ function message.ProtectOneSub (|message| F, |message| L,  |message| test)
 	|| One = test.FindNested("1")				#require
 	one.ReplaceWith f.copy
 	.next = test
-
-
-
-// Could this make speedie code... embeddable, by speedie? Like... for game-scripts?
-// the idea is that speedie is meant to be good at everything. Game-engines, scripting, etc.
-// but sometimes games need scripts, even games made in speedie. So could... speedie be scripting speedie?
-// I know it sounds silly, but sometimes, at the least, you might want to hot-load code.
-// Or restart crashed systems. Easier if you are using a dylib.
-
-// So how to deal with object allocation? Each lib has it's own objects and libs. Would need its per-frame step.
-
-// Well what about loading normal lib code? Like loading libcurl or sql. I guess you just load it.
-// What about if some functions can't load? well... the lib does not get loaded. OR we have to load them individually.
-// i think both are good tactics. Depends on what you want to do.
-// I mean... you'd need to test each function before it is used. Even if it were loaded at startup,
-// unless the compiler treats it as always loaded, because the program exits if it can't be loaded.
-// could be a good time to make other globs kill the app if they can't be loaded. Like: || globx = message.new
-// if globx is nil, the entire app should not reach main.
-
-// Anyhow, I think this is a good design.
-
 

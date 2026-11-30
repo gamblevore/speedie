@@ -66,7 +66,9 @@ int	 JB_SP_Init (const char** R, bool IsThread);
 
 
 struct JB_Dylib {
-	void* _handle;
+	void*		_handle;
+	JB_String*	_LibFuncs;
+	JB_String*	_LibPath;
 };
 
 void* JB_dylib_Load (JB_Dylib* Self, JB_String* Path);

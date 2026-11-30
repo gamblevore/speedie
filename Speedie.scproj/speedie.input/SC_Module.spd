@@ -19,6 +19,7 @@ linkage
 |CppRefs|					DefaultRefs
 |message?|					InitAfter
 |bool|						IsImport
+|bool|						IsExternalLib
 |bool|						Inited
 
 
@@ -81,7 +82,7 @@ function NewModuleFunc (|Message| src, |SCFunction|)
 		.TryAddBase( src, rz )
 
 
-function BaseDecls 
+function BaseDecls
 	.CollectDeclsGlobals( .source ) // right?
 
 
@@ -101,8 +102,11 @@ function SafeName (|string|)
 
 function LoadModule (|Message| node)
 	opt norefcounts
+	.IsExternalLib = node ~= "library"
+	
 	node.obj = self
 	|| NameMsg = node.first
+		
 	if !.cls
 		namemsg.expect(@thg)
 
@@ -119,7 +123,7 @@ function LoadModule (|Message| node)
 	.Source = arg
 	
 	if ModuleDepth == 0
-		compiler.disammodules!.TryAdd(nil, self, .SafeName)
+		compiler.DisamModules!.TryAdd(nil, self, .SafeName)
 	ModuleDepth++
 	.CollectFromNode( .source, SCNode.CurrVisibility )
 	ModuleDepth--
@@ -165,7 +169,7 @@ module
 			m.source = .source
 	
 
-	function NeuModule (CollectFunc)
+	function NewModule (CollectFunc) // newmodule
 		|| m = SCModule.new
 		m.Project = scimport.curr
 		m.parent = name_space.ProjectFix

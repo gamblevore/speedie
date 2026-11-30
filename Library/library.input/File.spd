@@ -200,12 +200,7 @@ class File (stringshared)
 //		if !name
 //			return self
 		return File( self|string|.child(name) )
-	
-	function ChildExisting (|string| name, |File|)
-		rz = .child(name)
-		if !rz.MustExist
-			rz = nil	
-	
+		
 	inline Parent (|File|)
 		opt norefcounts
 		return File.new( super.Parent )
@@ -286,12 +281,6 @@ Creates an error, if the file is bigger than the 'Limit' param."
 	function MoveToTrash (|ErrorInt|)
 		|| ch = file.trash(.name)
 			.moveto(ch)
-	
-	function string.UniqueFile (|file|)
-		|| f = .file
-		if !f.exists
-			return f
-		return f.Parent.UniqueChild(.name)
 			
 	function UniqueChild (|string| name, |file|)
 		|| test = name
@@ -320,9 +309,6 @@ Creates an error, if the file is bigger than the 'Limit' param."
 		if !KeepSelf and rz == 0
 			rz = .Delete
 		
-	function DirectoryContains (|string| path, |bool|)
-		return path.PathFix starts .PathDir
-			
 	operator IsNewerThan (|File| F, |bool|)
 		cpp_Part NewerThanFile
 		inlined

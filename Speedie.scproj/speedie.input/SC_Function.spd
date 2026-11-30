@@ -35,7 +35,8 @@ datatype FunctionType (uint)
 		StoresSelf
 		Cpp
 		UsedByASM
-		Dylib
+		Dylib		// Loaded at runtime. Perhaps at the users request, or auto-generated.
+		SharedLib	// Loaded at link time, only accessed via C++ // isnt this the same as external lib?
 		
 		
 		NoExport = LinkInline + Disabled + InitFunc
@@ -1766,6 +1767,7 @@ function message.IsParams (|bool|)
 	|| fn = .type
 	return fn == @prm or @list or @bra
 
+
 function NewCppWrapper (CollectFunc)
 	opt norefcounts
 	// This doesn't code-autocomplete so well in perry...
@@ -1783,8 +1785,10 @@ function NewCppWrapper (CollectFunc)
 	rz = SCFunction.NewFunc( node, name_space, ErrPlace )
 	if rz isa SCFunction
 		rz.NoAutoComplete = 1
-		if isnothing
+		if IsNothing
 			rz.IsCppInBuilt = 2
+		if (name_space isa scmodule)
+			islib |= name_space.IsExternalLib
 		(rz Is ExternalLib) = islib
 		(rz is cpp)
 		|| cls = rz.cls
@@ -2074,13 +2078,6 @@ function NeuMain (CollectFunc)
 		compiler.MainFunc = scclass.ProcessExtend(fn_src, false, m)
 		fn_src.remove
 
-
-function NeuLibrary (CollectFunc)
-	error (node, "Can’t use this")
-	Options.ProjectisLibrary = true // better than omitting main. more... specific.
-									// but what if someone includes a library?
-	return NeuMain(node, name_space, errplace)
-	// library {} -->
 
 }
 

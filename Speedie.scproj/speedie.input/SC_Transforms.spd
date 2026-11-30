@@ -1031,7 +1031,7 @@ function Tran_Log (TranFunc)
 		|| f = node.first
 		|| plat = node.msg(@thg, "platform")
 		|| prm = node.msg(@prm)
-/		while (|| p = plat.prev)
+		while (|| p = plat.prev)
 			prm.first = p
 		node.type = @dot
 	TypeOfExpr( node, name_space )

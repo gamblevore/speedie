@@ -192,6 +192,8 @@ function CodifyInlines
 	for (f in compiler.funclist)
 		if (f is OptInline) and .CanExportFunc(f)
 			.cppfunc( .Inlines, f )
+		if f is SharedLib
+			
 	scfunction.CurrFunc = nil
 
 
