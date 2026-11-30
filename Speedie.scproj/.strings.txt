@@ -791,7 +791,7 @@
 "Expected this for a struct"
 "Export-name conflict: "
 "Export_Cpp"
-"External library functions can't yet be used in cake files."
+"ParseError"
 "FABS"
 "FADD"
 "FADK"
@@ -2381,4 +2381,3 @@
 "Todo:"
 ", passed to: "
 "()"
-"ParseError"

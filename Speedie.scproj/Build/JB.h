@@ -9286,6 +9286,8 @@ void JB_Msg_SyntaxIsSet(Message* Self, uint /*MessageFlags*/ F, bool Value);
 
 void JB_Msg_SyntaxProblem(Message* Self, JB_String* Error);
 
+Message* JB_Msg_SendSyx(Message* Self, Syntax Fn, JB_String* Name);
+
 void JB_Msg_SyntaxUsing(Message* Self, MessagePosition* Rz);
 
 void JB_Msg_SyntaxWarn(Message* Self, JB_String* Error);

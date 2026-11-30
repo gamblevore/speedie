@@ -27,7 +27,7 @@
 
 extern "C" {
 
-extern JB_StringC* JB_LUB[2385];
+extern JB_StringC* JB_LUB[2384];
 
 extern Object_Behaviour JB_Object_FuncTable_;
 
@@ -6014,11 +6014,6 @@ void SC_PackMaker__AddFunc(SCFunction* F) {
 	}
 	 else if (!SC_Func_SyntaxIs(F, kSC__FunctionType_Dylib)) {
 		SCNode* R = F->MyReacher;
-		if (R) {
-			if (SC_Func_SyntaxIs(F, kSC__FunctionType_ExternalLib)) {
-				JB_Msg_Fail(R->Source, JB_LUB[794]);
-			}
-		}
 		if (R or SC__Comp_InPerry) {
 			JB_Array_Append(SC__PackMaker_PackFuncs, F);
 		}
@@ -32644,6 +32639,7 @@ void SC_SCObject_MarkUnused(SCObject* Self, Message* Feedback, uint /*byte*/ Deb
 
 void SC_SCObject_NameConflict(SCObject* Self, SCObject* Old, JB_String* Name) {
 	JB_String* Msg = JB_Str_OperatorPlus(JB_LUB[1055], Name);
+	JB_DoAt(1);
 	if (true) {
 		JB_Msg_Fail(Self->Source, Msg);
 	}
@@ -44058,6 +44054,12 @@ void JB_Msg_SyntaxProblem(Message* Self, JB_String* Error) {
 	JB_Rec__NewProblem(Self, Error, nil);
 }
 
+Message* JB_Msg_SendSyx(Message* Self, Syntax Fn, JB_String* Name) {
+	//cpp_part;
+	JB_FreeIfDead(JB_Msg_Msg(Self, Fn, Name));
+	return Self;
+}
+
 void JB_Msg_SyntaxUsing(Message* Self, MessagePosition* Rz) {
 	Rz[0] = JB__Tk_Using;
 	Rz->Layer = JB_Class_Layer((&MessageData));
@@ -50540,7 +50542,7 @@ Message* JB_Proc_Get(SpdProcess* Self, float T) {
 		}
 		Message* Msg = JB_Str_Parse(Str, kJB_SyxNil, false);
 		if (!Msg) {
-			JB_Platform__Log(Str, JB_LUB[2384]);
+			JB_Platform__Log(Str, JB_LUB[794]);
 		}
 		return Msg;
 	}
@@ -54677,7 +54679,7 @@ SCClass* SC_Class__NeuClassSub(Message* Node, SCNode* Parent, Message* ErrPlace,
 	}
 	Cls->ASMTypeInfo = Cls->TypeInfo;
 	Cls->IsRole = ((int)((JB_Msg_SyntaxEquals(Node, JB_LUB[2120], true))));
-	((SC_Class_SyntaxIsSet(Cls, kSC__ClassInfo_Dylib, ((JB_Msg_SyntaxEquals(Node, JB_LUB[1720], true))))));
+	((SC_Class_SyntaxIsSet(Cls, kSC__ClassInfo_Dylib, ((JB_Msg_SyntaxEquals(Node, JB_LUB[1720], true)) or (JB_Msg_SyntaxEquals(Node, JB_LUB[1922], true))))));
 	SC_Class_LoadLinkage(Cls);
 	JB_Array_Append(SC__Comp_ClassList, Cls);
 	Message* Module = JB_Msg_FindSyxName(Arg, kJB_SyxTmp, JB_LUB[1961], false);
@@ -54737,16 +54739,19 @@ SCNode* SC_Class__NewLibrary(Message* Node, SCNode* Name_space, Message* ErrPlac
 	if (!JB_Msg_FindSyxName(Arg, kJB_SyxTmp, JB_LUB[1669], true)) {
 		return nil;
 	}
-	bool Normal = (JB_Msg_SyntaxEquals(Node, JB_LUB[1922], true));
 	Message* Paths = ((Message*)JB_List_NextSib(LibName));
 	if (!JB_Msg_ExpectString(Paths)) {
 		return nil;
 	}
-	if (SC_Options__ModeCpp() and Normal) {
-		JB_Array_Append(SC__Comp_Dylibs, Paths);
-		JB_Tree_SyntaxAppend(Arg, Paths);
-		Paths->Type = kJB_SyxSheb;
-		return SC_Mod__NewModule(Node, Name_space, ErrPlace);
+	JB_String* LibType = LibName->Name;
+	if (JB_Msg_SyntaxEquals(Node, JB_LUB[1922], true)) {
+		if (SC_Options__ModeCpp() or SC__Comp_InPerry) {
+			JB_Array_Append(SC__Comp_Dylibs, Paths);
+			JB_Tree_SyntaxAppend(Arg, Paths);
+			Paths->Type = kJB_SyxSheb;
+			return SC_Mod__NewModule(Node, Name_space, ErrPlace);
+		}
+		LibType = JB_Str_OperatorPlus(LibType, JB_LUB[1503]);
 	}
 	//using;
 	MessagePosition _usingf0 = ((MessagePosition){});
@@ -54755,7 +54760,7 @@ SCNode* SC_Class__NewLibrary(Message* Node, SCNode* Name_space, Message* ErrPlac
 	(JB_List_NextSibSet(LibName, Bra));
 	JB_FreeIfDead(JB_Msg_Msg(Bra, kJB_SyxThg, JB_LUB[764]));
 	Array* Tmp = JB_Macro__TmpPrms();
-	JB_Array_Append(Tmp, JB_Syx_OperatorPlus(kJB_SyxThg, LibName->Name));
+	JB_Array_Append(Tmp, JB_Syx_OperatorPlus(kJB_SyxThg, LibType));
 	JB_Array_Append(Tmp, Paths);
 	JB_Array_Append(Tmp, SC_Msg_DylibFuncs(Arg));
 	JB_Msg_AppendMacro(Arg, SC__Macros_DylibModule, nil, Tmp);
@@ -54763,6 +54768,13 @@ SCNode* SC_Class__NewLibrary(Message* Node, SCNode* Name_space, Message* ErrPlac
 	if (JB_Tree_OperatorIn(Paths, Node)) {
 		JB_Tree_Remove(Paths);
 	}
+	if ((JB_Msg_SyntaxEquals(Node, JB_LUB[1922], true))) {
+		Message* NewDot = JB_Msg_SendSyx(JB_Msg_SendSyx(JB_Syx_OperatorPlus(kJB_SyxDot, JB_LUB[1975]), kJB_SyxThg, (LibType)), kJB_SyxPrm, JB_LUB[0]);
+		Message* Rel = SC_NewEqRelWithMsgMsg(JB_Syx_OperatorPlus(kJB_SyxThg, LibName->Name), NewDot);
+		Message* D = SC_NewDecl(LibType, Rel);
+		JB_Tree_SyntaxAppend(SC__Comp_AppInitGlobals, D);
+	}
+	JB_SetRef(LibName->Name, LibType);
 	SCNode* Struct = SC_Class__NewStruct(Node, Name_space, ErrPlace);
 	JB_SetRef(Node->Name, JB_LUB[2188]);
 	JB_MsgPos_SyntaxUsingComplete((&_usingf0), Node);
@@ -57465,6 +57477,11 @@ void SC_Func_Init_Sub(SCFunction* Self, Message* Node, SCNode* Name_space) {
 	}
 	SC_Func_ParseName(Self, Node);
 	if (Name_space) {
+		if (JB_Object_FastIsa(Name_space, &SCModuleData)) {
+			if (((SCModule*)Name_space)->IsExternalLib) {
+				(SC_Func_SyntaxIsSet(Self, kSC__FunctionType_SharedLib, true));
+			}
+		}
 		if (SC_SCObject_SyntaxIs(Name_space, kSC__SCObjInfo_EmbeddedOnly)) {
 			(SC_SCObject_SyntaxIsSet(((SCNode*)Self), kSC__SCObjInfo_EmbeddedOnly, true));
 		}
@@ -61647,7 +61664,10 @@ bool SC_Mod_IsNotLib(SCModule* Self, Message* C) {
 }
 
 void SC_Mod_LoadModule(SCModule* Self, Message* Node) {
-	Self->IsExternalLib = (JB_Msg_SyntaxEquals(Node, JB_LUB[1922], true));
+	if (JB_Msg_SyntaxEquals(Node, JB_LUB[1922], true)) {
+		Self->IsExternalLib = true;
+		JB_SetRef(Node->Name, JB_LUB[1961]);
+	}
 	JB_SetRef(Node->Obj, Self);
 	Message* NameMsg = ((Message*)JB_List_First(Node));
 	if (!Self->Cls) {
@@ -61913,4 +61933,4 @@ SortComparison SC_Mod__Sorter(SCModule* Self, SCModule* B) {
 
 }
 
-// 1209290230328438118 -4567825335620547827
+// -4561447217372081959 932405883629795771
