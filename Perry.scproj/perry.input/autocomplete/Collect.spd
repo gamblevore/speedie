@@ -64,13 +64,14 @@ function PerryIDE.SendFeedback (|message| msg, |spdprocess|)
 	opt norefcounts
 	require .IsFront // save memory on startup :]
 	
+	|| kCanDebug = true
 	if msg ~= "ASM"
-		|| fb = .FeedbackInit(.ASMProcess, true)
+		|| fb = .FeedbackInit(.ASMProcess)
 			.ASMProcess = fb
 			return fb
 	
 	  else
-		|| fb = .FeedbackInit(.feedback)
+		|| fb = .FeedbackInit(.feedback, kCanDebug)
 			.feedback = fb
 			return fb
 	
@@ -103,7 +104,7 @@ function PerryIDE.FeedbackInit (|SpdProcess| C, |bool| CanDebug=false,  |SpdProc
 	p <~ "--check"
 	
 	SpdLibAlreadyInUse = SpdLibAlreadyInUse
-	target debug and !perryexec and xcode
+	target debug and !perryexec// and xcode
 		if CanDebug and !SpdLibAlreadyInUse
 			SpdLibAlreadyInUse = true
 			if !.UsingSpdLib
