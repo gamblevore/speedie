@@ -52,10 +52,9 @@ datatype NilCheckMode (int)
 		return self & other
 
 	syntax is (|nilcheckmode| other, assigns:|bool|, |nilcheckmode|)
-		if value
-			return self ||| other
-		  else
-			return self & ~other
+		self &=~other
+		self |= other*value
+		return self
 	
 	function Activate (|NilCheckmode|)
 		if self is active
@@ -78,19 +77,20 @@ datatype NilCheckMode (int)
 			rz = nilcheckmode.soft
 
 
+
 datatype NilReason (byte)
 	constants
 		|nilreason|
-		Accessing = 1
-		Property
-		Reading
+		Reading = 0		/// y = x[]
+		Accessing		/// y = x[10]
+		Property		/// y = x.y
 		Using
 		Passing
 	module
 		|| values = [
+			"Reading"
 			"Accessing"
 			"Accessing property on"
-			"Reading"
 			"Using"
 			"Passing"
 		]

@@ -189,8 +189,10 @@ function Access (NilTrackerFn)
 	opt norefcounts
 	|| index = msg.second.first!.UnBra
 	.jump(index)
-	|| Mode = nilreason.accessing * (index == @num and "0")
-	return .UseChildAsReal(msg, test, Mode)
+	|| Reason = NilReason.Reading
+	if (index != @num or "0")
+		Reason = NilReason.Accessing
+	return .UseChildAsReal(msg, test, Reason)
 
 
 function Property (NilTrackerFn)
@@ -553,7 +555,7 @@ function ThingSub (|message| msg,  |nilcheckmode| test,  |scdecl| dcl,  |nilstat
 //		return dcl.nildeclared		// but x = y does not require x to be real.
 //  actually just making it real is better
 	
-	|| Unknown = dcl.IsUnknownParam 		
+	|| Unknown = dcl.IsUnknownParam	
 	if Unknown and (test isnt soft and disappears)
 		if test isnt Active							// set var A to unknown prm B, so default to real
 			return .BecomeReal(dcl, msg, NilReason.Reading)
