@@ -27,7 +27,7 @@
 
 extern "C" {
 
-extern JB_StringC* JB_LUB[2384];
+extern JB_StringC* JB_LUB[2380];
 
 extern Object_Behaviour JB_Object_FuncTable_;
 
@@ -2277,7 +2277,7 @@ void SC_Comp__PrintResults() {
 void SC_Comp__PrintTodo() {
 	Array* List = SC__Comp_TodoList;
 	if (JB_Array_SyntaxCast(List)) {
-		JB_PrintLine(JB_LUB[2381]);
+		JB_PrintLine(JB_LUB[986]);
 		{
 			int _if0 = 0;
 			while (true) {
@@ -11644,7 +11644,7 @@ void SC_VM_Builder__VMCpp(FastString* Vm_code, FastString* Jump) {
 		};
 	}
 	;
-	JB_FS_AppendString(Vm_code, JB_LUB[2380]);
+	JB_FS_AppendString(Vm_code, JB_LUB[1226]);
 }
 
 JB_File* SC_VM_Builder__VMFile(JB_String* Name) {
@@ -20043,9 +20043,9 @@ NilState SC_nil__FailedReal(SCFunction* To, Message* Where, uint /*NilReason*/ R
 	JB_FreeIfDead(SC_Msg_OrigRender(Where, Fs));
 	JB_FS_AppendByte(Fs, '\'');
 	if (To) {
-		JB_FS_AppendString(Fs, JB_LUB[2382]);
+		JB_FS_AppendString(Fs, JB_LUB[1371]);
 		JB_FS_AppendString(Fs, To->Name);
-		JB_FS_AppendString(Fs, JB_LUB[2383]);
+		JB_FS_AppendString(Fs, JB_LUB[2122]);
 		SC_Func_ErrorIsHere(To);
 	}
 	if (true) {
@@ -54768,7 +54768,7 @@ SCNode* SC_Class__NewLibrary(Message* Node, SCNode* Name_space, Message* ErrPlac
 	if (JB_Tree_OperatorIn(Paths, Node)) {
 		JB_Tree_Remove(Paths);
 	}
-	if ((JB_Msg_SyntaxEquals(Node, JB_LUB[1922], true))) {
+	if (JB_Msg_SyntaxEquals(Node, JB_LUB[1922], true)) {
 		Message* NewDot = JB_Msg_SendSyx(JB_Msg_SendSyx(JB_Syx_OperatorPlus(kJB_SyxDot, JB_LUB[1975]), kJB_SyxThg, (LibType)), kJB_SyxPrm, JB_LUB[0]);
 		Message* Rel = SC_NewEqRelWithMsgMsg(JB_Syx_OperatorPlus(kJB_SyxThg, LibName->Name), NewDot);
 		Message* D = SC_NewDecl(LibType, Rel);
@@ -61933,4 +61933,4 @@ SortComparison SC_Mod__Sorter(SCModule* Self, SCModule* B) {
 
 }
 
-// -4561447217372081959 932405883629795771
+// -4561447217372081959 1329798592734142370

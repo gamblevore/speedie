@@ -6,7 +6,6 @@
 |bool|		PrintMake
 ||			Spd			= file.SpeedieDir
 ||			SpdTerm		= spd["Terminal/Speedie"]
-||			User		= app.BaseUser
 |string|	IsTesting	= app["test"]
 
 main
@@ -41,7 +40,7 @@ function app.TwoLinesPrint (|[string]| Lines, |int| Pad, |string| Title)
 
 function app.LetsGo
 	"\nSpeedie Installation (v0x${__speedie__|int64|.hex})... lets go!"
-	.relax(spdterm)
+	spdterm.file.relax
 
 	.buildSDL2(.cwd.File)
 
@@ -87,20 +86,6 @@ function app.SyntaxAppend (|string| name, |string| type="")
 	"\n         -- $name -- "
 	CreationType = type
 	
-
-function app.relax (|string| Path, |errorint|)
-	// why am i not using file.relax?? is not not good enough?
-	// if not... I should upgrade it?
-	
-	// sudo keeps forcing speedie/gcc to create files owned by root
-	// which is useless and makes it impossible to actually USE the files.
-	|| Status = .run("chmod", "775", Path)
-		status = .run("chown", User, Path)
-
-	if status!=0	
-		"relax failed: $Path"
-	return Status
-
 
 function app.mkdir (|string| Path, |errorint|)
 	|| f = path.File
@@ -192,7 +177,7 @@ function app.MadeFile (|string| f, |string| Kind=CreationType, |errorint|)
 			printline f
 		FilesMade <~ f
 		FilesMade <~ kind
-	return .relax(f)
+	return f.file.relax
 
 	
 function app.Compile (|string| str, |string| MakeKind,  |string|)
