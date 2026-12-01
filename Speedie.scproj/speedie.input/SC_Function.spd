@@ -1940,8 +1940,10 @@ function SCFunction.UpdateSourceSub (|message| src, |[message]| list, |bool|)
 	.FuncParamsLoad
 	.BeforeTransform
 	.Transform
-	archonpurger.ExterminateZergBugs(self)
-	.AnalyseRefs(list)
+	if StdErr.ok
+		archonpurger.ExterminateZergBugs(self)
+	if StdErr.ok
+		.AnalyseRefs(list)
 //	stderr.clear // causes problems...
 	return true
 

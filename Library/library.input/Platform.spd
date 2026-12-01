@@ -89,13 +89,5 @@ module Platform
 		return l
 
 	
-//	libinternal OpenLog (|file|) // crashes autocomplete
-//		|| appname =
-//		|| l = "/tmp/logs/".filechild(app.name + ".log")!
-//		._Logger = l
-//		l.OpenEmpty
-//		return l
-
-	
 	|file| _Logger
 		
