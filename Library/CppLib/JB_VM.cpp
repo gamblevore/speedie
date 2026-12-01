@@ -83,39 +83,114 @@ static CakeStack* GetMaxStack (CakeVM* V) {
 			return Curr;
 		auto Stack = Curr + Up + 1;
 		if (Stack >= &(V->Registers[CakeStackSize/sizeof(CakeRegister)].Stack))
-			return Curr;
-		Curr = Stack; // escaped?
+			return Curr; // escaped?
+		Curr = Stack;
+	}
+}
+
+
+
+ivec2 JB_ASM_StackSanity (CakeVM* V, CakeStack* Active) {
+#define bad(x) ({debugger; (ivec2){StepCount,x};})
+#if !DEBUG
+	return (ivec2){};
+#else
+	if (!V)
+		V = JB_GlobalVM;
+	V = VMClearHigh(V);
+	Active = VMClearHigh(Active);
+	auto StartCode = VMCodePtr(V);
+	
+	auto Stack = &(V->Registers[2].Stack);
+	auto Base = Stack;
+	int StepCount = 0;
+	int Depth = 1;
+
+	while (true) {
+		if (Stack < Base)
+			return bad(0);
+		if (Stack >= Base + (64*1024))
+			return bad(1);
+		
+		int CurrDepth = Stack->Depth;
+		if (CurrDepth >= 1024) return bad(2);
+		if (CurrDepth != Depth+1) return bad(3);
+		Depth = CurrDepth;
+		auto CurrCode = Stack->Code;
+
+		if (CurrCode > (StartCode+CakeCodeMax-1)  or  CurrCode < StartCode)
+			return bad(4);
+
+		if (Active and Stack > Active) return bad(5);
+
+		int Up = Stack->Up;
+		if (Up > 32) return bad(6);
+	
+		int F = Stack->SFlags;
+		// 987654320<<2 = base
+		// 2 = callback
+		// 0x80000 = destructor
+		// 0 is the newstack
+		// we can check these properly... later
+		if (!(F == 987654320<<2 or F == 2 or F == 0x80000 or F == 0)) // only the last is 0
+			return bad(7);
+
+		if (Stack == Active) {
+			if (Stack->Up)
+				return bad(8);
+			break;
+		}
+		
+		if (!Up) { // we reached the end
+			if (Active) // we missed active.
+				return bad(10);
+			break;
+		}
+
+		StepCount++;
+		Stack += Up+1;
+		int Down = Stack->Down;
+		if (Down!=Up)
+			return bad(9);
 	}
 	
-	return Curr;
+	return {StepCount, -1};
+#endif
+
+#undef bad
 }
+
+
 
 
 VMOpt int64 JB_ASM_Debug (CakeVM* V, ASM* Code, CakeRegister* r) {
 	if (V->VFlags&VM_CurrentlyViewing)
 		return 0;
 	V->VFlags |= VM_CurrentlyViewing;
-	auto Break = Code[1024*256]; 
-	((CakeStack*)(r))[-1].Code = Code;				// Save cutely.
+
 	r = VMClearHigh(r);
+	((CakeStack*)(r))[-1].Code = Code;				// Save cutely.
+#if DEBUG
+	JB_ASM_StackSanity(V, (CakeStack*)(r-1));
+#endif
+
 	auto Stack = GetMaxStack(V);
 	
 //	auto Stack2 = (CakeStack*)(r-1);
 	int CurrLevel = V->BreakState;
 	JB_ASM_SetDebug(V, 1);							// no debug during debug. (We call the VM to render objs)
-	int64 Rz = (V->__VIEW__)(V, Stack, 0, Break); 
+
+#if DEBUG
+	JB_ASM_StackSanity(V, Stack);
+#endif
+
+	int64 Rz = (V->__VIEW__)(V, Stack, 0, Code[1024*256]); 
 	JB_ASM_SetDebug(V, CurrLevel);
 	V->VFlags &= ~VM_CurrentlyViewing;				// Protect against pico reactivations...
 	// If this isnt enough, I really think "just disable ObjRender" is the answer.
 	return Rz;
 }
 
-
-
-
-int64 JB_ASM_NoBreak (CakeVM* VM, CakeStack* R, int Code, uint Break) {
-	return 0;
-}
 
 
 uint* JB_ASM_SetDebug (CakeVM* V, int Level) {
@@ -284,6 +359,11 @@ ASM* JB_ASM_Code (CakeVM* V, int Length) {
 }
 
 
+int64 JB_ASM_NoBreak (CakeVM* VM, CakeStack* R, int Code, uint Break) {
+	return 0;
+}
+
+
 CakeVM* JB_ASM__VM (int Flags) {				// 256K is around 1600 ~fns deep.
 	const int Page = 16 * 1024;
 	int AllocSize = CakeStackSize + CakeCodeMax*4;
@@ -333,12 +413,6 @@ VMOpt ivec4* ASM_Run_ (CakeVM& V, int CodeIndex) {
 	return __CAKE_VM__(V, Code, V.Registers + 3);
 }
 
-
-
-void JB_ASM_CrashTest () {
-	// Because we can't actually just use a signal handler during lldb
-	CakeCrashed(JB_GlobalVM, SIGSEGV|128, 0, 0);
-}
 
 
 static ivec4* CakeCrashed (CakeVM* V, int Error, ASM* Code, CakeStack* Stack) {

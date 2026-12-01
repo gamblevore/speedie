@@ -1832,6 +1832,8 @@ int JB_Obj_SafeRender (JB_Object* self, FastString* fs, int Maximum) {
 	if (int Err = SafeRenderTests(self, fs, Maximum); Err < 0)
 		return Err;
 
+	
+	JB_ASM_StackSanity(0,0);
 	jmp_buf Recover;
 	RenderRecover = &Recover;
 
@@ -1860,6 +1862,10 @@ int JB_Obj_SafeRender (JB_Object* self, FastString* fs, int Maximum) {
 		JB_FS_AppendCString(fs, "...");
 	}
 	fs->_Lock = 0;
+
+	JB_ASM_StackSanity(0,0); // being corrupted during render. Sigh.
+							 // We use callbacks A LOT. they all need to work
+							 // so if it fails here... it fails elsewhere. fix this.
 	
 	return Err;
 }

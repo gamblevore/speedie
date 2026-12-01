@@ -23,7 +23,7 @@ function cakevm.SendStack (|cakestack| stack, |spdprocess| perry, |string| name,
 	opt norefcounts
 	if ErrorCode
 		name = "crash"
-	|| j = .StartStack(name, ErrorCode)
+	|| j = .StartSendStack(name, ErrorCode)
 	|| file = .StackToPerry(stack, j)
 	if j.TestAndSend(perry)
 		if !ErrorCode and file
@@ -31,7 +31,7 @@ function cakevm.SendStack (|cakestack| stack, |spdprocess| perry, |string| name,
 	  else
 		target debug
 			debugger
-			j = .StartStack(name, ErrorCode)
+			j = .StartSendStack(name, ErrorCode)
 			file = .StackToPerry(stack, j)
 	
 		
@@ -263,7 +263,7 @@ function cakevm.Respond (|message| m, |cakestack| stack, |StepAction|)
 	return StepAction.DoNothing
 
 
-function cakevm.StartStack (|string| name, |int| ErrorCode,  |jbin--|)
+function cakevm.StartSendStack (|string| name, |int| ErrorCode,  |jbin--|)
 	opt norefcounts
 	|| j = XVar.stackprinter
 	j.Start(@tmp, name)
@@ -363,8 +363,13 @@ function cakevm.CollectGlobs (|jbin| j)
 
 function cakevm.CollectStack (|CakeStack| Stack, |jbin| j, |int| Count, |FileWithData?|)
 	opt norefcounts
-	|| index = .Index(Stack.Code)				#expect (j, "Code pointer escaped",			stack.code|int64|)
-	|| fn = spdtable.Find(index)				#expect (j, "No function found at code: ",	index)
+	|| index = .Index(Stack.Code)
+	if !index
+		debugger
+		error (j, "Code pointer escaped: ",	stack.code|int64|)
+		return nil
+	
+	|| fn = spdtable.Find(index) #expect (j, "No function found at code: ",	index)
 	
 	|| vars = debugger.VariablePrinter!
 	{

@@ -12,22 +12,6 @@
 #define ESTACK1 126
 #define ESTACK2 127
 
-void _StackSanity (CakeStack* Stack, ASM* CodePtr) {
-	#if VMDEBUG
-		// make sure we are not jumping outside of the code.
-		int A = 0; int B = 0;
-		if (Stack) JB_ASM_Index(nil, Stack->Code+1);
-
-		// VMHexFinalReturn is at Code[CakeCodeMax-1]
-		if (CodePtr != VMCodePtr(JB_GlobalVM)+CakeCodeMax-1)
-			B = JB_ASM_Index(nil, CodePtr);
-
-		if (A < 0 or B < 0)
-			debugger;
-	#endif
-}
-
-
 
 extern "C" {
 // Need to allow vectorcall on windows. To allow vectors to be passed
@@ -35,6 +19,20 @@ extern "C" {
 typedef void (*FFI_Fn)			();
 pid_t		  getpid			();
 static ivec4* CakeCrashed		(CakeVM* V, int Error, ASM* Code, CakeStack* Stack);
+
+
+void CodeInRange (ASM* CodePtr) {
+#if VMDEBUG
+	// make sure we are not jumping outside of the code.
+	// VMHexFinalReturn is at Code[CakeCodeMax-1]
+	if (CodePtr != VMCodePtr(JB_GlobalVM)+CakeCodeMax-1) {
+		int B = JB_ASM_Index(nil, CodePtr);
+		if (B < 0)
+			debugger;
+	}
+
+#endif
+}
 
 
 #define TryTrap() if (CanTrap(&vm, Op, Code)) {Op = *Code++; goto BREAK;}
@@ -221,13 +219,13 @@ static __boiling ASM* VM_RefDelete (CakeVM& vm, CakeRegister*& rp, JB_Object* se
 		
 		OldStack->Up = Save;
 		NewStack->Depth = OldStack->Depth+1;
-		_StackSanity(OldStack, CodePtr);
+		CodeInRange(CodePtr);
 		OldStack->Code = CodePtr;
 	}
 	
 	NewStack->SFlags = 0x80000;
 	NewStack->Up = 0;
-	_StackSanity(NewStack, (ASM*)Destructor);
+	CodeInRange((ASM*)Destructor);
 	NewStack->Code = (ASM*)Destructor;
 	((CakeRegister*)NewStack)[2].Obj = self;
 	((CakeRegister*)NewStack)[1] = {};
@@ -264,7 +262,7 @@ VMOpt ASM* RestoreStack (CakeVM& vm, CakeRegister*& R0, ASM Op, ASM* DebugCode) 
 		R0			= NewR0;							// NewZero
 		Stack		= (CakeStack*)(NewR0 - 1);
 		auto Code	= Stack->Code;
-		_StackSanity(Stack, Code);
+		CodeInRange(Code);
 		Stack->Up = 0;
 	//	*R0			= {};								// unnecessary
 		return Code;
@@ -668,7 +666,7 @@ VMOpt ASM* TailStack (CakeVM& vm, CakeRegister* r, ASM* CodePtr, ASM Op, ASM Cod
 	}
 	#undef Zero
 
-	_StackSanity(stck, CodePtr);
+	CodeInRange(CodePtr);
 	stck->Code = CodePtr;
 	stck->Depth++; // noice
 	return CodePtr;
@@ -690,7 +688,7 @@ VMOpt ASM* BumpStack (CakeVM& vm, CakeRegister*& rp, ASM* CodePtr, ASM Op, u64 C
 		
 		NewStack->Depth = OldStack->Depth+1;
 		OldStack->Up = Dest;
-		_StackSanity(OldStack, CodePtr);
+		CodeInRange(CodePtr);
 		OldStack->Code = CodePtr;
 	}
 	
@@ -704,7 +702,7 @@ VMOpt ASM* BumpStack (CakeVM& vm, CakeRegister*& rp, ASM* CodePtr, ASM Op, u64 C
 	CodePtr += Dest;
 	if (Code&16)
 		CodePtr = (ASM*)(r[Dest&31].Uint);
-	_StackSanity(nil, CodePtr);
+	CodeInRange(CodePtr);
 	NewStack->Code = CodePtr;
 
 	switch ( Code&15 ) {

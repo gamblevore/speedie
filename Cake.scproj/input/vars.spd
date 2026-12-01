@@ -352,7 +352,7 @@ class XVar (list)
 				return true
 
 			require obj.DebugRender(fs)
-			return obj.saferender(Fs) == 0
+			return obj.cakerender(Fs) == 0
 
 		fs <~ "0x"
 		fs <~ obj.ObjectID
@@ -370,7 +370,7 @@ class XVar (list)
 			fs <~ ":"
 			fs <~ (' ', 2)
 			if !self or .ViewStrength >= 1
-				obj.SafeRender(fs) // might crash...
+				obj.CakeRender(fs) // might crash...
 				// rpg hero not seeing this? we render but nothing comes out
 			
 		return true

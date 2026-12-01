@@ -36,6 +36,12 @@ target cpp or vm {
 	function Registers	(|bool| Clear=true, |&ivec4|)
 		cpp_wrapper JB_ASM_Registers
 	
+	function StackSanity (|?&CakeStack| Active, |CakeStackError|)
+		cpp_wrapper JB_ASM_StackSanity
+	
+	function StartStack (|&CakeStack|)
+		disabled // use BaseStack
+		
 	function TestInit	(|int| n, |int| g, |&&nil|)
 		cpp_wrapper JB_ASM_InitTable
 	
@@ -74,9 +80,6 @@ target cpp or vm {
 			cpp_wrapper JB_ASM_GlobalVM // how to remove it? some target? which? no idea.
 }
 
-		
-autogen app.CakeCrashTest
-	cpp_wrapper JB_ASM_CrashTest
 
 
 prototype CakeChef (|&CakeStack| Stack,  |int| ErrorCode, |uint| Break, |int64|)
@@ -85,8 +88,8 @@ prototype CakeChef (|&CakeStack| Stack,  |int| ErrorCode, |uint| Break, |int64|)
 }
 
 
-autogen object.SafeRender (|!FastString| fs, |int| MaxLength=128,  |int|)
-	description "A 'hardened' renderer, that can survive some (but not all) memory errors. Slower. Used by Cake's debugger."
+autogen object.CakeRender (|!FastString| fs, |int| MaxLength=128,  |int|)
+	description "A 'hardened' renderer, that can survive some (but not all) memory errors. Slower."
 	nil self
 	cpp_wrapper JB_Obj_SafeRender
 
@@ -104,5 +107,28 @@ struct CakeStack
 	
 	inline Reg0 (|&ivec4|)
 		return self|&ivec4| + 1
+
+
+
+
+datatype CakeStackError (ivec2)
+	constants
+		UnderFlow = 0
+		OverFlow = 1
+		OverDeep = 2
+		DepthMismatch = 3
+		CodeEscape = 4
+		BeyondActive = 5
+		OverJump = 6
+		BadFlags = 7
+		BadActive = 8
+		UpDownMismatch = 9
+		MissedActive = 10
+
+	inline Name (|string?|)
+		return names[.y]
+
+	module
+		|| Names = "UnderFlow OverFlow OverDeep DepthMismatch CodeEscape BeyondActive OverJump BadFlags BadActive UpDownMismatch MissedActive".split(' ')
 
 
