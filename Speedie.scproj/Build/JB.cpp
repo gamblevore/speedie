@@ -58510,8 +58510,12 @@ bool SC_Func_UpdateSourceSub(SCFunction* Self, Message* Src, Array* List) {
 	SC_Func_FuncParamsLoad(Self);
 	SC_Func_BeforeTransform(Self);
 	SC_Func_Transform(Self);
-	SC_nil__ExterminateZergBugs(Self);
-	SC_Func_AnalyseRefs(Self, List);
+	if (JB_Rec_OK(JB_StdErr)) {
+		SC_nil__ExterminateZergBugs(Self);
+	}
+	if (JB_Rec_OK(JB_StdErr)) {
+		SC_Func_AnalyseRefs(Self, List);
+	}
 	return true;
 }
 
