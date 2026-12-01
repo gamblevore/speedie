@@ -5,7 +5,7 @@
 |[string]|	FailedLinks
 |bool|		PrintMake
 ||			Spd			= file.SpeedieDir
-||			SpdTerm		= spd["Terminal/Speedie"]
+||			SpdTerm		= spd.filechild("Terminal/Speedie")!
 |string|	IsTesting	= app["test"]
 
 main
@@ -40,7 +40,7 @@ function app.TwoLinesPrint (|[string]| Lines, |int| Pad, |string| Title)
 
 function app.LetsGo
 	"\nSpeedie Installation (v0x${__speedie__|int64|.hex})... lets go!"
-	spdterm.file.relax
+	spdterm.relax
 
 	.buildSDL2(.cwd.File)
 
