@@ -99,6 +99,7 @@ GUI__font_small_
 JB_Random
 JB_StdErr
 GUI_xC2xA5
+JB__CakeStackError_Names
 JB__ErrorSeverity__ErrorNames
 JB__Syx_Types
 GUI__SystemCursor__Empty

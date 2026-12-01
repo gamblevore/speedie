@@ -27,7 +27,7 @@
 
 extern "C" {
 
-extern JB_StringC* JB_LUB[2380];
+extern JB_StringC* JB_LUB[2381];
 
 extern Object_Behaviour JB_Object_FuncTable_;
 
@@ -13012,6 +13012,8 @@ int JB_Init_() {
 	JB_App__Init_();
 	//// Jeebox;
 	JB_Constants__Init_();
+	//// CakeStackError;
+	JB_CakeStackError__Init_();
 	//// Syntax;
 	JB_Syx__Init_();
 	//// ErrorReceiver;
@@ -17771,6 +17773,16 @@ ASMReg SC_ASMType__Unexpected(Assembler* Self, Message* Exp, ASMReg Dest) {
 		JB_Msg_Fail(Exp, JB_LUB[1582]);
 	}
 	return ((ASMReg)0);
+}
+
+
+int JB_CakeStackError__Init_() {
+	{
+		JB_SetRef(JB__CakeStackError_Names, JB_Str_Split(JB_LUB[2380], ' '));
+		//;
+	}
+	;
+	return 0;
 }
 
 
@@ -26765,7 +26777,10 @@ void SC_Pac_TryTail(Assembler* Self, FatASM* FNC) {
 	if (!SC_FAT_OperatorIsa(Ret, kSC__ASM_RET)) {
 		return;
 	}
-	if (Self->Root_Fn == SC__Comp_MainFunc) {
+	if ((Ret->BreakInfo & kSC__Pac_BreakPoint)) {
+		return;
+	}
+	if (SC__Comp_MainFunc == Self->Root_Fn) {
 		return;
 	}
 	if (SC__Comp_MainFunc == SC__AC_OrigFn) {
@@ -61937,4 +61952,4 @@ SortComparison SC_Mod__Sorter(SCModule* Self, SCModule* B) {
 
 }
 
-// -4561447217372081959 1329798592734142370
+// 2423193455356757054 1332166089226663

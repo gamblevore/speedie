@@ -47,6 +47,8 @@ typedef uint64 ASMReg;
 
 typedef u16 ASMType;
 
+typedef ivec2 CakeStackError;
+
 typedef uint CharSet;
 
 typedef int ClassInfo;
@@ -2084,6 +2086,18 @@ extern ASM SC__ASMType_WriteASM[5];
 #define kSC__ASMType_kFail ((uint)63)
 #define kSC__ASMType_IncrAfter ((int)2)
 #define kSC__ASMType_IncrBefore ((int)0)
+#define JB__CakeStackError_Names JB__.CakeStackError_Names
+#define kJB__CakeStackError_UnderFlow ((int)0)
+#define kJB__CakeStackError_OverFlow ((int)1)
+#define kJB__CakeStackError_OverDeep ((int)2)
+#define kJB__CakeStackError_DepthMismatch ((int)3)
+#define kJB__CakeStackError_CodeEscape ((int)4)
+#define kJB__CakeStackError_BeyondActive ((int)5)
+#define kJB__CakeStackError_OverJump ((int)6)
+#define kJB__CakeStackError_BadFlags ((int)7)
+#define kJB__CakeStackError_BadActive ((int)8)
+#define kJB__CakeStackError_UpDownMismatch ((int)9)
+#define kJB__CakeStackError_MissedActive ((int)10)
 #define JB__CharSet_Props JB__.CharSet_Props
 #define kJB__CharSet_fInvalid ((int)0)
 #define kJB__CharSet_fNull ((int)1)
@@ -2630,6 +2644,7 @@ struct JB_Globals {
 	JB_String* App_Usage;
 	JB_File* Platform__Logger;
 	JB_ErrorReceiver* StdErr;
+	Array* CakeStackError_Names;
 	Dictionary* Syx_Types;
 	Message* App__Conf;
 	Message* App__Prefs;
@@ -4948,6 +4963,11 @@ ASMReg SC_ASMType__ThgSub(Assembler* Self, Message* Exp, ASMReg Dest);
 ASMReg SC_ASMType__TypeCast(Assembler* Self, Message* Exp, ASMReg Dest);
 
 ASMReg SC_ASMType__Unexpected(Assembler* Self, Message* Exp, ASMReg Dest);
+
+
+
+// CakeStackError
+int JB_CakeStackError__Init_();
 
 
 
@@ -11610,6 +11630,7 @@ struct JB_Globals {
 	JB_Object* App_Usage;
 	JB_Object* Platform__Logger;
 	JB_Object* StdErr;
+	JB_Object* CakeStackError_Names;
 	JB_Object* Syx_Types;
 	JB_Object* App__Conf;
 	JB_Object* App__Prefs;
