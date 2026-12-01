@@ -462,8 +462,8 @@ Creates an error, if the file is bigger than the 'Limit' param."
 			  else
 				return "/usr/local/bin"
 
-		function HomePath (|string|)
-			cpp_wrapper JB_File__Home
+		inline HomePath (|file|)
+			return "~".file
 
 		function Trash (|string?| name=nil, |file|)
 			rz = .TrashPath.file

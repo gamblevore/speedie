@@ -680,7 +680,6 @@ JB_App__ArgValue
 JB_App__Args
 JB_App__ArgsArray
 JB_App__BackTrace
-JB_App__BaseUser
 JB_App__CWDSet
 JB_App__CallPath
 JB_App__Conf
@@ -901,7 +900,6 @@ JB_FastBuff_TmpStr
 JB_FastBuff_UInt16
 JB_File_Accessed
 JB_File_Child
-JB_File_ChildExisting
 JB_File_Close
 JB_File_Config
 JB_File_Constructor
@@ -913,7 +911,6 @@ JB_File_DataSet
 JB_File_Delete
 JB_File_DeleteAll
 JB_File_Destructor
-JB_File_DirectoryContains
 JB_File_Exists
 JB_File_Flush
 JB_File_HardLinkTo
@@ -953,7 +950,6 @@ JB_File_UseAsStdOut
 JB_File_Write
 JB_File__CWD
 JB_File__Compar
-JB_File__Home
 JB_File__NewPipe
 JB_File__Prefs
 JB_File__Sorter
@@ -1425,7 +1421,6 @@ JB_Str_UTF8Size
 JB_Str_UTF8Value
 JB_Str_UnHex
 JB_Str_UnicodeSync
-JB_Str_UniqueFile
 JB_Str_Unshare
 JB_Str_UpperCase
 JB_Str_UpperFirst

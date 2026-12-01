@@ -169,41 +169,29 @@ int JB_File__RelaxSudo (int Active) {
 
 
 static bool IsRootOrBad_ (const char* C) {
-	if (!C or strlen(C) == 0) {
-		return true;
-	}
-	if (strcmp(C, "root") == 0) {
-		return true;
-	}
-	return false;
+	return  !C  or  !strlen(C)  or  !strcmp(C, "root");
 }
 
 
 static const char* GetRealUser_ () {
 	auto C = getenv("SUDO_USER");
-	if (IsRootOrBad_(C)) {
-		C = getenv("LOGNAME");
-		if (IsRootOrBad_(C)) {
-			C = getlogin();
-			if (IsRootOrBad_(C)) {
-				return 0;
-			}
-		}
-	}
-	return C;
+	if (!IsRootOrBad_(C)) return C;
+	C = getenv("USER");
+	if (!IsRootOrBad_(C)) return C;
+	C = getenv("LOGNAME");
+	if (!IsRootOrBad_(C)) return C;
+	return getlogin();
 }
 
 
-static int SmartGetUID (int &G, int &U, JB_String* ErrPath) {
-	if (geteuid()) {
+static int SmartGetUID (int &G, int &U) {
+	if (geteuid())
 		return -1; // no need? everything is hunkydory.
-	}
 	
 	// we are probably root.
 	auto Name = GetRealUser_();
-	if (!Name) {
+	if (!Name)
 		return -1; // OK so we can't find the real user's name. That is a fail.
-	}
 	
 	auto pwd = getpwnam(Name);
 	if (pwd) {
@@ -231,7 +219,7 @@ static int RelaxPath_ (const char* Path, bool NeedsMode, JB_String* ErrPath) {
 	static int UID;
 		
 	if (ChangeOwner == 0) {
-		ChangeOwner = SmartGetUID(GID, UID, ErrPath);
+		ChangeOwner = SmartGetUID(GID, UID);
 	}
 	if (!NeedsMode and ChangeOwner < 0) {
 		return 0;
@@ -367,6 +355,17 @@ static JB_StringC* PathTooLong (JB_String* P) {
 }
 
 
+static JB_String* Home_ () {
+	static JB_String* Home;
+	if (Home)
+		return Home;
+	const char* C = getenv("HOME");
+	if (!C) C = GetRealUser_();	
+	Home = JB_Incr(JB_StrC(C));
+	return Home;
+}
+
+
 
 uint8* JB_FastFileString (JB_String* Path, uint8* Tmp=nil) { // just use posix funcs? fuck windows 16-bit chars.
     int N = JB_Str_Length( Path );
@@ -389,7 +388,7 @@ uint8* JB_FastFileString (JB_String* Path, uint8* Tmp=nil) { // just use posix f
 	
 	auto Write = Tmp;
     if (Src[0] == '~') {
-		JB_String* Home = JB_File__Home();
+		JB_String* Home = Home_();
 		CopyBytes( Home->Addr, (char*)Write, Home->Length );
 		Write += Home->Length;
 		Src++;
@@ -563,7 +562,7 @@ static bool CrashLogSub (const char* c) {
 		fchmod(CrashLogFile, kDefaultMode);
 
 		int GID; int UID;
-		if (SmartGetUID(GID, UID, nil) > 0)					// our logs should not be root!
+		if (SmartGetUID(GID, UID) > 0)						// our logs should not be root!
 			chown(JB_CrashLogFileName, UID, GID);			// even if we did 'sudo speedie'
 
 		if (CrashLogFile > 0)
@@ -889,15 +888,6 @@ JB_String* JB_File_Path (JB_File* P) {
 	return JB_Str__Empty();
 }
 
-
-JB_String* Home;
-JB_String* JB_File__Home () {
-	if (Home)
-		return Home;
-	Home = JB_Incr(JB_StrC(getenv("HOME")));
-	return Home;
-}
-
 	
 static void RemovePathGarbage_ (FastString* FS, byte* PS, int n) {
 // doesn't handle /../ yet.
@@ -973,7 +963,7 @@ JB_StringC* JB_File_PathFix (JB_String* P) {
 		return (JB_StringC*)JB_Str__Empty();
 	
     if (PS[0] == '~') {
-		JB_FS_AppendString(FS, JB_File__Home());
+		JB_FS_AppendString(FS, Home_());
 		PS++; N--;
 	} else if (PS[0] == '/') {
 		JB_FS_AppendByte(FS, '/');

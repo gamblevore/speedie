@@ -46,7 +46,7 @@ bool JB_dylib_Open (JB_Dylib* Self, JB_String* Path, int Mode) {
 	Self->_handle = R;
 //	if (R) {
 //		Dl_info Info = {};
-//		int Err = dladdr(R, &Info);  /// does not work reliablyÏ
+//		int Err = dladdr(R, &Info);  /// does not work reliably
 //		if (Err) {
 //			JB_SetRef(Self->_LibPath, JB_StrC(Info.dli_fname));
 //		}
