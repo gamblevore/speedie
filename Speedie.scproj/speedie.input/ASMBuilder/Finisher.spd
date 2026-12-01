@@ -92,8 +92,10 @@ function assembler.TryTail (|fatasm| FNC)
 	require !fnc.p3
 	|| Ret = Fnc.next
 	require  ret isa asm.ret								// no pext, won't fit in tail.
+
+	require !(ret.BreakInfo & breakpoint)					// we want to be able to debug!
 	
-	require .Root_Fn != compiler.MainFunc					// tail in main is kind of a btch...
+	require compiler.MainFunc != .Root_Fn					// tail in main is kind of a btch...
 															// the program closes and we have no idea why.
 	require compiler.MainFunc != interact.OrigFn			// autocomplete also
 	
