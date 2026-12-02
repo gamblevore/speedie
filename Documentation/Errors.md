@@ -86,7 +86,7 @@ you should see this:
     ^
     1 issue found
 
-This means that anytime you are processing structured data, saved in files or typed by a user, it just makes sense to store that data in jeebox, as it will make error-reporting feel natural. ([Jeebox](Jeebox.md) is a Universal Data Format included in Speedie, and can parse [XML/JSON too](Jeebox.md#walkthrough-of-creating-a-book-searcher)).
+This means that anytime you are processing structured data, saved in files or typed by a user, it just makes sense to store that data in jeebox, as it will make error-reporting feel natural. ([Jeebox](Jeebox.md) is a Universal Data Format included in Speedie, and can parse XML / JSON too.
 
 
 ---
