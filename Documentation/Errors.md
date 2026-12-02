@@ -66,7 +66,7 @@ The identifier could simply be a string, like above, but that might not tell you
     main (|file| f) // your first dog checker app! 🐶
         || Root = f.parse  #require
         for animal in root
-            expect (animal!="dog") (ch, "No dogs 'aloud' in the pool.")
+            expect (animal!="dog") (animal, "No dogs 'aloud' in the pool.")
 
 
 Here, `expect` will correctly report an error, report the error position in the file, as well as the file-path, and your nice error message 😍, all bundled up into one little `error` object containing all that info. Its quite powerful if done properly.
