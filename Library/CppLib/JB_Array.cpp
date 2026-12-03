@@ -2,18 +2,13 @@
 // Copyright, Theodore H. Smith 2017
 // Released under jeebox-licence http://jeebox.org/licence.txt
 
-/*
-	Copyright (C) 2017 Theodore H. Smith.
-*/
 
 #include "JB_Umbrella.hpp"
 
 
 
-#define __spdsort_type__ JB_Squash
-#define __spdsort_func__(fp,b,c,d)  ({									\
-	((ArraySorterComparerInt)fp)(JB_UnSquash(d,b), JB_UnSquash(d,c));	\
-})
+#define __spdsort_type__ JB_Object*
+#define __spdsort_func__(fp,b,c,d)  	((ArraySorterComparerInt)fp)(b, c)
 #include "spdsort/spdsort.h"
 
 #define kArrayLengthMax (2147483644)
@@ -26,8 +21,8 @@
 #define __spdsort_func__(fp,b,c,d)  ({					\
 														\
 	auto V = JB_GlobalVM;								\
-	((JB_Object**)((V->ProposedStack)+2))[0] = JB_UnSquash(d,b);		\
-	((JB_Object**)((V->ProposedStack)+3))[0] = JB_UnSquash(d,c);		\
+	((JB_Object**)((V->ProposedStack)+2))[0] = b;		\
+	((JB_Object**)((V->ProposedStack)+3))[0] = c;		\
 	((u32*)JB_ASM_CallBack(V, (u32*)fp))[0];			\
 })
 // VMSort COULD be optimised but I don't want to ruin my life optimising everything.
@@ -43,26 +38,27 @@ void JB_Array_Sort (Array* Self, ArraySorterComparerInt fp) {
 	int N = JB_Array_Length(Self);
 	require0 (N >= 2);
 	
-	auto Base = JB_SquashBase(Self);
 	auto Start = Self->_Ptr;
 	auto After = Start+N-1; 
 	#if __VM__
 	if (((IntPtr)fp)>>63)		// speedie func!
-		return SpdSortVM((void*)fp, Start, After, Base);
+		return SpdSortVM((void*)fp, Start, After, nil);
 	#endif
 	
-	SpdSort((void*)fp, Start, After, Base);
+	SpdSort((void*)fp, Start, After, nil);
 }
 
 
 
 
 static bool ReAlloc_ (Array* self, int C) {
-	auto X = (JB_Squash*)JB_Realloc(self->_Ptr, C*sizeof(JB_Squash));
+	auto X = (JB_Object**)JB_Realloc(self->_Ptr, C*sizeof(JB_Object*));
 	if (!X)
 		return false;
 	self->_Ptr = X;
-	self->_Capacity = (int)(JB_msize(X)/sizeof(JB_Squash));
+	self->_Capacity = JB_msize(X)/sizeof(JB_Object*);
+	if (self->_Capacity > 100000)
+		debugger;
 	return true;
 }
 
@@ -76,6 +72,7 @@ static bool GrowToLength_ (Array* self, int N, bool Extra) {
 	
 	if_rare (N > kArrayLengthMax)
         return JB_OutOfUserMemory(N);
+	
 	if_rare (!ReAlloc_(self, N+((N*Extra)>>1)))
 		return false;
 
@@ -102,19 +99,17 @@ static void ShrinkCapacity_ (Array* self, uint Length) {
 	if (C <= 5  or  Length*2 > C)
 		return;
 	C = std::max((int)Length, 8);
-	self->_Capacity = C;
-	self->_Ptr = (JB_Squash*)JB_Realloc(self->_Ptr, C*sizeof(JB_Squash));
+	ReAlloc_(self, C);
 }
 
 
 int JB_Array_Find (Array* Self, JB_Object* F) {
 	if (Self) {
-		JB_Squash F2 = F;
 		auto P = Self->_Ptr; 
 		int N = Self->_Length;
 		int i = 0; 
 		while (i < N) {
-			if (P[i] == F2)
+			if (P[i] == F)
 				return i;
 			i++;
 		}
@@ -130,9 +125,8 @@ bool JB_Array_AppendCount( Array* self, JB_Object* Value, int Count ) {
 	JB_SetRefCount(Value, JB_RefCount(Value) + Count);
 	auto P = self->_Ptr + n;
 	auto Pf = P + Count;
-	JB_Squash V2 = Value;
 	while (P < Pf)
-		*P++ = V2;
+		*P++ = Value;
 	return true;
 }
 
@@ -142,7 +136,7 @@ bool JB_Array_Append ( Array* self, JB_Object* Value ) {
 		int n = self->_Length; 
 		if (GrowToLength_(self, n+1, true)) {
 			JB_Incr(Value);
-			self->_Ptr[n] = JB_Squash(Value);
+			self->_Ptr[n] = Value;
 			return true;
 		}
 	}
@@ -159,13 +153,13 @@ bool JB_Array_Insert ( Array* Self, int Pos, JB_Object* Value ) {
 	
 	auto P = Self->_Ptr;
 	
-	JB_Squash* Curr = P+n;
-	JB_Squash* First = P+Pos;
+	auto Curr = P+n;
+	auto First = P+Pos;
 	while (Curr > First) {
 		Curr--;
 		Curr[1] = Curr[0];
 	}
-	First[0] = JB_Squash(Value);
+	First[0] = Value;
 	
 	return true;
 }
@@ -173,21 +167,18 @@ bool JB_Array_Insert ( Array* Self, int Pos, JB_Object* Value ) {
 
 static void ArrayDecrDownTo_ (Array* Self, int64 NewLength) {
 	int N = Self->_Length - 1;
-	JB_Squash* Curr = Self->_Ptr + N;
-	JB_Squash* First = Self->_Ptr + NewLength;
-	auto Base = JB_SquashBase(Self);
+	auto Curr = Self->_Ptr + N;
+	auto First = Self->_Ptr + NewLength;
 	while ( Curr >= First ) { // backwards is safer.
-		JB_Decr( JB_UnSquash(Base, *Curr--) );
+		JB_Decr( *Curr-- );
 	}
 }
 
 
-void JB_Array_Shrink (Array* self) {
-	int L = self->_Length;
-	if (L < self->_Capacity) {
-		self->_Capacity = L;
-		self->_Ptr = (JB_Squash*)JB_Realloc(self->_Ptr, L*sizeof(JB_Squash));
-	}
+void JB_Array_Shrink (Array* Self) {
+	int L = Self->_Length;
+	if (L < Self->_Capacity)
+		ShrinkCapacity_(Self, L);
 }
 
 void JB_Array_LengthSet( Array* self, int NewLength ) {
@@ -283,12 +274,10 @@ Array* JB_Array_Copy (Array* Self) {
     auto Dest = Result->_Ptr;
     auto After = Dest + n;
     auto Src = Self->_Ptr;
-    auto Base = JB_SquashBase(Self);
 	while (Dest < After) {
 		auto O = *Src++;
 		*Dest++ = O;
-		auto O2 = JB_UnSquash(Base, O);
-		JB_Incr(O2);
+		JB_Incr(O);
 	}
     return Result;
 }
@@ -321,7 +310,7 @@ int JB_Array_Wipe (Array* self) {
 
 void JB_Array_ValueSet ( Array* Self, int Pos, JB_Object* Value ) {
 	if ((u32)Pos < (u32)(Self->_Length)) {
-		JB_SetSquash(Self, Self->_Ptr+Pos, Value);
+		JB_SetRef(Self->_Ptr[Pos], Value);
 	}
 }
 
@@ -330,9 +319,9 @@ JB_Object* JB_Array_Pop (Array* Self) {
 	if (Self) {
 		int n = Self->_Length - 1;
 		if (n >= 0) {
-			JB_Squash rz = Self->_Ptr[n];
+			JB_Object* rz = Self->_Ptr[n];
 			ShrinkCapacity_(Self, n);
-			return JB_UnSquash(Self, rz);
+			return rz;
 		}
 	}
 	return nil;
@@ -341,7 +330,7 @@ JB_Object* JB_Array_Pop (Array* Self) {
 
 JB_Object* JB_Array_Value( Array* self, int Pos ) {
     if (self and (u32)Pos < self->_Length) {
-        return JB_UnSquash(self, self->_Ptr[ Pos ]);
+        return self->_Ptr[ Pos ];
     }
     return 0;
 }
@@ -351,7 +340,7 @@ JB_Object* JB_Array_Last( Array* self, int Pos ) {
 		int N = self->_Length;
 		Pos = N - (Pos+1);
 		if ((uint)Pos < (uint)N)
-			return JB_UnSquash(self, self->_Ptr[ Pos ]);
+			return self->_Ptr[ Pos ];
     }
     return 0;
 }
@@ -361,7 +350,7 @@ JB_Object* JB_Array_Last( Array* self, int Pos ) {
 void JB_Array_Shuffle( Array* self ) {
 	int n = JB_Array_Length(self);
 	require0(n);
-	JB_Squash* Array = self->_Ptr;
+	auto Array = self->_Ptr;
 	uint64 Hash = JB_Date__Now();
 	self->_Marker = 0;
 

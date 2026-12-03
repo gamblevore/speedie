@@ -28,31 +28,36 @@
 
 struct JB_Object;
 
-struct JB_Squash {
-	uint Value;
-	inline JB_Squash(uint64 V) { Value=V; }
-	inline JB_Squash(JB_Object* V) { Value=((uint64)V)>>kUltraShift; }
-	inline operator uint64() const { return Value; }
-	inline JB_Object* UnSquash (uint64 Base)  const {
-		auto V = Value; // ternaries only needed if the object is optional.
-		return (JB_Object*)(Base | (V << kUltraShift));
-	}
-	inline JB_Object* UnSquash (JB_Object* Base) const {
-		auto V = Value;
-		return (JB_Object*)((((uint64)Base)&~(kUltraAlloc-1)) | (V << kUltraShift));
-	};
-};
+//struct JB_Squash {
 
+// relies on all object memory existing in a single allocated block of memory aligned
+// to the block's size. This is easier on MacOSX than Linux. And I don't have time
+// to get it working on all platforms.
 
-inline JB_Object* JB_UnSquash (uint64 Base, JB_Squash Q) {
-	return (JB_Object*)(Base | ((uint64)Q << kUltraShift));
-}
-inline JB_Object* JB_UnSquash (JB_Object* Self, JB_Squash Q) {
-	return JB_UnSquash((((uint64)Self)&~(kUltraAlloc-1)), Q);
-}
-inline uint64 JB_SquashBase (JB_Object* Self) {
-	return ((uint64)Self)&~(kUltraAlloc-1);
-}
+//	uint Value;
+//	inline JB_Squash(uint64 V) { Value=V; }
+//	inline JB_Squash(JB_Object* V) { Value=((uint64)V)>>kUltraShift; }
+//	inline operator uint64() const { return Value; }
+//	inline JB_Object* UnSquash (uint64 Base)  const {
+//		auto V = Value; // ternaries only needed if the object is optional.
+//		return (JB_Object*)(Base | (V << kUltraShift));
+//	}
+//	inline JB_Object* UnSquash (JB_Object* Base) const {
+//		auto V = Value;
+//		return (JB_Object*)((((uint64)Base)&~(kUltraAlloc-1)) | (V << kUltraShift));
+//	};
+//};
+//
+//
+//inline JB_Object* JB_UnSquash (uint64 Base, JB_Squash Q) {
+//	return (JB_Object*)(Base | ((uint64)Q << kUltraShift));
+//}
+//inline JB_Object* JB_UnSquash (JB_Object* Self, JB_Squash Q) {
+//	return JB_UnSquash((((uint64)Self)&~(kUltraAlloc-1)), Q);
+//}
+//inline uint64 JB_SquashBase (JB_Object* Self) {
+//	return ((uint64)Self)&~(kUltraAlloc-1);
+//}
 
 
 #ifdef JB_DEBUG_ON

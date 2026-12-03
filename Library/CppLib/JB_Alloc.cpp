@@ -8,19 +8,11 @@
 // 												easy way to list all blocks in the world!
 
 
-/*
-This system needs more work. Some kind of block tree-system.
-Layer 1: One block is 8K. 64-bits = 512K mapped
-Layer 2: 64-bits over L1 = 32MB mapped
-Layer 3: 64-bits over L2 = 2GB mapped
-Layer 4: 64-bits over L3 = 128GB mapped.
-
-Pointer compression can only get us up to 32GB. So we only need 16-bits at the last stage.
-Is there any way to boost this? Perhaps use a list of 16 numbers?
-I think we are unlikely to go over 2GB. So L3 is the most we need.
-
-This also removes the prev/next pointers, at 16-bytes per block! Quite nice.
-*/
+// We need to revert to the old allocation system. it worked.
+// mmaping large aligned memory is not reliable on my test debian linux.
+// Works fine on OSX, but its asking for a very powerful system allocator
+// which might not exist on other OSes.
+// we also need to remove that pointer compression idea, which relies on aligned memory.
 
 
 #include "JB_Alloc.h"
@@ -43,13 +35,6 @@ static JBObject_Behaviour DummyFuncTable = {};
 static JB_Class* AllClasses;
 void BlockIsFreeMark (JB_Object* self) {};
 JBObject_Behaviour BlockIsFreeTable = {(void*)BlockIsFreeMark, 0};
-
-
-JB_MemoryWorld* JB_Mem_WorldStart (void* self) {
-	uint64 P = (uint64)self;
-	P &= ~(kUltraAlloc-1);
-	return (JB_MemoryWorld*)P;
-}
 
 
 inline void failed(const char* c) {
@@ -252,7 +237,7 @@ u64 JB_MemCount () {
 		
 		JB_FreeObject* O = B->FirstFree;
 		if (!O) return;
-		auto Curr = JB_Mem_WorldStart(B);
+		auto Curr = UltraManager;
 		if (O < Curr->StartObj)
 			return failed("startobj");
 		if (O >= Curr->BlockEnd)
@@ -476,7 +461,7 @@ JB_MemoryLayer* JB_Obj_Layer ( JB_Object* Obj ) {
 
 uint JB_Obj_ID ( JB_Object* Obj ) {
 	if (Obj) {
-		auto World = JB_Mem_WorldStart(Obj);
+		auto World = UltraManager;
 		int64 Offset = ((int64)Obj) - ((int64)(World));
 		return (uint)(Offset >> 3);// min objectsize = 8. So we can lose 3 bits
 	}
@@ -717,8 +702,6 @@ static JB_FreeObject* BlockSetup_ ( JB_MemoryLayer* Mem, AllocationBlock* NewBlo
 }
 
 
-
-
 static JB_UltraMap* MMapAllocSub (uint64 Request) {
 	for (int i = 0; i < 10; i++) {		// try for 1s. I've seen it fail sometimes, strangely.
 		int Flags = MAP_PRIVATE | MAP_ANONYMOUS;
@@ -730,11 +713,11 @@ static JB_UltraMap* MMapAllocSub (uint64 Request) {
 			return Map;
 		}
 		
-		Map = 0;
 		for (int m = 0; m <= 2; m++) {
+			Map = 0;
 			if (posix_memalign((void**)&Map, kUltraAlloc, Request>>m) == 0) {
 				Map->mmap = false;
-				Map->Allocated = Request;
+				Map->Allocated = Request>>m;
 				return Map;
 			}
 		}
@@ -747,6 +730,7 @@ static JB_UltraMap* MMapAllocSub (uint64 Request) {
 	JB_OutOfMainMemory(Request);
 	return nil; // oof;
 }
+
 
 static void MMapFree (JB_UltraMap* self) {
 	if (self) {
@@ -824,7 +808,7 @@ JB_MemoryWorld* JB_LibInit () {
 static AllocationBlock* NewWorldBlock_ (JB_MemoryLayer* Mem, JB_MemoryWorld* World) {
     // we should move the first block down. Did we do it already?
     // eventually we want to remove it anyhow.
-	auto Ultra = JB_Mem_WorldStart(World);
+	auto Ultra = UltraManager;
 	World->BlockEnd = JB_Shift(Ultra, Ultra->Allocated);
 
     JB_FreeObject* FirstWriteable = (JB_FreeObject*)JB_Shift(World, sizeof(JB_MemoryWorld));
@@ -894,7 +878,7 @@ static AllocationBlock* ReturnSpare_ (JB_MemoryLayer* Mem) {
             failed("corrupt13"); // big problem, our cleanspares function assumes this!
         }
         Mem->SpareBlock = 0;
-        auto World = JB_Mem_WorldStart(NewBlock);
+        auto World = UltraManager;
         World->RefCount++;
         return NewBlock;
     }
@@ -949,7 +933,7 @@ static JB_Class* ResetClass_ ( JB_Class* Cls ) {
 static void BlockFree_ ( AllocationBlock* FreeBlock ) {
     Sanity(FreeBlock);
     JB_MemoryLayer* Mem = FreeBlock->Owner;
-    JB_MemoryWorld* World = JB_Mem_WorldStart(FreeBlock);
+    JB_MemoryWorld* World = UltraManager;
     
     if (Mem->CurrBlock == FreeBlock) {
         AllocationBlock* NewCurr = ReturnSpareHidden_(FreeBlock);
@@ -1108,7 +1092,7 @@ static void WorldFindLeakedObject_ (JB_MemoryWorld* World, JB_Object* Obj,  Arra
 
 
 void JB_FindLeakedObject (JB_Object* Obj, Array* R) {
-    JB_MemoryWorld* World = JB_Mem_WorldStart(Obj);
+    JB_MemoryWorld* World = UltraManager;
 	WorldFindLeakedObject_(World, Obj, R);
 }
 

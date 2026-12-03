@@ -45,7 +45,7 @@ extern "C" void SpdSort(void* func, __spdsort_type__* low, __spdsort_type__* hig
 #endif
 
 
-static __spdsort_type__* __spd_variant__(SortABit) (__spdsort_proto__ func, __spdsort_type__* low, __spdsort_type__* high, uint64 Data) {
+static __spdsort_type__* __spd_variant__(SortABit) (void* func, __spdsort_type__* low, __spdsort_type__* high, uint64 Data) {
 // Future upgrade for pathological data: Swap a random element for the high element
 // We'd need to only do that if our stack depth gets too high.
     auto pivot = *high;
@@ -72,7 +72,7 @@ static void __spd_variant__(QuickReverse) (__spdsort_type__* low, __spdsort_type
 }
 
 
-extern "C" void __spd_variant__(SpdSort) (__spdsort_proto__ func, __spdsort_type__* low, __spdsort_type__* high, uint64 Data) {
+extern "C" void __spd_variant__(SpdSort) (void* func, __spdsort_type__* low, __spdsort_type__* high, uint64 Data) {
 	if (high == low+1) {									// Reduce comparisons...
 		if (__spdsort_func__(func, *low, *high, Data) <= 0)	
 			__spdsort_swap__(*high, *low);
