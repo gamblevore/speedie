@@ -719,8 +719,8 @@ static JB_FreeObject* BlockSetup_ ( JB_MemoryLayer* Mem, AllocationBlock* NewBlo
 
 
 
-static JB_UltraMap* JB_UM_Alloc (uint64 Request) {
-	for (int i = 0; i < 40; i++) {		// try for 10s. I've seen it fail sometimes, strangely.
+static JB_UltraMap* MMapAllocSub (uint64 Request) {
+	for (int i = 0; i < 10; i++) {		// try for 1s. I've seen it fail sometimes, strangely.
 		int Flags = MAP_PRIVATE | MAP_ANONYMOUS;
 //		#ifdef MAP_HUGETLB
 //			Flags |= MAP_HUGETLB;
@@ -728,32 +728,42 @@ static JB_UltraMap* JB_UM_Alloc (uint64 Request) {
 		auto Map = (JB_UltraMap*)mmap(0, Request, PROT_READ | PROT_WRITE, Flags, -1, 0);
 		
 		if (Map != MAP_FAILED) {
+			Map->mmap = true;
+			Map->Allocated = Request;
+			return Map;
+		}
+		
+		Map = (JB_UltraMap*)calloc(1, Request); // try this instead as a fallback
+		if (Map) {
 			Map->Allocated = Request;
 			return Map;
 		}
 
-		timespec ts = {0, 250000000};
+		timespec ts = {0, 100000000};
 		while ((nanosleep(&ts, &ts) == -1 and errno == EINTR)) {
 			;
-		}	
+		}
 	}
 	JB_OutOfMainMemory(Request);
 	return nil; // oof;
 }
 
-void JB_UM_Free (JB_UltraMap* self) {
+static void MMapFree (JB_UltraMap* self) {
 	if (self) {
-		munmap(self, self->Allocated);
+		if (self->mmap)
+			munmap(self, self->Allocated);
+		else
+			free(self);
 	}
 }
 
 
 static JB_MemoryWorld* MMapAlloc () {
-	auto Got = (JB_MemoryWorld*)JB_UM_Alloc(kUltraAlloc);
+	auto Got = (JB_MemoryWorld*)MMapAllocSub(kUltraAlloc);
 	if (!((uint64)Got&(kUltraAlloc-1)))
 		return Got;
-	JB_UM_Free(Got);
-	Got = (JB_MemoryWorld*)JB_UM_Alloc(kUltraAlloc<<1); // oof
+	MMapFree(Got);
+	Got = (JB_MemoryWorld*)MMapAllocSub(kUltraAlloc<<1); // oof
 	if (Got)
 		Got = (JB_MemoryWorld*)((((uint64)Got) + kUltraAlloc)&~(kUltraAlloc-1));
 	return Got;
@@ -1193,7 +1203,7 @@ bool JB_LibShutdown (bool Shutdown) {
         Cls = ResetClass_(Cls);
     }
 
-    JB_UM_Free(Mem);
+    MMapFree(Mem);
     return true;
 }
 

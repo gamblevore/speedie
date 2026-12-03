@@ -176,6 +176,7 @@ struct JBSaver_Behaviour {
 
 struct JB_UltraMap {
 	int64 Allocated;
+	bool  mmap;
 	uint  RefCount;
 };
 
