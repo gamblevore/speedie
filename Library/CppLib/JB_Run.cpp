@@ -182,7 +182,7 @@ void		JB_App__CrashInstall();
 void		JB_CollectClassDepths ();
 int			JB_SP_AppInit();
 void		JB_App__GUIMode(bool GUI)		{ JB_NoExitOnCrash = GUI; }
-void*		JB_LibInit();
+bool		JB_LibInit();
 
 JB_StringC*	JB_App__CallPath (const char* New) {
 	if (!New)

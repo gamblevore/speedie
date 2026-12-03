@@ -374,11 +374,12 @@ CakeVM* JB_ASM__VM (int Flags) {				// 256K is around 1600 ~fns deep.
 		AllocSize += CakeCodeMax*4;
 	
 	Flags |= PROT_READ | PROT_WRITE;
-	auto V = (CakeVM*)JB_Mem__PermAlloc(AllocSize, Page);
+	auto V = (CakeVM*)aligned_alloc(Page, AllocSize);
 	if (!V) {
 		JB_ErrorHandleFileC(nil, 0, "Allocating CakeVM");
 		return 0;
 	}
+	JB_memzero(V, AllocSize);
 	
 	auto HighBit = 1ull << 63ull;
 	V = (CakeVM*)(((int64)V)&~HighBit);
