@@ -7,20 +7,23 @@ jbin does so much depite being a simple binary format. But I hate over-short exa
 ### Example Use
 
 OK, so lets make a little example:
-    
-    // Str is a jeebox string
-    || Str = "@mary had a~little~lamb whose fleece was white as snow"
-    
-    || Msg = str.parse #require  // lets parse it
-    
-    printline msg.render         // now render
-   
+
+    main
+    	|| Str = "@mary had a~little~lamb whose fleece was white as snow"	
+    	|| Msg = str.parse #require  // lets parse it
+    	printline msg.render         // now render
+
 You will see this: `@mary had a ~ little ~ lamb whose fleece was white as snow`
 
-OK great. Worked. We parsed and rendered some Jeebox. Now let's add some jbin. Add this after the code.
+OK great. Worked. We parsed and rendered some Jeebox. Now let's add some jbin. Then try adding these two more lines.
 
-    || bin = msg.renderjbin
-    printline bin
+    main
+        || Str = "@mary had a~little~lamb whose fleece was white as snow"	
+        || Msg = str.parse #require
+        printline msg.render 
+        
+        || bin = msg.renderjbin     // lets render as jbin
+        printline bin
     
 Well, you will get some unprintable characters. it might look something like this, depending on how your terminal handles unprintable characters:
 
@@ -95,6 +98,7 @@ Another great thing about digesting Jeebox, is that the documents are "pre-parse
 
 
 Not being human-readable isn't so big of a problem as you might think! [Perry](Perry.md) automatically converts jbin files to and from text! Meaning you can edit jbin files as text, via [Perry](Perry.md).
+
 
 #### History
 
