@@ -6,7 +6,6 @@
 // * Use JB_List for world/super/block!		 // makes code simpler!
 // * Can just do block = JB_RT_Next2(block); // goes up and down if hits end
 // 												easy way to list all blocks in the world!
-// * Simpler to have only one world?
 
 
 #include "JB_Alloc.h"
@@ -23,11 +22,8 @@ struct JB_SuperBlock {
     uint                    BlocksActive;
     JB_SuperBlock*          Next;
     JB_SuperBlock*          Prev;
-    JB_MemoryWorld*         World;
     AllocationBlock*        FirstBlock;
-    AllocationBlock*        StartBlock;
-    JB_FreeObject*          StartObj;
-    void*                   BlockEnd;
+    JB_FreeObject*          StartObj;   // can be removed, calculate isntead
 };
 
 
@@ -58,12 +54,6 @@ struct MemStats {
 };
 
 
-enum {
-    kFineBins = 3,
-    kCoarseBins = 2,
-};
-
-
 void JB_Layer_Destructor( JB_MemoryLayer* self );
 
 
@@ -77,19 +67,42 @@ static bool IsDummy( const AllocationBlock* Block ) {
 static fpDestructor GetDestructor_(AllocationBlock* B) {
 	return (fpDestructor)(B->Virtuals->__destructor__);
 }
-inline AllocationBlock* OfficialStart_(JB_SuperBlock* NewSuper, IntPtr BlockSize) {
-	return (AllocationBlock*)(((IntPtr)NewSuper | (BlockSize-1)) &~ (sizeof(AllocationBlock)-1));
+
+
+inline AllocationBlock* StartBlock_(JB_SuperBlock* NewSuper) {
+	return (AllocationBlock*)(((IntPtr)NewSuper | ((1<<kBlockSize)-1)) &~ (sizeof(AllocationBlock)-1));
 }
-inline AllocationBlock* StartBlock_(JB_SuperBlock* Super) {
-    return Super->StartBlock;
+
+
+inline AllocationBlock* EndBlock_(JB_SuperBlock* Block) {
+	return (AllocationBlock*)JB_Shift(Block, 1<<kSuperSize);
 }
-inline JB_SuperBlock* Super_(void* Obj) {
-    return (JB_SuperBlock*)(((IntPtr)Obj) &~ ((1<<kSuperSize)-1));
+// should be calculatable, but fails somehow???
+// this test never fails, yet the program fails.
+// how???
+inline JB_SuperBlock* Super_ (AllocationBlock* Block) {
+//	auto b = (JB_SuperBlock*)(((IntPtr)Block) &~ ((1ull<<kSuperSize)-1ull));
+//	void JB_App__Crash(int64* x);
+//	if (b != Block->Super)
+//		JB_App__Crash(0);
+	return Block->Super;
 }
-inline AllocationBlock* EndBlock_(JB_SuperBlock* Block) {return (AllocationBlock*)Block->BlockEnd;}
+
+
+inline AllocationBlock* ObjBlock_ (void* Obj) {
+    IntPtr Addr = (IntPtr)Obj | ((1<<kBlockSize)-1);
+    Addr = Addr &~ (sizeof(AllocationBlock)-1);
+    return (AllocationBlock*)Addr;
+}
+
+
+char* BlockStart_ (AllocationBlock* B) {
+	return (char*)(((IntPtr)B) &~ ((1<<kBlockSize)-1));
+}
+
+
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
 
 
 static JBObject_Behaviour DummyFuncTable = {};
@@ -156,7 +169,7 @@ MemStats JB_MemoryStats (JB_MemoryWorld* World, bool CountObjs, u16 Mark) {
             do {
                 int C = Start->ObjCount + Start->HiddenObjCount;
                 Result.Objs += C;
-                Start = JBShift(Start, 1 << kBlockSize);
+                Start = JB_Shift(Start, 1 << kBlockSize);
             } while (Start < Finish);
         }
 
@@ -164,18 +177,6 @@ MemStats JB_MemoryStats (JB_MemoryWorld* World, bool CountObjs, u16 Mark) {
     } while (Super != First);
 	
     return Result;
-}
-
-
-inline AllocationBlock* ObjBlock_ (void* Obj) {
-    IntPtr Addr = (IntPtr)Obj | ((1<<kBlockSize)-1);
-    Addr = Addr &~ (sizeof(AllocationBlock)-1);
-    return (AllocationBlock*)Addr;
-}
-
-
-char* BlockStart_ (AllocationBlock* B) {
-	return (char*)(((IntPtr)B) &~ ((1<<kBlockSize)-1));
 }
 
 
@@ -256,7 +257,7 @@ JBObject_Behaviour BlockIsFreeTable = {(void*)BlockIsFreeMark, 0};
 		auto Curr = Super_(B);
 		if (O < Curr->StartObj)
 			return failed("startobj");
-		if (O >= Curr->BlockEnd)
+		if (O >= (JB_FreeObject*)EndBlock_(Curr))
 			return failed("blockend");
 
 		int i = 0;
@@ -336,7 +337,7 @@ JBObject_Behaviour BlockIsFreeTable = {(void*)BlockIsFreeMark, 0};
 			} else {
 				TestMemory_(Curr);
 			}
-			Curr = JBShift( Curr, 1 << kBlockSize );
+			Curr = JB_Shift( Curr, 1 << kBlockSize );
 		}
 	}
 
@@ -639,12 +640,9 @@ static JB_FreeObject* LinkIn_ (JB_MemoryLayer* Mem, AllocationBlock* NewBlock) {
 
 
 static AllocationBlock* LinkInSuper_ (JB_MemoryWorld* World, JB_SuperBlock* Super) {
-    if (Super->World!=World) {
-        Super->World = World;
-        Super->BlocksActive++;
-        World->CurrSuper = Super; // issue?
-        World->SupersActive++;
-    }
+	Super->BlocksActive++;
+	World->CurrSuper = Super; // issue?
+	World->SupersActive++;
     AllocationBlock* First = Super->FirstBlock;
 Sanity(First, false);
 Sanity(First->NextBlock, false);
@@ -664,14 +662,14 @@ inline void SetupSuper_ (JB_SuperBlock* Super, JB_MemoryWorld* W) {
     Super->FirstBlock = Curr;
 
     while (Curr < End) {
-        AllocationBlock* Next = JBShift(Curr, Size);
-//        Curr->Super = Super;
+        AllocationBlock* Next = JB_Shift(Curr, Size);
+        Curr->Super = Super;
         Curr->Virtuals = &BlockIsFreeTable;
         Curr->Owner = 0; // for clearing
         Curr->NextBlock = Next;
         Curr = Next;
     }
-    Curr = JBShift(Curr, -Size);
+    Curr = JB_Shift(Curr, -Size);
     Curr->NextBlock = 0;
 }
 
@@ -696,16 +694,16 @@ static void InitObjectsInBlock_ (JB_MemoryLayer* Mem, AllocationBlock* NewBlock,
     dbgexpect(Curr < End);							// it was a bad design...
 //    dbgexpect(!W->ShadowSize or W->ShadowSize > 3);
 //    int Shadow = (1 << W->ShadowSize) &~ 1;			// incase it's 0
-//    End = JBShift(End, -Shadow);
+//    End = JB_Shift(End, -Shadow);
     dbgexpect(Curr < End);
 //    void* ShadowEnd = JB_BlockShadow(NewBlock);
 //    dbgexpect(End == ShadowEnd);
     
     NewBlock->FirstFree = Curr; // for LinkIn_
 	
-	JB_FreeObject* NextStart = JBShift(Curr, Size);
+	JB_FreeObject* NextStart = JB_Shift(Curr, Size);
     while (Curr) {
-		JB_FreeObject* NextEnd = JBShift(NextStart, Size);
+		JB_FreeObject* NextEnd = JB_Shift(NextStart, Size);
 		if (NextEnd >= End) {
 			if (NextEnd == End) {
 				NextEnd = 0;
@@ -719,19 +717,6 @@ static void InitObjectsInBlock_ (JB_MemoryLayer* Mem, AllocationBlock* NewBlock,
     }
 
 	if (oof != NewBlock->Owner) failed("corrupt12");
-}
-
-
-
-static AllocationBlock* SuperBlockSetup_ ( JB_SuperBlock* Super, JB_MemoryWorld* World ) {
-	if (World->CurrSuper) {
-		JB_Helper_PutBefore((JB_RingList*)(World->CurrSuper), (JB_RingList*)Super);
-    } else {
-		Super->Prev = Super;
-		Super->Next = Super;
-    }
-    SetupSuper_( Super, World );
-    return LinkInSuper_(World, Super);
 }
 
 
@@ -799,7 +784,6 @@ static JB_SuperBlock* Super_calloc (JB_MemoryWorld* World) {
 		JB_SuperBlock* bla = (JB_SuperBlock*)aligned_alloc(Align, N);
         if (bla) {
             memset(bla, 0, N);
-            bla->BlockEnd = ((uint8*)bla) + N;
             return bla;
         }
         N -= Align;
@@ -816,33 +800,43 @@ static void SuperFree_ (JB_SuperBlock* Super) {
 }
 
 
-static JB_SuperBlock* AllocSuper (JB_MemoryWorld* World) {
-    JB_SuperBlock* NewSuper = Super_calloc(World);
-    require(NewSuper);
+static AllocationBlock* NewSuperBlock_ (JB_MemoryLayer* Mem, JB_MemoryWorld* World) {
+    JB_SuperBlock* Super = Super_calloc(World);
+    require(Super);
     
-    NewSuper->ID = World->SupersMade++;
+    Super->ID = World->SupersMade++;
 
-    const int BlockSize = 1 << kBlockSize;
+// could be improved. by making the first block always unused, so we know
+// each block starts from where its meant to start. maybe increase the superblock size
+// to make this less wasteful
+//    const int BlockSize = 1 << kBlockSize;
 
-    JB_FreeObject* FirstWriteable = (JB_FreeObject*)JBShift(NewSuper, sizeof(JB_SuperBlock));
+    JB_FreeObject* FirstWriteable = (JB_FreeObject*)JB_Shift(Super, sizeof(JB_SuperBlock));
     
     const int Alignment = 16;
     IntPtr Extra = (IntPtr)(FirstWriteable) & (Alignment - 1);
     if (Extra) {
-        FirstWriteable = (JB_FreeObject*)JBShift(FirstWriteable, Alignment - Extra);
+        FirstWriteable = (JB_FreeObject*)JB_Shift(FirstWriteable, Alignment - Extra);
     }
 
-    NewSuper->StartObj = FirstWriteable;
-    NewSuper->StartBlock = OfficialStart_(NewSuper, BlockSize);
+    Super->StartObj = FirstWriteable;
 
-    return NewSuper;
-}
-
-
-static AllocationBlock* NewSuperBlock_ (JB_MemoryLayer* Mem, JB_MemoryWorld* World) {
-    JB_SuperBlock* Super = AllocSuper(World);
-    require(Super);
-    return SuperBlockSetup_( Super, World );
+	if (World->CurrSuper) {
+		JB_Helper_PutBefore((JB_RingList*)(World->CurrSuper), (JB_RingList*)Super);
+    } else {
+		Super->Prev = Super;
+		Super->Next = Super;
+    }
+    SetupSuper_( Super, World );
+	Super->BlocksActive++;
+	World->CurrSuper = Super; // issue?
+	World->SupersActive++;
+    AllocationBlock* First = Super->FirstBlock;
+Sanity(First, false);
+Sanity(First->NextBlock, false);
+    Super->FirstBlock = First->NextBlock;
+    First->NextBlock = 0;
+    return First;
 }
 
 
@@ -964,14 +958,14 @@ static void CleanSpares_ ( JB_SuperBlock* Super ) {
         if ( Mem ) {		// Only exists if its a spare, seeing as the superblock's refcount is 0.
             Mem->SpareBlock = 0;
         }
-        Curr = JBShift(Curr, N);
+        Curr = JB_Shift(Curr, N);
     }
 }
 
 
 
 static void PossiblyLast_ (JB_SuperBlock* Super) {
-    JB_MemoryWorld* World = Super->World;
+    JB_MemoryWorld* World = &MemoryManager;
     if (World->CurrSuper == Super) {  // issue?
         JB_SuperBlock* Next = Super->Next;
         if (Next == Super) {
@@ -998,7 +992,7 @@ static bool IsAlone_ (JB_SuperBlock* Super) {
 
 
 static void SuperBlockFree_ (JB_SuperBlock* Super) {
-    JB_MemoryWorld* World = Super->World;
+    JB_MemoryWorld* World = &MemoryManager;
     if ( World->SpareSuper ) {
         JustGetRidOfIt_(Super, false);
 
@@ -1144,8 +1138,8 @@ static void BlockFindLeakedObject_ (AllocationBlock* Block, JB_Object* Obj, Arra
 	int N = Block->ObjSize; if (N <= 0) return;
 	JB_Object* S = (JB_Object*)BlockStart_(Block);
 	while (S < (void*)Block) {
-		JB_Object** Prop	= JBShift((JB_Object**)S, 4); // allow unaligned?
-		JB_Object** PropEnd = JBShift((JB_Object**)S, N);
+		JB_Object** Prop	= JB_Shift((JB_Object**)S, 4); // allow unaligned?
+		JB_Object** PropEnd = JB_Shift((JB_Object**)S, N);
 		if (JB_RefCount(S) < 1000) {
 			while (Prop < PropEnd) {
 				if (*Prop == Obj) {
@@ -1153,7 +1147,7 @@ static void BlockFindLeakedObject_ (AllocationBlock* Block, JB_Object* Obj, Arra
 					JB_Array_Append(R, S);
 					break;
 				}
-				Prop = JBShift((JB_Object**)Prop, 4);
+				Prop = JB_Shift((JB_Object**)Prop, 4);
 			}
 		}
 		S = (JB_Object*)PropEnd;
@@ -1167,7 +1161,7 @@ static void SuperFindLeakedObject_ (JB_SuperBlock* Super, JB_Object* Obj,  Array
 	do {
 		if (Start->Owner)
 			BlockFindLeakedObject_(Start, Obj, R);
-		Start = JBShift(Start, 1 << kBlockSize);
+		Start = JB_Shift(Start, 1 << kBlockSize);
 	} while (Start < Finish);
 }
 
@@ -1196,7 +1190,7 @@ int64 JB_Class_MemoryUsed (JB_Class* Cls) {
 		do {
 			auto Owner = Start->Owner;
 			C += (Owner and Owner->Class == Cls);
-			Start = JBShift(Start, 1 << kBlockSize);
+			Start = JB_Shift(Start, 1 << kBlockSize);
 		} while (Start < Finish);
 		Super = Super->Next;
     } while (Super != First);
@@ -1222,7 +1216,7 @@ void JB_Mem__ClassLeakCounter () {
 			int C = Start->ObjCount + Start->HiddenObjCount;
 			if (Owner and Owner->Class)
 				Owner->Class->LeakCounter += Mode == 1 ? C : -C;
-			Start = JBShift(Start, 1 << kBlockSize);
+			Start = JB_Shift(Start, 1 << kBlockSize);
 		} while (Start < Finish);
 		Super = Super->Next;
     } while (Super != First);
