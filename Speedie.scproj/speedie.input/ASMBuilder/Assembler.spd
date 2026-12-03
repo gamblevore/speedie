@@ -612,7 +612,7 @@ struct Assembler (AssemblerWipe)
 		opt norefcounts
 		|| T = .totalstart
 		if !(T?)
-			T = memory.PermAlloc(256MB)|&fatasm|$
+			T = memory.MMapAlloc(256MB)|&fatasm|$
 			.totalstart = t
 			.curr_ = T
 			.FuncStart_ = T
