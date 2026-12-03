@@ -190,12 +190,7 @@ class Memory
 		autogen Sort (|&nil| base, |uint64| Count, |uint64| width, |&nil| Comparer)
 			cpp_wrapper JB_qsort
 
-		autogen PermAlloc (|int64| Amount, |int64| AlignBits=0, |?&byte|)
-			description "Returns non-freeable memory from your programs internal mmap'd space. Speedie allocates 4GB (only used by objects) by default, so its a lot to play with. Strings/arrays are allocated outside of that space.
-			Aligns to at least 8K.
-			
-			AlignBits is used as the power of 2. For example: AlignBits 20 --> 1MB alignment.
-			"
-			cpp_wrapper JB_Mem__PermAlloc
+		autogen MmapAlloc (|int64| Amount, |?&byte|)
+			cpp_wrapper JB_Mem__mmap
 
 
