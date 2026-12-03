@@ -19,7 +19,7 @@ main
 	
 	if StdErr.ok
 		app <~ "Success!"
-		
+	
 	.TwoLinesPrint(FilesMade, 60, "Files Created")
 	if FailedLinks
 		app <~ "SymLinks Failed. Please manually recreate."
