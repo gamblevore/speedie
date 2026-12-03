@@ -169,6 +169,9 @@ static bool ReportMemoryError (bool MainFail, int64 N) {
 		A = MemoryErrorSpace;
 	errno = MainFail?ENOMEM:ERANGE;
 	perror(MemoryErrorSpace);
+
+	if (OutOfMemoryHappenedAlready == 1)
+		JB_CrashTracer();
 	
 	JB_String* Str = JB_Str_CopyFromCString(MemoryErrorSpace);
 	if (!Str) {				// We really are in trouble, sigh.

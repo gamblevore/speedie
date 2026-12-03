@@ -349,7 +349,7 @@ void JB_Sh_Destructor (ShellStream* self) {
 }
 
 
-bool JB_App__TurnInto(JB_String* self, Array* R) {
+bool JB_App__TurnInto (JB_String* self, Array* R) {
 	auto argv = JB_Proc__CreateArgs(JB_Str_ZeroTerm(self), R);
 	execvp(argv[0], (char* const*)argv); // may exit here. :)
 	free(argv);

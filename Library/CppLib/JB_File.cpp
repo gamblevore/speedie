@@ -559,14 +559,15 @@ static bool CrashLogSub (const char* c) {
 		mkdir("/tmp/logs", kDefaultMode);
 		int flags = O_RDWR | O_CREAT | O_TRUNC;
 		CrashLogFile = open(JB_CrashLogFileName, flags, kDefaultMode);
-		fchmod(CrashLogFile, kDefaultMode);
+		if (CrashLogFile > 0) {
+			fchmod(CrashLogFile, kDefaultMode);
 
-		int GID; int UID;
-		if (SmartGetUID(GID, UID) > 0)						// our logs should not be root!
-			chown(JB_CrashLogFileName, UID, GID);			// even if we did 'sudo speedie'
+			int GID; int UID;
+			if (SmartGetUID(GID, UID) > 0)						// our logs should not be root!
+				chown(JB_CrashLogFileName, UID, GID);			// even if we did 'sudo speedie'
 
-		if (CrashLogFile > 0)
 			fprintf(stderr, "Log At: %s\n", JB_CrashLogFileName);
+		}
 	}
 	
 	if (CrashLogFile <= 0) return false;
