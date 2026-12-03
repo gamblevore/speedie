@@ -5,6 +5,15 @@
 * Chained obj destructor bug in branch_test.spd
 	* cake crashing a lot
 
+* 
+main
+	|| Str = "@mary had a~little~lamb whose fleece was white as snow"	
+	|| Msg = str.parse #require  // lets parse it
+	printline msg.render         // now render
+	
+	// fails in cake!
+
+
 * asmreg.New. Should we always keep ALL the consts? Really? its nice for debugging, but...
 	* Strange const rendering. Do the params not reflect the actual Const value?
 	* 1s*604800 not asm displaying properly (value is ok though)
