@@ -28,7 +28,7 @@
 	auto V = JB_GlobalVM;								\
 	((JB_Object**)((V->ProposedStack)+2))[0] = JB_UnSquash(d,b);		\
 	((JB_Object**)((V->ProposedStack)+3))[0] = JB_UnSquash(d,c);		\
-	JB_ASM_CallBack(V, (u32*)fp)[0][0];					\
+	((u32*)JB_ASM_CallBack(V, (u32*)fp))[0];			\
 })
 // VMSort COULD be optimised but I don't want to ruin my life optimising everything.
 // You need to err on one side or the other... and I tend to err on the optimising side

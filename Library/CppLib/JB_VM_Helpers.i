@@ -202,6 +202,7 @@ static __boiling ASM* VM_RefDelete (CakeVM& vm, CakeRegister*& rp, JB_Object* se
 	CakeStack* NewStack = (CakeStack*)r + Save + 1;  // +1 here for same reason as BridgeEntry's +1
 	NewStack->Down = Save + 1;
 	if (!(((uint64)Destructor) >> 63)) {
+		JB_ASM_StackSanity(0,0);
 		vm.ProposedStack = NewStack;
 		(Destructor)(self);
 		return CodePtr;
@@ -779,6 +780,7 @@ VMOpt __jb_restrict void BridgeEntry (CakeVM& vm, ASM* CodePtr, CakeRegister* r,
 	auto NewStack = ((CakeStack*)r) + n + 1; // explained above.
 	vm.ProposedStack = NewStack;
 	NewStack->Down = n + 1;
+	NewStack->Depth = ((CakeStack*)r)->Depth+1;
 
 	auto fn = (T<32) ? ((Fn0)(r[T].Uint)) : (vm.CppFuncs[T]);
 	return __CAKE_BRIDGE__(funcdata, fn, r, n);

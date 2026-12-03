@@ -38,8 +38,11 @@ CakeVM*			JB_GlobalVM;
 #include "JB_VM.h"
 #include "JB_VM_Helpers.i"
 
-#define		ı					Op = *Code++;   goto *JumpTable[Op>>24];
-#define		ErrStck				(1<<10)
+#if DEBUG
+	#define		ı				Op = *Code++;   goto *JumpTable[Op>>24]; 	JB_ASM_StackSanity(&vm,0);
+#else
+	#define		ı				Op = *Code++;   goto *JumpTable[Op>>24];
+#endif
 
 
 
@@ -116,7 +119,7 @@ ivec2 JB_ASM_StackSanity (CakeVM* V, CakeStack* Active) {
 		if (CurrDepth >= 1024) return bad(2);
 		if (CurrDepth != Depth+1) return bad(3);
 		Depth = CurrDepth;
-		auto CurrCode = Stack->Code;
+		auto CurrCode = VMClearHigh(Stack->Code);
 
 		if (CurrCode > (StartCode+CakeCodeMax-1)  or  CurrCode < StartCode)
 			return bad(4);
@@ -450,9 +453,9 @@ static void CakeCrashSignal (int sig) {
 	if (C) { // again?
 		if (CakeCrashCode < 64) {
 			CakeCrashCode = 64;
-			fprintf(stderr,"Crashed inside crash handler, at point: %i\n", C);
+			fprintf(stderr, "Crashed inside crash handler, at point: %i\n", C);
 		}
-		exit(ENOTCAPABLE);
+		exit(sig|128);
 	}
   	CakeCrashed(JB_GlobalVM, sig|128, 0, 0);
 }
@@ -477,6 +480,7 @@ ivec4* JB_ASM_Run (CakeVM* V, int Code) {
 
 
 ivec4* 	JB_ASM_CallBack (CakeVM* V, ASM* Code) {
+	JB_ASM_StackSanity(V,0);
 	Code = VMClearHigh(Code);
 
 	CakeStack* NewStack = V->ProposedStack;
@@ -492,8 +496,10 @@ ivec4* 	JB_ASM_CallBack (CakeVM* V, ASM* Code) {
 	NewStack->Up = 0;
 	NewStack->Code = Code;
 	NewStack[1] = {};
-	
-	return __CAKE_VM__(*V, Code, (CakeRegister*)(NewStack+1));
+	JB_ASM_StackSanity(V,0);
+	auto R = __CAKE_VM__(*V, Code, (CakeRegister*)(NewStack+1));
+	JB_ASM_StackSanity(V,0);
+	return R;
 }
 
 

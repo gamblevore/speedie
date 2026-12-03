@@ -26,7 +26,8 @@ This also removes the prev/next pointers, at 16-bytes per block! Quite nice.
 #include "JB_Alloc.h"
 #include <setjmp.h>
 #include <sys/mman.h>
-#include <sys/time.h>
+#include <sys/time.h>	// for mac
+#include <time.h>		// for linux
 
 #define kBlockSize          13  // 8K!
 
