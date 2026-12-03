@@ -5,7 +5,9 @@ Speedie has an incredible `list` class, that helps you do things with lists.
 Compared an `array`, the `list` class is:
 
 * Faster for insertion / removal / append / iteration (going from one item to the next).
-* Slower for sorting or random numeric access to list items. _(Accessing list[int] is slower than array[int])_. But again, if you just loop over the entire list one-by-one, `list` is actually faster than `array`.
+* Slower for sorting or random numeric access to list items.
+
+Accessing list[int] is slower than array[int]. But again, if you just loop over the entire list one-by-one, `list` is actually faster than `array`.
 
 Like most things in speedie, we tend to be a bit "extra". In this case our `list` is actually **a tree**. This gives it all sorts of useful abilities. The `Message` class is based on the list class, that is how powerful `list` is. `list` is used for lists of files in Perry's GUI, and all sorts of things.
 
@@ -25,7 +27,7 @@ ___
 
 ### Internals
 
-The list class an "intrusive list". You have to subclass it to use it as a list.
+The list class is a "intrusive list". You have to subclass it to use it as a list.
 
 This makes it [much faster, more RAM efficient](https://www.google.com/search?q=intrusive+list+speed), and more natural to use! Especially for operations where our nodes are already meant to be a list. _<small>(In fact... I wouldn't call it "intrusive" as its basically "just a list". Intrusive is more of a C++ thing because of C++ wierdness where the list might be a property of a class rather than the super-class.)</small>_
 
