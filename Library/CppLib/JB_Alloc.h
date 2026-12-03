@@ -13,7 +13,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /// LANGUAGE ADDITIONS
-#define JB_Shift(exp, amount)		((__typeof__(exp)) ((byte*)(exp)+(amount)))
+#define JBShift(exp, amount)		((__typeof__(exp)) ((byte*)(exp)+(amount)))
 
 #define likely(x)					__builtin_expect(!!(x),1)
 #define unlikely(x)					__builtin_expect(!!(x),0)
@@ -59,6 +59,7 @@ struct AllocationBlock;
 struct JB_Object;
 struct DummyBlock;
 struct JB_MemoryWorld;
+struct SuperBlock;
 struct JBObject_Behaviour;
 
 
@@ -67,8 +68,8 @@ struct JBObject_Behaviour;
 #define JB_NewClass(Cls)        (JB_Object*)(JB_AllocNew((Cls)->DefaultBlock))
 #define JB_New(name)            (name*)(JB_AllocNew((name ## Data).DefaultBlock))
 #define JB_New2(T)				{if (!self) self = JB_New(T);}
-#define JB_NewEmpty(name)       (name*)(JB_ClearFor(JB_New(name), sizeof(name)))
-#define JB_Zero(name)           (JB_ClearFor((void*)(name), sizeof(__typeof__(*name))))
+#define JB_NewEmpty(name)       (name*)(ClearFor_(JB_New(name), sizeof(name)))
+#define JB_Zero(name)           (ClearFor_((void*)(name), sizeof(__typeof__(*name))))
 #define JBStructData(a)         extern JB_Class a ## Data;
 #define JBClass(a, b, c)        struct a : b {c}; JBStructData(a);
 #define JB_AsClass(Name)        (&(Name ## Data))
@@ -105,6 +106,18 @@ struct JB_RingList : JB_Object { // a list that does not own its items... unlike
 };
 
 
+struct SuperBlock {
+    uint                    ID;
+    uint                    BlocksActive;
+    SuperBlock*             Next;
+    SuperBlock*             Prev;
+    JB_MemoryWorld*         World;
+    AllocationBlock*        FirstBlock;
+    AllocationBlock*        StartBlock;
+    JB_FreeObject*          StartObj;
+    void*                   BlockEnd;
+};
+
 
 struct AllocationBlock {
     u16                     ObjCount;
@@ -115,7 +128,7 @@ struct AllocationBlock {
     AllocationBlock*        PrevBlock;
     
     JB_MemoryLayer*         Owner;
-    void*             		Unused;
+    SuperBlock*             Super;
 
     JB_FreeObject*          FirstFree;
 
@@ -161,6 +174,19 @@ struct JB_Class : JB_Object { // JB_ClassData (is NOT a JB_Object. Would be nice
 };
 
 
+struct JB_MemoryWorld {
+    int                 CountRef;
+    SuperBlock*         CurrSuper;
+    SuperBlock*         SpareSuper;
+    uint8*              Name;			// remove this.
+
+	uint				MemFailKeeper;
+	bool				DoTotalMemoryTest;
+    bool				Shutdown;
+    int                 SupersMade;		// remove this too.
+};
+
+
 struct JBObject_Behaviour {
 	const void* __destructor__;
 	const void* render;
@@ -172,25 +198,6 @@ struct JBSaver_Behaviour {
 	const void* SaveCollect;
 	const void* SaveWrite;
 };
-
-
-struct JB_UltraMap {
-	int64 Allocated;
-	bool  mmap;
-	uint  RefCount;
-};
-
-struct JB_MemoryWorld : JB_UltraMap {
-	int						DebugMark;
-	bool					DoTotalMemoryTest;
-	byte					MemFailKeeper;
-    AllocationBlock*		AvailableBlock;
-    AllocationBlock*		HeadBlock;
-    AllocationBlock*		SpaceBegin;
-    JB_FreeObject*			StartObj;
-    void*					BlockEnd;
-} __attribute__ ((aligned (16)));
-
 
 
 
@@ -205,23 +212,25 @@ struct Array;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-JB_MemoryWorld* JB_MemStandardWorld();
 void JB_Layer_Use( JB_MemoryLayer* self );
 void JB_Mem__Unmark( );
 void JB_Mem__Mark( );
-byte* JB_Mem__PermAlloc (int64 Amount, int64 Align);
+bool JB_ObjIsOwned(JB_Object* Obj);
 JB_Class* JB_Obj_Class(JB_Object* Obj);
 int JB_RefCount(JB_Object* Obj);
 void** JB_Obj_ClassBehaviours(JB_Object* Obj);
+JB_Object* JB_ObjNext(JB_Object* Obj);
 JB_MemoryLayer* JB_Obj_Layer( JB_Object* Obj );
 uint JB_Obj_ID( JB_Object* Obj );
 JB_MemoryLayer* JB_Class_DefaultLayer( JB_Class* Cls );
 JB_MemoryLayer* JB_Class_Layer( JB_Class* Cls );
 JB_MemoryLayer* JB_Class_CurrLayer( JB_Class* Cls );
 int64 JB_Class_MemoryUsed( JB_Class* Cls );
+void JB_Class_Add( JB_Class* Cls, const char* s );
 JB_Class* JB_Class__First();
 JB_MemoryLayer* JB_Layer_Constructor( JB_MemoryLayer* self, JB_Class* Cls, JB_Object* Obj );
 void JB_Class_Init(JB_Class* Cls, JB_MemoryWorld* World, int Size);
+void JB_Class_SetIndex(JB_Class* cls, int i);
 bool JB_DebugAllMemory(bool b);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -232,14 +241,24 @@ fpDestructor JB_Destructor (JB_Object* Obj);
 void JB_Obj_Destructor (JB_Object* Obj);
 void JB_FindLeakedObject(JB_Object* Obj, Array* R);
 void JB_Mem__ClassLeakCounter ();
+void JB_MemFree(JB_MemoryWorld* World);
 JB_Class* JB_AllClasses();
+byte* JB_Mem__mmap (uint64 Request);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#ifdef JB_DEBUG_ON
+    void JB_Sanity(JB_Object* obj);
+#else
+    #define JB_Sanity( obj )
+#endif
+void JB_SanityCheck(AllocationBlock* Block);
 typedef bool (*fpDebug)(void* Space, void* Result);
 int JB_LeakTrace(u16 Flag);
 typedef void (*fpListAllClasses)(JB_Class* M);
 u64 JB_MemCount();
 bool JB_IsDebug();
+int JB_PointerSize();
+void JB_MemList();
 u32 JB_ObjCount();
 
 
@@ -280,9 +299,7 @@ inline JB_Object* JB_Incr_(JB_Object* self) {
 		JB_TotalSanity(JB_TotalSanity_Force);
 	#endif
         self->RefCount += 1<<JB_RefCountShift;
-    #if DEBUG
 		JBObjRefTest(self);
-	#endif
     }
     return self;
 }
@@ -320,7 +337,6 @@ inline JB_Object* JB_SafeDecr_(JB_Object* self) {
     return self;
 }
 
-
 inline JB_Object* JB_FreeIfDead(JB_Object* self) {
     #if DEBUG
 		JB_TotalSanity(JB_TotalSanity_Force);
@@ -333,17 +349,8 @@ inline JB_Object* JB_FreeIfDead(JB_Object* self) {
     return self;
 }
 
-//
-//inline void JB_SetSquash (JB_Object* Self, JB_Squash* Where, JB_Object* Value) {
-//	JB_Squash V2 = Value;
-//	JB_Incr_(Value);
-//	auto Old = Where->UnSquash(Self);
-//	*Where = V2;
-//	JB_Decr(Old);
-//}
 
-
-inline void JB_SetRef_ (JB_Object** Place, JB_Object* New) {
+inline void JB_SetRef_(JB_Object** Place, JB_Object* New) {
 	JB_Incr(New);
     JB_Object* Old = *Place;
 	*Place = New;
@@ -368,8 +375,8 @@ inline void JB_SetRefCount(JB_Object* Obj, int C) {
 }
 
 
-inline void* JB_ClearFor(void* Place, u32 Size) {
-    memset(JB_Shift(Place,4), 0, Size - 4); // refcount should be 0. Don't hide bug if refcount > 0!
+inline void* ClearFor_(void* Place, u32 Size) {
+    memset(JBShift(Place,4), 0, Size - 4); // refcount should be 0. Don't hide bug if refcount > 0!
     return Place;
 }
 
