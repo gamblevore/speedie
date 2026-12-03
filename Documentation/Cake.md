@@ -1,6 +1,6 @@
 ## The 🍰 Cake 🍰 VM (Unfinished But Getting Closer)
 
-Speedie's Virtual Machine, "`Cake`", is a perfect match for Speedie. It compiles 2-3x smaller than ARM on average, improving VM speed.
+Speedie's Virtual Machine, "`Cake`", is a perfect match for Speedie. It compiles 2x smaller than ARM on average, improving VM speed.
 
 Speedie doesn't require `Cake` to run it's programs. Speedie can output C++ and compile that. Because `cake` is a VM... programs run within it will run  slower than natively compiled code. But thats not the issue. The issue is to allow debugging to be possible, easy and fun! Not possible without a proper VM. However, this VM has many more advantages than just debugging...
 
@@ -15,7 +15,7 @@ Speedie doesn't require `Cake` to run it's programs. Speedie can output C++ and 
 
 ### Nutritious Small Cakes Baked Quickly
 
-`Cake` is a low-size platform, code usually compiles 2-3x smaller than ARM. `Cake` also links against SpeedieLib, drastically reducing size. The (very featureful) IDE [`Perry`](Perry.md) compiles to 80KB in Cake! _(For ARM-C++ it takes 900KB.)_
+`Cake` is a low-size platform, code usually compiles 2x smaller than ARM. `Cake` also links against SpeedieLib, drastically reducing size. The (very featureful) IDE [`Perry`](Perry.md) compiles to 80KB in Cake! _(For ARM-C++ it takes 900KB.)_
 
 **Comparison notes:** _If I say (2 vs 13), that means `Cake` takes 2 instructions to do something, and ARM would take 13 to do the same._
 

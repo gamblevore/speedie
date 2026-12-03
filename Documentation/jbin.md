@@ -15,7 +15,7 @@ OK, so lets make a little example:
 
 You will see this: `@mary had a ~ little ~ lamb whose fleece was white as snow`
 
-OK great. Worked. We parsed and rendered some Jeebox. Now let's add some jbin. Then try adding these two more lines.
+OK great. Worked. We parsed and rendered some Jeebox. Now let's add some jbin. After adding these two more lines, we get this:
 
     main
         || Str = "@mary had a~little~lamb whose fleece was white as snow"	
