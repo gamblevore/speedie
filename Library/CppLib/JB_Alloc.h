@@ -59,7 +59,7 @@ struct AllocationBlock;
 struct JB_Object;
 struct DummyBlock;
 struct JB_MemoryWorld;
-struct SuperBlock;
+struct JB_SuperBlock;
 struct JBObject_Behaviour;
 
 
@@ -106,19 +106,6 @@ struct JB_RingList : JB_Object { // a list that does not own its items... unlike
 };
 
 
-struct SuperBlock {
-    uint                    ID;
-    uint                    BlocksActive;
-    SuperBlock*             Next;
-    SuperBlock*             Prev;
-    JB_MemoryWorld*         World;
-    AllocationBlock*        FirstBlock;
-    AllocationBlock*        StartBlock;
-    JB_FreeObject*          StartObj;
-    void*                   BlockEnd;
-};
-
-
 struct AllocationBlock {
     u16                     ObjCount;
     u16                     HiddenObjCount;
@@ -128,8 +115,6 @@ struct AllocationBlock {
     AllocationBlock*        PrevBlock;
     
     JB_MemoryLayer*         Owner;
-    SuperBlock*             Super;
-
     JB_FreeObject*          FirstFree;
 
     JBObject_Behaviour*     Virtuals;		// speed things up a bit.
@@ -175,15 +160,14 @@ struct JB_Class : JB_Object { // JB_ClassData (is NOT a JB_Object. Would be nice
 
 
 struct JB_MemoryWorld {
-    int                 CountRef;
-    SuperBlock*         CurrSuper;
-    SuperBlock*         SpareSuper;
-    uint8*              Name;			// remove this.
+    int                 SupersActive;
+    int                 SupersMade;
+    JB_SuperBlock*		CurrSuper;
+    JB_SuperBlock*		SpareSuper;
 
 	uint				MemFailKeeper;
 	bool				DoTotalMemoryTest;
     bool				Shutdown;
-    int                 SupersMade;		// remove this too.
 };
 
 

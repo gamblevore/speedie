@@ -16,7 +16,19 @@
 
 
 #define kBlockSize          13  // 8K!
+#define kSuperSize			20
 
+struct JB_SuperBlock {
+    uint                    ID;
+    uint                    BlocksActive;
+    JB_SuperBlock*          Next;
+    JB_SuperBlock*          Prev;
+    JB_MemoryWorld*         World;
+    AllocationBlock*        FirstBlock;
+    AllocationBlock*        StartBlock;
+    JB_FreeObject*          StartObj;
+    void*                   BlockEnd;
+};
 
 
 extern "C" {
@@ -65,13 +77,16 @@ static bool IsDummy( const AllocationBlock* Block ) {
 static fpDestructor GetDestructor_(AllocationBlock* B) {
 	return (fpDestructor)(B->Virtuals->__destructor__);
 }
-static inline AllocationBlock* OfficialStart_(SuperBlock* NewSuper, IntPtr BlockSize) {
+inline AllocationBlock* OfficialStart_(JB_SuperBlock* NewSuper, IntPtr BlockSize) {
 	return (AllocationBlock*)(((IntPtr)NewSuper | (BlockSize-1)) &~ (sizeof(AllocationBlock)-1));
 }
-static inline AllocationBlock* StartBlock_(SuperBlock* Super) {
+inline AllocationBlock* StartBlock_(JB_SuperBlock* Super) {
     return Super->StartBlock;
 }
-static inline AllocationBlock* EndBlock_(SuperBlock* Block) {return (AllocationBlock*)Block->BlockEnd;}
+inline JB_SuperBlock* Super_(void* Obj) {
+    return (JB_SuperBlock*)(((IntPtr)Obj) &~ ((1<<kSuperSize)-1));
+}
+inline AllocationBlock* EndBlock_(JB_SuperBlock* Block) {return (AllocationBlock*)Block->BlockEnd;}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -90,9 +105,6 @@ static bool MiniCompare (const char* s, const char* find) {
 }
 
 void JB_ClassInitReal (JB_Class& Cls, const char* Name, int Size, JB_Class* Parent, JBObject_Behaviour* Table) {
-    if (!MemoryManager.Name) {
-        MemoryManager.Name           = (uint8*)"JB Standard Memory";
-    }
 	
 	Cls.RefCount = 1024;
 	if (MiniCompare(Name, "JB_"))
@@ -126,8 +138,8 @@ void JB_ClassInitReal (JB_Class& Cls, const char* Name, int Size, JB_Class* Pare
 
 
 MemStats JB_MemoryStats (JB_MemoryWorld* World, bool CountObjs, u16 Mark) {
-    SuperBlock* First = World->CurrSuper;			// issue?
-    SuperBlock* Super = First;						// issue?
+    JB_SuperBlock* First = World->CurrSuper;			// issue?
+    JB_SuperBlock* Super = First;						// issue?
     if (!Super)
 		return {};
     MemStats Result = {};
@@ -241,7 +253,7 @@ JBObject_Behaviour BlockIsFreeTable = {(void*)BlockIsFreeMark, 0};
 		
 		JB_FreeObject* O = B->FirstFree;
 		if (!O) return;
-		auto Curr = B->Super;
+		auto Curr = Super_(B);
 		if (O < Curr->StartObj)
 			return failed("startobj");
 		if (O >= Curr->BlockEnd)
@@ -315,7 +327,7 @@ JBObject_Behaviour BlockIsFreeTable = {(void*)BlockIsFreeMark, 0};
 	}
 
 
-	static void SanityOfInUse (SuperBlock* Sup, JB_MemoryWorld* World) {
+	static void SanityOfInUse (JB_SuperBlock* Sup, JB_MemoryWorld* World) {
 		AllocationBlock* Curr = StartBlock_(Sup);
 		AllocationBlock* Finish = EndBlock_(Sup);
 		while (Curr < Finish) {
@@ -329,7 +341,7 @@ JBObject_Behaviour BlockIsFreeTable = {(void*)BlockIsFreeMark, 0};
 	}
 
 
-	static void SanityOfFree (SuperBlock* Sup) {
+	static void SanityOfFree (JB_SuperBlock* Sup) {
 		AllocationBlock* F = Sup->FirstBlock;
 		AllocationBlock* Curr = F;
 		while (Curr) {
@@ -466,10 +478,10 @@ JB_MemoryLayer* JB_Obj_Layer ( JB_Object* Obj ) {
 uint JB_Obj_ID ( JB_Object* Obj ) {
 	if (Obj) {
 		AllocationBlock* Block = ObjBlock_(Obj);
-		require(((IntPtr)Block->Super) >= 4000);
-		uint SuperID = Block->Super->ID;
-		IntPtr Offset = ((IntPtr)Obj) - ((IntPtr)(Block->Super));
-		return (SuperID << 20) + (uint)(Offset >> 3);// min objectsize = 8. So we can lose 3 bits
+		require(((IntPtr)Block) >= 128*1024);
+		uint SuperID = Super_(Block)->ID;
+		IntPtr Offset = ((IntPtr)Obj) - ((IntPtr)(Super_(Block)));
+		return (SuperID << kSuperSize) + (uint)(Offset >> 3);// min objectsize = 8. So we can lose 3 bits
 													// SuperID is also different. Need to increase it so it won't collide.
 	}
 	return 0;
@@ -626,12 +638,12 @@ static JB_FreeObject* LinkIn_ (JB_MemoryLayer* Mem, AllocationBlock* NewBlock) {
 }
 
 
-static AllocationBlock* LinkInSuper_ (JB_MemoryWorld* World, SuperBlock* Super) {
+static AllocationBlock* LinkInSuper_ (JB_MemoryWorld* World, JB_SuperBlock* Super) {
     if (Super->World!=World) {
         Super->World = World;
         Super->BlocksActive++;
         World->CurrSuper = Super; // issue?
-        World->CountRef++;
+        World->SupersActive++;
     }
     AllocationBlock* First = Super->FirstBlock;
 Sanity(First, false);
@@ -644,7 +656,7 @@ Sanity(First->NextBlock, false);
 
 
 // write the AllocationBlocks... at the end.
-static inline void SetupSuper_ (SuperBlock* Super, JB_MemoryWorld* W) {
+inline void SetupSuper_ (JB_SuperBlock* Super, JB_MemoryWorld* W) {
     AllocationBlock* Curr = StartBlock_( Super );
     AllocationBlock* End =  EndBlock_( Super );
     const int Size = 1 << kBlockSize;
@@ -653,7 +665,7 @@ static inline void SetupSuper_ (SuperBlock* Super, JB_MemoryWorld* W) {
 
     while (Curr < End) {
         AllocationBlock* Next = JBShift(Curr, Size);
-        Curr->Super = Super;
+//        Curr->Super = Super;
         Curr->Virtuals = &BlockIsFreeTable;
         Curr->Owner = 0; // for clearing
         Curr->NextBlock = Next;
@@ -675,7 +687,7 @@ static void InitObjectsInBlock_ (JB_MemoryLayer* Mem, AllocationBlock* NewBlock,
 //		return;
 //	}
 
-    JB_FreeObject* TrueFirst = NewBlock->Super->StartObj;
+    JB_FreeObject* TrueFirst = Super_(NewBlock)->StartObj;
     if (Curr < TrueFirst) {
         Curr = TrueFirst;
     }
@@ -711,7 +723,7 @@ static void InitObjectsInBlock_ (JB_MemoryLayer* Mem, AllocationBlock* NewBlock,
 
 
 
-static AllocationBlock* SuperBlockSetup_ ( SuperBlock* Super, JB_MemoryWorld* World ) {
+static AllocationBlock* SuperBlockSetup_ ( JB_SuperBlock* Super, JB_MemoryWorld* World ) {
 	if (World->CurrSuper) {
 		JB_Helper_PutBefore((JB_RingList*)(World->CurrSuper), (JB_RingList*)Super);
     } else {
@@ -730,18 +742,6 @@ static int FindClassDepth (JB_Class* C) {
 		n++;
 	}
 	return n;
-}
-
-
-bool JB_LibInit () {
-	auto C = AllClasses;
-	if (!C->ClassDepth) {
-		while (C) {
-			C->ClassDepth = FindClassDepth(C);
-			C = C->NextClass;
-		}
-	}
-	return true;
 }
 
 
@@ -792,11 +792,11 @@ byte* JB_Mem__mmap (uint64 Request) {
 }
 
 
-static SuperBlock* Super_calloc (JB_MemoryWorld* World) {
-    int N = 1 << 20;
+static JB_SuperBlock* Super_calloc (JB_MemoryWorld* World) {
+    int N = 1 << kSuperSize;
     int Align = (1 << kBlockSize);
     while (N >= Align*4) {
-		SuperBlock* bla = (SuperBlock*)aligned_alloc(Align, N);
+		JB_SuperBlock* bla = (JB_SuperBlock*)aligned_alloc(Align, N);
         if (bla) {
             memset(bla, 0, N);
             bla->BlockEnd = ((uint8*)bla) + N;
@@ -810,21 +810,21 @@ static SuperBlock* Super_calloc (JB_MemoryWorld* World) {
 }
 
 
-static void SuperFree_ (SuperBlock* Super) {
-    Super->World->CountRef--;
+static void SuperFree_ (JB_SuperBlock* Super) {
+    MemoryManager.SupersActive--;
     free(Super);
 }
 
 
-static SuperBlock* AllocSuper (JB_MemoryWorld* World) {
-    SuperBlock* NewSuper = Super_calloc(World);
+static JB_SuperBlock* AllocSuper (JB_MemoryWorld* World) {
+    JB_SuperBlock* NewSuper = Super_calloc(World);
     require(NewSuper);
     
     NewSuper->ID = World->SupersMade++;
 
     const int BlockSize = 1 << kBlockSize;
 
-    JB_FreeObject* FirstWriteable = (JB_FreeObject*)JBShift(NewSuper, sizeof(SuperBlock));
+    JB_FreeObject* FirstWriteable = (JB_FreeObject*)JBShift(NewSuper, sizeof(JB_SuperBlock));
     
     const int Alignment = 16;
     IntPtr Extra = (IntPtr)(FirstWriteable) & (Alignment - 1);
@@ -840,18 +840,18 @@ static SuperBlock* AllocSuper (JB_MemoryWorld* World) {
 
 
 static AllocationBlock* NewSuperBlock_ (JB_MemoryLayer* Mem, JB_MemoryWorld* World) {
-    SuperBlock* Super = AllocSuper(World);
+    JB_SuperBlock* Super = AllocSuper(World);
     require(Super);
     return SuperBlockSetup_( Super, World );
 }
 
 
 static AllocationBlock* FindAllocBlock_ (JB_MemoryWorld* World) {
-    SuperBlock* First = World->CurrSuper;
+    JB_SuperBlock* First = World->CurrSuper;
     if (!First) {
         return 0;
     }
-    SuperBlock* Sup = First;
+    JB_SuperBlock* Sup = First;
     
     do {
         AllocationBlock* Item = Sup->FirstBlock;
@@ -903,7 +903,7 @@ static AllocationBlock* ReturnSpare_ (JB_MemoryLayer* Mem) {
             failed("corrupt13"); // big problem, our cleanspares function assumes this!
         }
         Mem->SpareBlock = 0;
-        NewBlock->Super->BlocksActive++;
+        Super_(NewBlock)->BlocksActive++;
         return NewBlock;
     }
     return 0;
@@ -954,7 +954,7 @@ static JB_Class* ResetClass_ ( JB_Class* Cls ) {
 }
 
 
-static void CleanSpares_ ( SuperBlock* Super ) {
+static void CleanSpares_ ( JB_SuperBlock* Super ) {
     int N = 1 << kBlockSize;
     AllocationBlock* Curr = StartBlock_(Super);
     AllocationBlock* End = EndBlock_(Super);
@@ -970,10 +970,10 @@ static void CleanSpares_ ( SuperBlock* Super ) {
 
 
 
-static void PossiblyLast_ (SuperBlock* Super) {
+static void PossiblyLast_ (JB_SuperBlock* Super) {
     JB_MemoryWorld* World = Super->World;
     if (World->CurrSuper == Super) {  // issue?
-        SuperBlock* Next = Super->Next;
+        JB_SuperBlock* Next = Super->Next;
         if (Next == Super) {
             Next = 0;
         }
@@ -982,7 +982,7 @@ static void PossiblyLast_ (SuperBlock* Super) {
 }
 
 
-static void JustGetRidOfIt_ (SuperBlock* Super, bool ResettingApp) {
+static void JustGetRidOfIt_ (JB_SuperBlock* Super, bool ResettingApp) {
     PossiblyLast_(Super);
     JB_Helper_Unlink( (JB_RingList*)Super );
     if (!ResettingApp) {
@@ -992,12 +992,12 @@ static void JustGetRidOfIt_ (SuperBlock* Super, bool ResettingApp) {
 }
 
 
-static bool IsAlone_ (SuperBlock* Super) {
+static bool IsAlone_ (JB_SuperBlock* Super) {
     return Super->Next == Super;
 }
 
 
-static void SuperBlockFree_ (SuperBlock* Super) {
+static void SuperBlockFree_ (JB_SuperBlock* Super) {
     JB_MemoryWorld* World = Super->World;
     if ( World->SpareSuper ) {
         JustGetRidOfIt_(Super, false);
@@ -1011,7 +1011,7 @@ static void SuperBlockFree_ (SuperBlock* Super) {
 static void BlockFree_ ( AllocationBlock* FreeBlock ) {
     Sanity(FreeBlock);
     JB_MemoryLayer* Mem = FreeBlock->Owner;
-    SuperBlock* Super = FreeBlock->Super;
+    JB_SuperBlock* Super = Super_(FreeBlock);
     
     if (Mem->CurrBlock == FreeBlock) {
         AllocationBlock* NewCurr = ReturnSpareHidden_(FreeBlock);
@@ -1161,7 +1161,7 @@ static void BlockFindLeakedObject_ (AllocationBlock* Block, JB_Object* Obj, Arra
 }
 
 
-static void SuperFindLeakedObject_ (SuperBlock* Super, JB_Object* Obj,  Array* R) {
+static void SuperFindLeakedObject_ (JB_SuperBlock* Super, JB_Object* Obj,  Array* R) {
 	AllocationBlock* Start = StartBlock_(Super);
 	AllocationBlock* Finish = EndBlock_(Super);
 	do {
@@ -1173,8 +1173,8 @@ static void SuperFindLeakedObject_ (SuperBlock* Super, JB_Object* Obj,  Array* R
 
 
 void JB_FindLeakedObject (JB_Object* Obj, Array* R) {
-    SuperBlock* First = MemoryManager.CurrSuper;
-    SuperBlock* Super = First;
+    JB_SuperBlock* First = MemoryManager.CurrSuper;
+    JB_SuperBlock* Super = First;
     while (Super) {
         SuperFindLeakedObject_(Super, Obj, R);
         Super = Super->Next;
@@ -1187,8 +1187,8 @@ int64 JB_Class_MemoryUsed (JB_Class* Cls) {
 	JB_MemoryWorld* World = &MemoryManager;
 	uint C = 0;
 
-    SuperBlock* First = World->CurrSuper;
-    SuperBlock* Super = First;
+    JB_SuperBlock* First = World->CurrSuper;
+    JB_SuperBlock* Super = First;
     do {
 		AllocationBlock* Start = StartBlock_(Super);
 		AllocationBlock* Finish = EndBlock_(Super);
@@ -1211,8 +1211,8 @@ void JB_Mem__ClassLeakCounter () {
 		for (JB_Class* Cls = AllClasses; Cls; Cls = Cls->NextClass)
 			Cls->LeakCounter = 0;
 
-    SuperBlock* First = World->CurrSuper;
-    SuperBlock* Super = First;
+    JB_SuperBlock* First = World->CurrSuper;
+    JB_SuperBlock* Super = First;
     do {
 		AllocationBlock* Start = StartBlock_(Super);
 		AllocationBlock* Finish = EndBlock_(Super);
@@ -1241,7 +1241,7 @@ void JB_Mem__ClassLeakCounter () {
 }
 
 
-static inline JB_Object* Trap_ (JB_FreeObject* Obj) { // trap (  _trap(  trap_( 
+inline JB_Object* Trap_ (JB_FreeObject* Obj) { // trap (  _trap(  trap_( 
 //	if (JB_Obj_ID((JB_Object*)Obj)==-1)
 //		debugger;
 	Obj->FakeRefCount = 0;
@@ -1269,19 +1269,31 @@ JB_Class* JB_AllClasses () {
 }
 
 
+bool JB_LibInit () {
+	auto C = AllClasses;
+	if (!C->ClassDepth) {
+		while (C) {
+			C->ClassDepth = FindClassDepth(C);
+			C = C->NextClass;
+		}
+	}
+	return true;
+}
+
+
 bool JB_LibShutdown (bool ShutDown) {
 	auto World = &MemoryManager;
 	if (!ShutDown)
 		return World->Shutdown;
     World->Shutdown = true;
-    SuperBlock* First = World->CurrSuper;
-    SuperBlock* Super = First;
+    JB_SuperBlock* First = World->CurrSuper;
+    JB_SuperBlock* Super = First;
     JB_Class* Cls = AllClasses; AllClasses = 0;
     while (Cls) {
         Cls = ResetClass_(Cls);
     }
 
-    SuperBlock* Next = 0;
+    JB_SuperBlock* Next = 0;
     while (Next != First and World->CurrSuper) {
         Next = Super->Next;
         JustGetRidOfIt_(Super, true);
