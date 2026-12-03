@@ -2,9 +2,7 @@
 
 `Jbin` is just jeebox as a binary format. There isn't really much to say about `Jbin`. This is simply because the code for `Jbin` is so small. It takes about 35 lines of C++ to parse jbin.
 
-So it is an incredible format... considering that it does so much. That said... I hate over-short example documents... so lets just spell out `Jbin`.
-
-(Don't worry about it not being human-editable. [Perry](Perry.md) lets you edit jbin as plain-text, but resaves it as jbin. [Perry](Perry.md) even transparently works on compressed jbin files.)
+jbin does so much depite being a simple binary format. But I hate over-short example documents... so lets just spell out `Jbin`.
 
 
 ### Example Use
