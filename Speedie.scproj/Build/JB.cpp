@@ -22756,7 +22756,7 @@ FatASM* SC_Pac_ASMCall(Assembler* Self, Message* Exp, ASMReg Dest, SCFunction* F
 void SC_Pac_ASMInit(Assembler* Self) {
 	FatASM* T = Self->TotalStart;
 	if (!((T))) {
-		T = ((FatASM*)JB_Mem__PermAlloc(268435456, 0));
+		T = ((FatASM*)JB_Mem__mmap(268435456));
 		if (!T) {
 			return;
 		}

@@ -1043,7 +1043,7 @@ JB_Mem_Resize
 JB_Mem__ClassLeakCounter
 JB_Mem__Fill
 JB_Mem__Object
-JB_Mem__PermAlloc
+JB_Mem__mmap
 JB_MoveCode_Flip
 JB_MsgPos_Destructor
 JB_Msg_Ancestor
