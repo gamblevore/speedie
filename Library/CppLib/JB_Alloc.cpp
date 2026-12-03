@@ -722,11 +722,11 @@ static JB_FreeObject* BlockSetup_ ( JB_MemoryLayer* Mem, AllocationBlock* NewBlo
 static JB_UltraMap* JB_UM_Alloc (uint64 Request) {
 	for (int i = 0; i < 40; i++) {		// try for 10s. I've seen it fail sometimes, strangely.
 		int Flags = MAP_PRIVATE | MAP_ANONYMOUS;
-		#ifdef MAP_HUGETLB
-			Flags |= MAP_HUGETLB;
-		#endif
+//		#ifdef MAP_HUGETLB
+//			Flags |= MAP_HUGETLB;
+//		#endif
 		auto Map = (JB_UltraMap*)mmap(0, Request, PROT_READ | PROT_WRITE, Flags, -1, 0);
-
+		
 		if (Map != MAP_FAILED) {
 			Map->Allocated = Request;
 			return Map;
