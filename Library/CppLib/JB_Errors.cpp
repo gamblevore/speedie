@@ -162,7 +162,6 @@ static bool ReportMemoryError (bool MainFail, int64 N) {
 		if (OutOfMemoryHappenedAlready++ > 10)
 			return false;
 	
-	MainFail = false;
 	const char* A = MainFail ? "Failed to allocate main object memory":"Failed to allocate array/string";
 	int Count = snprintf(MemoryErrorSpace, sizeof(MemoryErrorSpace), "%s. Requested %lli ", A, N);
 	if (Count > 0)

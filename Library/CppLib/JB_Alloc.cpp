@@ -722,9 +722,6 @@ static JB_FreeObject* BlockSetup_ ( JB_MemoryLayer* Mem, AllocationBlock* NewBlo
 static JB_UltraMap* MMapAllocSub (uint64 Request) {
 	for (int i = 0; i < 10; i++) {		// try for 1s. I've seen it fail sometimes, strangely.
 		int Flags = MAP_PRIVATE | MAP_ANONYMOUS;
-//		#ifdef MAP_HUGETLB
-//			Flags |= MAP_HUGETLB;
-//		#endif
 		auto Map = (JB_UltraMap*)mmap(0, Request, PROT_READ | PROT_WRITE, Flags, -1, 0);
 		
 		if (Map != MAP_FAILED) {
@@ -733,10 +730,13 @@ static JB_UltraMap* MMapAllocSub (uint64 Request) {
 			return Map;
 		}
 		
-		Map = (JB_UltraMap*)calloc(1, Request); // try this instead as a fallback
-		if (Map) {
-			Map->Allocated = Request;
-			return Map;
+		Map = 0;
+		for (int m = 0; m <= 2; m++) {
+			if (posix_memalign((void**)&Map, kUltraAlloc, Request>>m) == 0) {
+				Map->mmap = false;
+				Map->Allocated = Request;
+				return Map;
+			}
 		}
 
 		timespec ts = {0, 100000000};
