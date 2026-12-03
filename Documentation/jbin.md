@@ -4,7 +4,6 @@
 
 jbin does so much depite being a simple binary format. But I hate over-short example documents... so lets just spell out `Jbin`.
 
-
 ### Example Use
 
 OK, so lets make a little example:
