@@ -123,7 +123,7 @@ So if you like retro-gaming... this might be a good IDE for you.
 
 Regarding the color-scheme, I want to make skins available. This way you can choose different themes per project or whatever you feel like.
 
-I'll probably allow rounded buttons with pictures for backgrounds later, perhaps we can make the IDE look like something from a Civilisation Game or something :) Or a "my little IDE" kind of Hello Kitty theme, or all sorts of possibilities.
+I'll probably allow buttons with pictures later, perhaps we can make the IDE look like something from a Civilisation Game or something :) Or a "my little IDE" kind of Hello Kitty theme, or all sorts of possibilities.
 
 ## Remaining Challenges
 I still prefer Xcode sometimes. I'm actually going to continue to improve Perry, until I prefer Perry in all areas, but right now here are some areas that Xcode is better (for me).
