@@ -293,16 +293,19 @@ int JB_Str_Execute (JB_String* self, Array* R, FastString* Out, FastString* Errs
 		JB_Date__Sleep(1);
 	}
 
+	int Exit = PicoStatus(Sh->Pico);
 	if ((Mode&kStdErrModes) == kStdErrPassThru) {
 		void JB_Rec__ExecuteError(JB_String* Path, JB_String* Desc, int Mode);
-		if (JB_FS_Length(Errs))
+		if (JB_FS_Length(Errs)) {
+			if (Exit&128)
+				Mode &= ~kStdErrSpeedie; // speedie doesn't output crashes in speedie syntax
 			JB_Rec__ExecuteError(self, JB_FS_GetResult(Errs), Mode);
+		}
 	}
 
 	if (!ErrsIn and Errs)
 		JB_FS_Destructor(Errs);
 	
-	int Exit = PicoStatus(Sh->Pico);
 	JB_Sh_Destructor(Sh);
 	if (Exit > 128)									// died from a signal. Perhaps a SEGFAULT.
 		JB_ErrorHandleFile(self, nil, Exit, "crashed", "running");

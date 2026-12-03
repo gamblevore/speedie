@@ -55,7 +55,7 @@ void JB_Flow__PrintStats();
 struct JB_MemoryLayer;
 struct JB_Class;
 struct JB_FreeObject;
-struct AllocationBlock;
+struct JB_AllocationBlock;
 struct JB_Object;
 struct DummyBlock;
 struct JB_MemoryWorld;
@@ -83,12 +83,12 @@ JB_Class Ty##Data = JBClassInit(Ty##Data, Name, sizeof(Ty), Sup, (JBObject_Behav
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 typedef void (*fpDestructor)(JB_Object* self);
-typedef void (*fpAllocator)(AllocationBlock* self);
+typedef void (*fpAllocator)(JB_AllocationBlock* self);
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 struct DummyBlock {
     JB_MemoryLayer*        		Owner;
-    JB_JB_FreeObject*             	FirstFree;
+    JB_FreeObject*             	FirstFree;
 };
 
 
@@ -106,18 +106,18 @@ struct JB_RingList : JB_Object { // a list that does not own its items... unlike
 
 
 
-struct AllocationBlock {
+struct JB_AllocationBlock {
     u16                     ObjCount;
     u16                     HiddenObjCount;
     u16                     ObjSize;
     u16                     DebugMark; 
-    AllocationBlock*        NextBlock;
-    AllocationBlock*        PrevBlock;
+    JB_AllocationBlock*        NextBlock;
+    JB_AllocationBlock*        PrevBlock;
     
     JB_MemoryLayer*         Owner;
     void*             		Unused;
 
-    JB_JB_FreeObject*          FirstFree;
+    JB_FreeObject*          FirstFree;
 
     JBObject_Behaviour*     Virtuals;		// speed things up a bit.
 };
@@ -134,11 +134,11 @@ struct JB_MemoryLayer : JB_Object  { // is actually a JB_Object... but a clang b
     u16                 HiddenRefCount;
     bool                IsActive;
     bool                DummyBool;
-    AllocationBlock*    CurrBlock;
+    JB_AllocationBlock*    CurrBlock;
     JB_Class*           Class;
-    AllocationBlock*    SpareBlock;
+    JB_AllocationBlock*    SpareBlock;
     
-    AllocationBlock     Dummy;
+    JB_AllocationBlock     Dummy;
 }; 
 JBStructData (JB_MemoryLayer);
 
@@ -155,7 +155,7 @@ struct JB_Class : JB_Object { // JB_ClassData (is NOT a JB_Object. Would be nice
     uint8               ClassDepth;		// also
     bool                HasSubClasses;  // for optimised isa testing
     uint8*              SaveInfo;
-    AllocationBlock*    DefaultBlock;
+    JB_AllocationBlock*    DefaultBlock;
 
     JB_MemoryLayer      Memory;
 };
@@ -184,10 +184,10 @@ struct JB_MemoryWorld : JB_UltraMap {
 	int						DebugMark;
 	bool					DoTotalMemoryTest;
 	byte					MemFailKeeper;
-    AllocationBlock*		AvailableBlock;
-    AllocationBlock*		HeadBlock;
-    AllocationBlock*		SpaceBegin;
-    JB_JB_FreeObject*			StartObj;
+    JB_AllocationBlock*		AvailableBlock;
+    JB_AllocationBlock*		HeadBlock;
+    JB_AllocationBlock*		SpaceBegin;
+    JB_FreeObject*			StartObj;
     void*					BlockEnd;
 } __attribute__ ((aligned (16)));
 
@@ -226,8 +226,8 @@ bool JB_DebugAllMemory(bool b);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-__hot JB_Object* JB_AllocNew( AllocationBlock* CurrBlock );
-void JB_Delete( JB_JB_FreeObject* Obj );
+__hot JB_Object* JB_AllocNew( JB_AllocationBlock* CurrBlock );
+void JB_Delete( JB_FreeObject* Obj );
 fpDestructor JB_Destructor (JB_Object* Obj);
 void JB_Obj_Destructor (JB_Object* Obj);
 void JB_FindLeakedObject(JB_Object* Obj, Array* R);
@@ -294,7 +294,7 @@ inline void JB_Decr(JB_Object* self) {
 		self->RefCount = N;
 		JBObjRefTest(self);
         if (!N)
-            JB_Delete( (JB_JB_FreeObject*)self );
+            JB_Delete( (JB_FreeObject*)self );
     }
 }
 
@@ -328,7 +328,7 @@ inline JB_Object* JB_FreeIfDead(JB_Object* self) {
     if (self) {
 		JBObjRefTest(self);
         if (self->RefCount  <  1<<JB_RefCountShift)
-            JB_Delete( (JB_JB_FreeObject*)self );
+            JB_Delete( (JB_FreeObject*)self );
     }
     return self;
 }

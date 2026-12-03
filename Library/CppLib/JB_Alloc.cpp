@@ -22,7 +22,7 @@ struct JB_SuperBlock {
     uint                    BlocksActive;
     JB_SuperBlock*          Next;
     JB_SuperBlock*          Prev;
-    AllocationBlock*        FirstBlock;
+    JB_AllocationBlock*		FirstBlock;
     JB_FreeObject*          StartObj;   // can be removed, calculate isntead
 };
 
@@ -32,6 +32,15 @@ extern "C" {
 jmp_buf 		JB_MemFailJump;
 JB_MemoryWorld	MemoryManager;
 
+
+extern const char* CrashPoint;
+#if 0
+void CP (const char* x) {
+	CrashPoint = x;
+}
+#else
+	#define CP(x) 
+#endif
 
 inline void failed(const char* c) {
 #if DEBUG
@@ -60,43 +69,47 @@ void JB_Layer_Destructor( JB_MemoryLayer* self );
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-static bool IsDummy( const AllocationBlock* Block ) {
-    AllocationBlock* OwnersDummy = (AllocationBlock*)(&Block->Owner->Dummy);
+static bool IsDummy( const JB_AllocationBlock* Block ) {
+    JB_AllocationBlock* OwnersDummy = (JB_AllocationBlock*)(&Block->Owner->Dummy);
     return OwnersDummy == Block;
 }
-static fpDestructor GetDestructor_(AllocationBlock* B) {
+static fpDestructor GetDestructor_(JB_AllocationBlock* B) {
 	return (fpDestructor)(B->Virtuals->__destructor__);
 }
 
 
-inline AllocationBlock* StartBlock_(JB_SuperBlock* NewSuper) {
-	return (AllocationBlock*)(((IntPtr)NewSuper | ((1<<kBlockSize)-1)) &~ (sizeof(AllocationBlock)-1));
+inline JB_AllocationBlock* StartBlock_(JB_SuperBlock* NewSuper) {
+	return (JB_AllocationBlock*)(((IntPtr)NewSuper | ((1<<kBlockSize)-1)) &~ (sizeof(JB_AllocationBlock)-1));
 }
 
 
-inline AllocationBlock* EndBlock_(JB_SuperBlock* Block) {
-	return (AllocationBlock*)JB_Shift(Block, 1<<kSuperSize);
+inline JB_AllocationBlock* EndBlock_(JB_SuperBlock* Block) {
+	return (JB_AllocationBlock*)JB_Shift(Block, 1<<kSuperSize);
 }
-// should be calculatable, but fails somehow???
-// this test never fails, yet the program fails.
-// how???
-inline JB_SuperBlock* Super_ (AllocationBlock* Block) {
+
+inline JB_SuperBlock* Super_ (JB_AllocationBlock* Block) {
 //	auto b = (JB_SuperBlock*)(((IntPtr)Block) &~ ((1ull<<kSuperSize)-1ull));
+//	return b;
 //	void JB_App__Crash(int64* x);
-//	if (b != Block->Super)
-//		JB_App__Crash(0);
+//	if (b != Block->Super)  // I think the difference, is about dummyblocks? annoying huh.
+//		JB_App__Crash(0);	// either I remove dummyblocks... or keep this. Not sure really.
+							// we start with dummyblocks and they did not fail.
+							// because we check if its a dummyblock in GetNewBlock()
+							// either way, its crashing in GetNewBlock.
+							// using my CrashPoint technique didnt solve it.
+							// I need to be able to step in.
 	return Block->Super;
 }
 
 
-inline AllocationBlock* ObjBlock_ (void* Obj) {
+inline JB_AllocationBlock* ObjBlock_ (void* Obj) {
     IntPtr Addr = (IntPtr)Obj | ((1<<kBlockSize)-1);
-    Addr = Addr &~ (sizeof(AllocationBlock)-1);
-    return (AllocationBlock*)Addr;
+    Addr = Addr &~ (sizeof(JB_AllocationBlock)-1);
+    return (JB_AllocationBlock*)Addr;
 }
 
 
-char* BlockStart_ (AllocationBlock* B) {
+char* BlockStart_ (JB_AllocationBlock* B) {
 	return (char*)(((IntPtr)B) &~ ((1<<kBlockSize)-1));
 }
 
@@ -131,11 +144,11 @@ void JB_ClassInitReal (JB_Class& Cls, const char* Name, int Size, JB_Class* Pare
 		Table->__destructor__ = (const void*)JB_Obj_Destructor;
 	
     Cls.Virtuals = Table;
-    Cls.DefaultBlock = (AllocationBlock*)(&Cls.Memory.Dummy);
+    Cls.DefaultBlock = (JB_AllocationBlock*)(&Cls.Memory.Dummy);
     Cls.Memory.RefCount = 1024;
     Cls.Memory.Class = &Cls;
     Cls.Memory.Dummy.Owner = &Cls.Memory;
-    Cls.Memory.CurrBlock = (AllocationBlock*)(&Cls.Memory.Dummy);
+    Cls.Memory.CurrBlock = (JB_AllocationBlock*)(&Cls.Memory.Dummy);
     Cls.Memory.IsActive = true;
     if (Size < sizeof(JB_FreeObject)) Size = sizeof(JB_FreeObject); 
     Cls.Size = Size;
@@ -163,8 +176,8 @@ MemStats JB_MemoryStats (JB_MemoryWorld* World, bool CountObjs, u16 Mark) {
         Result.Blocks += (Super->BlocksActive);
         
         if (CountObjs) {
-            AllocationBlock* Start = StartBlock_(Super);
-            AllocationBlock* Finish = EndBlock_(Super);
+            JB_AllocationBlock* Start = StartBlock_(Super);
+            JB_AllocationBlock* Finish = EndBlock_(Super);
 
             do {
                 int C = Start->ObjCount + Start->HiddenObjCount;
@@ -192,10 +205,10 @@ JBObject_Behaviour BlockIsFreeTable = {(void*)BlockIsFreeMark, 0};
 	#define TestMemory_(x)
 	#define SanityOfInUse(a,b)
 	#define SanityOfFree(a)
-	static void Sanity(AllocationBlock* B, bool HasBeenSetup = true) {}
+	static void Sanity(JB_AllocationBlock* B, bool HasBeenSetup = true) {}
 	#define ObjInBlock(a,b)
 #else
-	JB_FreeObject* ObjInBlock (JB_FreeObject* Obj, AllocationBlock* B) {
+	JB_FreeObject* ObjInBlock (JB_FreeObject* Obj, JB_AllocationBlock* B) {
 		char* S = BlockStart_(B);
 		char* ObjEnd = ((char*)Obj) + B->ObjSize;
 		if ((char*)Obj < S  or  ObjEnd > (char*)B) {
@@ -210,24 +223,24 @@ JBObject_Behaviour BlockIsFreeTable = {(void*)BlockIsFreeMark, 0};
 		return Obj->Next;
 	}
 	
-	void AllocBlock_Debug (AllocationBlock* B) {
+	void AllocBlock_Debug (JB_AllocationBlock* B) {
 		JB_FreeObject* Obj = B->FirstFree;
 		while (Obj) {
 			Obj = ObjInBlock(Obj, B);
 		};
 	}
 
-	static bool BlockIsFree_ (AllocationBlock* B) {
+	static bool BlockIsFree_ (JB_AllocationBlock* B) {
 		return (GetDestructor_(B) == BlockIsFreeMark);
 	}
 
 
-	void TestMemory_ (AllocationBlock* B) {
+	void TestMemory_ (JB_AllocationBlock* B) {
 		if (!B or IsDummy(B))
 			return;
 
-		AllocationBlock* N = B->NextBlock;
-		AllocationBlock* P = B->PrevBlock;
+		JB_AllocationBlock* N = B->NextBlock;
+		JB_AllocationBlock* P = B->PrevBlock;
 		if (N) {
 			if (IsDummy(N))
 				failed("isdummy");
@@ -269,12 +282,12 @@ JBObject_Behaviour BlockIsFreeTable = {(void*)BlockIsFreeMark, 0};
 		}
 	}
 
-	static bool IsBadFree_ (AllocationBlock* Curr) {
+	static bool IsBadFree_ (JB_AllocationBlock* Curr) {
 		if (Curr->PrevBlock) {
 			failed("corrupt2");
 			return true;
 		}
-		AllocationBlock* N = Curr->NextBlock;
+		JB_AllocationBlock* N = Curr->NextBlock;
 		if (N == Curr) {
 			failed("corrupt3");
 			return true;
@@ -288,10 +301,10 @@ JBObject_Behaviour BlockIsFreeTable = {(void*)BlockIsFreeMark, 0};
 	}
 
 
-	static int CanFollow2_ ( AllocationBlock* First, bool Forward ) { 
+	static int CanFollow2_ ( JB_AllocationBlock* First, bool Forward ) { 
 		// try to follow the links... until we find the end!
 		int Count = 0; // max...
-		AllocationBlock* Curr = First;
+		JB_AllocationBlock* Curr = First;
 		do {
 			fpDestructor D = GetDestructor_(Curr);
 			if (D == BlockIsFreeMark) {
@@ -317,7 +330,7 @@ JBObject_Behaviour BlockIsFreeTable = {(void*)BlockIsFreeMark, 0};
 	}
 
 
-	static bool IsBadInUse_ (AllocationBlock* Curr) {
+	static bool IsBadInUse_ (JB_AllocationBlock* Curr) {
 		TestMemory_(Curr);
 		int A = CanFollow2_(Curr, true);
 		int B = CanFollow2_(Curr, false);
@@ -329,8 +342,8 @@ JBObject_Behaviour BlockIsFreeTable = {(void*)BlockIsFreeMark, 0};
 
 
 	static void SanityOfInUse (JB_SuperBlock* Sup, JB_MemoryWorld* World) {
-		AllocationBlock* Curr = StartBlock_(Sup);
-		AllocationBlock* Finish = EndBlock_(Sup);
+		JB_AllocationBlock* Curr = StartBlock_(Sup);
+		JB_AllocationBlock* Finish = EndBlock_(Sup);
 		while (Curr < Finish) {
 			if (GetDestructor_(Curr) != BlockIsFreeMark) {
 				IsBadInUse_(Curr);
@@ -343,8 +356,8 @@ JBObject_Behaviour BlockIsFreeTable = {(void*)BlockIsFreeMark, 0};
 
 
 	static void SanityOfFree (JB_SuperBlock* Sup) {
-		AllocationBlock* F = Sup->FirstBlock;
-		AllocationBlock* Curr = F;
+		JB_AllocationBlock* F = Sup->FirstBlock;
+		JB_AllocationBlock* Curr = F;
 		while (Curr) {
 			if (GetDestructor_(Curr) != BlockIsFreeMark) {
 				failed("corrupt9");
@@ -355,7 +368,7 @@ JBObject_Behaviour BlockIsFreeTable = {(void*)BlockIsFreeMark, 0};
 	}
 
 
-	static void Sanity (AllocationBlock* B, bool HasBeenSetup = true) {
+	static void Sanity (JB_AllocationBlock* B, bool HasBeenSetup = true) {
 		if (B) {
 			if (HasBeenSetup and !IsDummy(B) and !B->DebugMark)
 				0; // debugger; // /????? // why is this happening?
@@ -371,7 +384,7 @@ JB_MemoryLayer* JB_Layer_Constructor ( JB_MemoryLayer* self, JB_Class* Cls, JB_O
 	JB_New2(JB_MemoryLayer);
     JB_Zero(self);
     self->Class = Cls;
-    self->CurrBlock = (AllocationBlock*)&(self->Dummy);
+    self->CurrBlock = (JB_AllocationBlock*)&(self->Dummy);
     self->Dummy.Owner = self;
     JB_SetRef(self->Obj, Obj);
     return self;
@@ -384,7 +397,7 @@ void JB_Layer_Use ( JB_MemoryLayer* Layer ) {
         return;
     }
     JB_Class* Cls = Layer->Class;
-    AllocationBlock* ClsBlock = Cls->DefaultBlock;
+    JB_AllocationBlock* ClsBlock = Cls->DefaultBlock;
     ClsBlock->Owner->IsActive = false;
     Cls->DefaultBlock = Layer->CurrBlock; // swap first...
     Layer->IsActive = true;
@@ -469,7 +482,7 @@ JB_MemoryLayer* JB_Class_DefaultLayer ( JB_Class* Cls ) {
 
 JB_MemoryLayer* JB_Obj_Layer ( JB_Object* Obj ) {
     if (Obj) {
-        AllocationBlock* Block = ObjBlock_(Obj);
+        JB_AllocationBlock* Block = ObjBlock_(Obj);
         return Block->Owner;
     }
     return 0;
@@ -478,7 +491,7 @@ JB_MemoryLayer* JB_Obj_Layer ( JB_Object* Obj ) {
 
 uint JB_Obj_ID ( JB_Object* Obj ) {
 	if (Obj) {
-		AllocationBlock* Block = ObjBlock_(Obj);
+		JB_AllocationBlock* Block = ObjBlock_(Obj);
 		require(((IntPtr)Block) >= 128*1024);
 		uint SuperID = Super_(Block)->ID;
 		IntPtr Offset = ((IntPtr)Obj) - ((IntPtr)(Super_(Block)));
@@ -507,7 +520,7 @@ void** JB_Obj_ClassBehaviours (JB_Object* Obj) {
 
 
 
-static void SetCurrBlock_ ( JB_MemoryLayer* Mem, AllocationBlock* NewBlock ) {
+static void SetCurrBlock_ ( JB_MemoryLayer* Mem, JB_AllocationBlock* NewBlock ) {
 Sanity(NewBlock);
     JB_Class* Cls = Mem->Class;
     if (Cls and (Cls->DefaultBlock == Mem->CurrBlock)) {
@@ -577,7 +590,7 @@ static int ObjIsValid (JB_Object* Obj) {
 		return 1040; // obj size invalid
 
 	int TotalSize = Size*Count;
-	const int AllowedTotal = (int)((1<<kBlockSize)-sizeof(AllocationBlock));
+	const int AllowedTotal = (int)((1<<kBlockSize)-sizeof(JB_AllocationBlock));
 	if (TotalSize > AllowedTotal)
 		return 1050; // block itself is invalid
 	
@@ -624,26 +637,29 @@ bool JB_TotalSanity (bool Force) {
 
 
 
-static JB_FreeObject* LinkIn_ (JB_MemoryLayer* Mem, AllocationBlock* NewBlock) {
+static JB_FreeObject* LinkIn_ (JB_MemoryLayer* Mem, JB_AllocationBlock* NewBlock) {
 	Sanity(NewBlock);
 	
 // Call this when returning the first item from a newly allocated block.
+	CP("G1");
     SetCurrBlock_( Mem, NewBlock );
+	CP("G2");
     Mem->RefCount+=1<<JB_RefCountShift;
     JB_FreeObject* First = NewBlock->FirstFree;
     NewBlock->FirstFree = First->Next;
     NewBlock->ObjCount++;
 	Sanity(NewBlock);
+	CP("G3");
 	
     return First;
 }
 
 
-static AllocationBlock* LinkInSuper_ (JB_MemoryWorld* World, JB_SuperBlock* Super) {
+static JB_AllocationBlock* LinkInSuper_ (JB_MemoryWorld* World, JB_SuperBlock* Super) {
 	Super->BlocksActive++;
 	World->CurrSuper = Super; // issue?
 	World->SupersActive++;
-    AllocationBlock* First = Super->FirstBlock;
+    JB_AllocationBlock* First = Super->FirstBlock;
 Sanity(First, false);
 Sanity(First->NextBlock, false);
     Super->FirstBlock = First->NextBlock;
@@ -653,16 +669,16 @@ Sanity(First->NextBlock, false);
 
 
 
-// write the AllocationBlocks... at the end.
+// write the JB_AllocationBlocks... at the end.
 inline void SetupSuper_ (JB_SuperBlock* Super, JB_MemoryWorld* W) {
-    AllocationBlock* Curr = StartBlock_( Super );
-    AllocationBlock* End =  EndBlock_( Super );
+    JB_AllocationBlock* Curr = StartBlock_( Super );
+    JB_AllocationBlock* End =  EndBlock_( Super );
     const int Size = 1 << kBlockSize;
 
     Super->FirstBlock = Curr;
 
     while (Curr < End) {
-        AllocationBlock* Next = JB_Shift(Curr, Size);
+        JB_AllocationBlock* Next = JB_Shift(Curr, Size);
         Curr->Super = Super;
         Curr->Virtuals = &BlockIsFreeTable;
         Curr->Owner = 0; // for clearing
@@ -674,7 +690,8 @@ inline void SetupSuper_ (JB_SuperBlock* Super, JB_MemoryWorld* W) {
 }
 
 
-static void InitObjectsInBlock_ (JB_MemoryLayer* Mem, AllocationBlock* NewBlock, JB_MemoryWorld* W, int Size) {
+static void InitObjectsInBlock_ (JB_MemoryLayer* Mem, JB_AllocationBlock* NewBlock, JB_MemoryWorld* W, int Size) {
+	CP("I1");
 	NewBlock->ObjSize = Size;
     auto oof = NewBlock->Owner;
     int BS = kBlockSize;
@@ -685,19 +702,15 @@ static void InitObjectsInBlock_ (JB_MemoryLayer* Mem, AllocationBlock* NewBlock,
 //		return;
 //	}
 
+	CP("I2");
     JB_FreeObject* TrueFirst = Super_(NewBlock)->StartObj;
     if (Curr < TrueFirst) {
         Curr = TrueFirst;
     }
     
-    JB_FreeObject* End =  (JB_FreeObject*)NewBlock;		// we aren't using shadows anymore...
-    dbgexpect(Curr < End);							// it was a bad design...
-//    dbgexpect(!W->ShadowSize or W->ShadowSize > 3);
-//    int Shadow = (1 << W->ShadowSize) &~ 1;			// incase it's 0
-//    End = JB_Shift(End, -Shadow);
+	CP("I3");
+    JB_FreeObject* End = (JB_FreeObject*)NewBlock;
     dbgexpect(Curr < End);
-//    void* ShadowEnd = JB_BlockShadow(NewBlock);
-//    dbgexpect(End == ShadowEnd);
     
     NewBlock->FirstFree = Curr; // for LinkIn_
 	
@@ -711,12 +724,15 @@ static void InitObjectsInBlock_ (JB_MemoryLayer* Mem, AllocationBlock* NewBlock,
 				NextStart = 0;
 			}
 		}
+		CP("I4");
         Curr->Next = NextStart;
         Curr = NextStart;
         NextStart = NextEnd;
+		CP("I5");
     }
 
 	if (oof != NewBlock->Owner) failed("corrupt12");
+	CP("I6");
 }
 
 
@@ -730,26 +746,31 @@ static int FindClassDepth (JB_Class* C) {
 }
 
 
-static JB_FreeObject* BlockSetup_ ( JB_MemoryLayer* Mem, AllocationBlock* NewBlock, JB_MemoryWorld* World ) {
+static JB_FreeObject* BlockSetup_ ( JB_MemoryLayer* Mem, JB_AllocationBlock* NewBlock, JB_MemoryWorld* World ) {
+	CP("J1");
     if (!NewBlock)
         return 0;
-
+	
 	NewBlock->DebugMark = ++DM;
     Sanity(NewBlock);
     JB_Class* Class = Mem->Class;
     NewBlock->Virtuals = Class->Virtuals; // faster vfuncs
     NewBlock->Owner = Mem;
+	CP("J2");
 
 	int Size = Class->Size;
-	if (Size&4) {
-		debugger; // shouldn't it be 8?
-	}
-    if (NewBlock->ObjSize != Size)
+	CP("J21");
+    if (NewBlock->ObjSize != Size) {
+		CP("J22");
 		InitObjectsInBlock_( Mem, NewBlock, World, Size );
+		CP("J23");
+	}
 	
+	CP("J3");
     NewBlock->PrevBlock = NewBlock;
     NewBlock->NextBlock = NewBlock;
     
+	CP("J4");
     return LinkIn_(Mem, NewBlock);
 }
 
@@ -758,7 +779,7 @@ static JB_FreeObject* BlockSetup_ ( JB_MemoryLayer* Mem, AllocationBlock* NewBlo
 
 // SuperBlocks
 // JB_MemoryLayer
-// AllocationBlocks
+// JB_AllocationBlocks
 // Objects
 
 
@@ -800,7 +821,7 @@ static void SuperFree_ (JB_SuperBlock* Super) {
 }
 
 
-static AllocationBlock* NewSuperBlock_ (JB_MemoryLayer* Mem, JB_MemoryWorld* World) {
+static JB_AllocationBlock* NewSuperBlock_ (JB_MemoryLayer* Mem, JB_MemoryWorld* World) {
     JB_SuperBlock* Super = Super_calloc(World);
     require(Super);
     
@@ -831,7 +852,7 @@ static AllocationBlock* NewSuperBlock_ (JB_MemoryLayer* Mem, JB_MemoryWorld* Wor
 	Super->BlocksActive++;
 	World->CurrSuper = Super; // issue?
 	World->SupersActive++;
-    AllocationBlock* First = Super->FirstBlock;
+    JB_AllocationBlock* First = Super->FirstBlock;
 Sanity(First, false);
 Sanity(First->NextBlock, false);
     Super->FirstBlock = First->NextBlock;
@@ -840,7 +861,7 @@ Sanity(First->NextBlock, false);
 }
 
 
-static AllocationBlock* FindAllocBlock_ (JB_MemoryWorld* World) {
+static JB_AllocationBlock* FindAllocBlock_ (JB_MemoryWorld* World) {
     JB_SuperBlock* First = World->CurrSuper;
     if (!First) {
         return 0;
@@ -848,7 +869,7 @@ static AllocationBlock* FindAllocBlock_ (JB_MemoryWorld* World) {
     JB_SuperBlock* Sup = First;
     
     do {
-        AllocationBlock* Item = Sup->FirstBlock;
+        JB_AllocationBlock* Item = Sup->FirstBlock;
         if (Item) {
             Sanity(Item, false);
             if (Sup == World->SpareSuper) {
@@ -858,6 +879,9 @@ static AllocationBlock* FindAllocBlock_ (JB_MemoryWorld* World) {
             Sup->BlocksActive++;
             Sup->FirstBlock = Item->NextBlock;
             Item->NextBlock = 0;
+//            if (Super_(Item)!=Sup) {
+//				debugger; // well that wasnt the problem. no idea really. give up for now.
+//			}
             return Item;
         }
         
@@ -868,8 +892,8 @@ static AllocationBlock* FindAllocBlock_ (JB_MemoryWorld* World) {
 }
 
 
-static AllocationBlock* ReturnSpareHidden_ (AllocationBlock* CurrBlock) {
-    AllocationBlock* NextBlock = CurrBlock->NextBlock;
+static JB_AllocationBlock* ReturnSpareHidden_ (JB_AllocationBlock* CurrBlock) {
+    JB_AllocationBlock* NextBlock = CurrBlock->NextBlock;
     if (NextBlock != CurrBlock) {
     // Use next... Can't remember why i did this. Must have been a pretty good reason.
     // Perhaps... To save memory? I'm not exactly sure what is linked where and why, though.
@@ -883,53 +907,69 @@ static AllocationBlock* ReturnSpareHidden_ (AllocationBlock* CurrBlock) {
 }
 
 
-static AllocationBlock* ReturnSpare_ (JB_MemoryLayer* Mem) {
+static JB_AllocationBlock* ReturnSpare_ (JB_MemoryLayer* Mem) {
 // Allocate a "NewBlock" by just re-using the spareblock as the currentblock...
     
+	CP("F1");
     if (auto NewBlock = ReturnSpareHidden_( Mem->CurrBlock ); NewBlock) {
         return NewBlock;
     }
 
-    AllocationBlock* NewBlock = Mem->SpareBlock;
+	CP("F2");
+    JB_AllocationBlock* NewBlock = Mem->SpareBlock;
     Sanity(NewBlock);
     if (NewBlock) { // Improvement?: Stick the spareblock on the normal "next" list. And just test that it's a spare. 1 less branch!
         if (NewBlock->Owner!=Mem) {
             failed("corrupt13"); // big problem, our cleanspares function assumes this!
         }
+		CP("F3");
         Mem->SpareBlock = 0;
         Super_(NewBlock)->BlocksActive++;
+		CP("F4");
         return NewBlock;
     }
+	CP("F5");
     return 0;
 }
 
 
 static u16 HiddenRef_ (int Size) {
-    int N = (1<<kBlockSize) - sizeof(AllocationBlock);
+    int N = (1<<kBlockSize) - sizeof(JB_AllocationBlock);
     int N2 = (N * 3) >> 2;
     return N2 / Size;
 }
 
 
-static JB_FreeObject* NewBlock ( AllocationBlock* CurrBlock ) {
+static JB_FreeObject* GetNewBlock (JB_AllocationBlock* CurrBlock) {
     JB_MemoryLayer* Mem = CurrBlock->Owner;
     JB_MemoryWorld* World = &MemoryManager;
     if (!IsDummy(CurrBlock)) {
+		CP("A");
         u16 Hidden = Mem->HiddenRefCount;       // trigger re-use of this block before it hits empty.
         if (!Hidden) {
+			CP("B");
             Hidden = HiddenRef_(Mem->Class->Size);
             Mem->HiddenRefCount = Hidden;
         }
+		CP("C");
         CurrBlock->HiddenObjCount = Hidden;
         CurrBlock->ObjCount -= Hidden;
 
-        if (AllocationBlock* Spare = ReturnSpare_( Mem ); Spare)
+		CP("D");
+        if (JB_AllocationBlock* Spare = ReturnSpare_( Mem ); Spare) {
+			CP("E");
             return LinkIn_(Mem, Spare);
+		}
     }
 
-    AllocationBlock* Result = FindAllocBlock_( World );
-    if (!Result)
+	CP("F");
+    JB_AllocationBlock* Result = FindAllocBlock_( World );
+	CP("G");
+    if (!Result) {
+		CP("H");
         Result = NewSuperBlock_( Mem, World );
+	}
+	CP("I");
     return BlockSetup_( Mem, Result, World );
 }
 
@@ -940,7 +980,7 @@ static JB_Class* ResetClass_ ( JB_Class* Cls ) {
     if (JB_RefCount(Mem) != 2) {
         JB_SetRefCount(Mem, 2);
     }
-    Mem->CurrBlock = Cls->DefaultBlock = (AllocationBlock*)&(Cls->Memory.Dummy);
+    Mem->CurrBlock = Cls->DefaultBlock = (JB_AllocationBlock*)&(Cls->Memory.Dummy);
     JB_Class* Result = Cls->NextClass;
     Cls->NextClass = 0;
     Mem->SpareBlock = 0; // why not?
@@ -950,8 +990,8 @@ static JB_Class* ResetClass_ ( JB_Class* Cls ) {
 
 static void CleanSpares_ ( JB_SuperBlock* Super ) {
     int N = 1 << kBlockSize;
-    AllocationBlock* Curr = StartBlock_(Super);
-    AllocationBlock* End = EndBlock_(Super);
+    JB_AllocationBlock* Curr = StartBlock_(Super);
+    JB_AllocationBlock* End = EndBlock_(Super);
 
     while (Curr < End) {	// not too sure this test is correct!
         JB_MemoryLayer* Mem = Curr->Owner;
@@ -1002,15 +1042,15 @@ static void SuperBlockFree_ (JB_SuperBlock* Super) {
 }
 
 
-static void BlockFree_ ( AllocationBlock* FreeBlock ) {
+static void BlockFree_ ( JB_AllocationBlock* FreeBlock ) {
     Sanity(FreeBlock);
     JB_MemoryLayer* Mem = FreeBlock->Owner;
     JB_SuperBlock* Super = Super_(FreeBlock);
     
     if (Mem->CurrBlock == FreeBlock) {
-        AllocationBlock* NewCurr = ReturnSpareHidden_(FreeBlock);
+        JB_AllocationBlock* NewCurr = ReturnSpareHidden_(FreeBlock);
         if (!NewCurr)
-            NewCurr = (AllocationBlock*)&(Mem->Dummy);
+            NewCurr = (JB_AllocationBlock*)&(Mem->Dummy);
         SetCurrBlock_(Mem, NewCurr);
     }
     JB_Helper_Unlink((JB_RingList*)FreeBlock);
@@ -1040,7 +1080,7 @@ static void BlockFree_ ( AllocationBlock* FreeBlock ) {
 }
 
 
-void JB_DeleteSub_ ( JB_FreeObject* Obj, AllocationBlock* Block ) {
+void JB_DeleteSub_ ( JB_FreeObject* Obj, JB_AllocationBlock* Block ) {
     Obj->Next = Block->FirstFree;
     Block->FirstFree = Obj;
 	ObjInBlock(Obj, Block);
@@ -1053,7 +1093,7 @@ void JB_DeleteSub_ ( JB_FreeObject* Obj, AllocationBlock* Block ) {
     if ( Hidden ) { // unhide
         Block->ObjCount = Hidden;
         Block->HiddenObjCount = 0;
-        AllocationBlock* Curr = Block->Owner->CurrBlock;
+        JB_AllocationBlock* Curr = Block->Owner->CurrBlock;
         if ( IsDummy(Curr) ) {
             SetCurrBlock_(Block->Owner, Block);
         } else {
@@ -1073,7 +1113,7 @@ void JB_DeleteSub_ ( JB_FreeObject* Obj, AllocationBlock* Block ) {
 
 // Another opt could be optimised decrementing. 
 // Each class gets a 64-bit number, storing all the po itions to destroy objects at.
-// could store the delete-info in the behaviour table or the allocationblock... either is ok.
+// could store the delete-info in the behaviour table or the JB_AllocationBlock... either is ok.
 //Put off for now.
 
 
@@ -1097,7 +1137,7 @@ __boiling fpDestructor JB_Destructor (JB_Object* Obj) {
 
 
 __boiling void JB_Delete ( JB_FreeObject* Obj ) {
-	AllocationBlock* Block = ObjBlock_(Obj);
+	JB_AllocationBlock* Block = ObjBlock_(Obj);
 
 #if DEBUG
 	int N = Block->ObjSize - 12;
@@ -1130,7 +1170,7 @@ void JB_Obj_Destructor (JB_Object* Obj) {
 }
 
 
-static void BlockFindLeakedObject_ (AllocationBlock* Block, JB_Object* Obj, Array* R) {
+static void BlockFindLeakedObject_ (JB_AllocationBlock* Block, JB_Object* Obj, Array* R) {
 	if (IsDummy(Block)) { // how???
 		debugger;
 		return;
@@ -1156,8 +1196,8 @@ static void BlockFindLeakedObject_ (AllocationBlock* Block, JB_Object* Obj, Arra
 
 
 static void SuperFindLeakedObject_ (JB_SuperBlock* Super, JB_Object* Obj,  Array* R) {
-	AllocationBlock* Start = StartBlock_(Super);
-	AllocationBlock* Finish = EndBlock_(Super);
+	JB_AllocationBlock* Start = StartBlock_(Super);
+	JB_AllocationBlock* Finish = EndBlock_(Super);
 	do {
 		if (Start->Owner)
 			BlockFindLeakedObject_(Start, Obj, R);
@@ -1184,8 +1224,8 @@ int64 JB_Class_MemoryUsed (JB_Class* Cls) {
     JB_SuperBlock* First = World->CurrSuper;
     JB_SuperBlock* Super = First;
     do {
-		AllocationBlock* Start = StartBlock_(Super);
-		AllocationBlock* Finish = EndBlock_(Super);
+		JB_AllocationBlock* Start = StartBlock_(Super);
+		JB_AllocationBlock* Finish = EndBlock_(Super);
 
 		do {
 			auto Owner = Start->Owner;
@@ -1208,8 +1248,8 @@ void JB_Mem__ClassLeakCounter () {
     JB_SuperBlock* First = World->CurrSuper;
     JB_SuperBlock* Super = First;
     do {
-		AllocationBlock* Start = StartBlock_(Super);
-		AllocationBlock* Finish = EndBlock_(Super);
+		JB_AllocationBlock* Start = StartBlock_(Super);
+		JB_AllocationBlock* Finish = EndBlock_(Super);
 
 		do {
 			auto Owner = Start->Owner;
@@ -1243,7 +1283,7 @@ inline JB_Object* Trap_ (JB_FreeObject* Obj) { // trap (  _trap(  trap_(
 }
 
 
-__hot JB_Object* JB_AllocNew ( AllocationBlock* CurrBlock ) {
+__hot JB_Object* JB_AllocNew ( JB_AllocationBlock* CurrBlock ) {
 	Sanity(CurrBlock);
     auto Obj = CurrBlock->FirstFree;
     if_usual (Obj) {
@@ -1254,7 +1294,7 @@ __hot JB_Object* JB_AllocNew ( AllocationBlock* CurrBlock ) {
         return Trap_(Obj);
     }
 	
-	return Trap_(NewBlock( CurrBlock ));
+	return Trap_(GetNewBlock( CurrBlock ));
 }
 
 

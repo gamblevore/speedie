@@ -71,6 +71,8 @@
 		AC7D3DA329A280A700148ADB /* JB_Utils.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AC7D3C8829A27C1D00148ADB /* JB_Utils.cpp */; };
 		ACA86A042EEDC951005EFC36 /* JB_Dylib.cpp in Sources */ = {isa = PBXBuildFile; fileRef = ACA86A032EEDC951005EFC36 /* JB_Dylib.cpp */; };
 		ACA86A052EEDC951005EFC36 /* JB_Dylib.cpp in Sources */ = {isa = PBXBuildFile; fileRef = ACA86A032EEDC951005EFC36 /* JB_Dylib.cpp */; };
+		ACFFE05830C2262800860A4D /* JB.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AC7D3CB829A27C9900148ADB /* JB.cpp */; };
+		ACFFE05930C2264600860A4D /* JB_Globals.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AC7D3CB729A27C9900148ADB /* JB_Globals.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -229,7 +231,6 @@
 		ACA86A032EEDC951005EFC36 /* JB_Dylib.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = JB_Dylib.cpp; path = ../Library/CppLib/JB_Dylib.cpp; sourceTree = "<group>"; };
 		ACABE81B2BCFD1A3005A6291 /* libSDL2.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = libSDL2.dylib; path = ../../lib/libSDL2.dylib; sourceTree = "<group>"; };
 		ACB8141C2FE7F23700D08D5A /* jeebox.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; path = jeebox.dylib; sourceTree = "<group>"; };
-		ACB8141D2FE7F23700D08D5A /* jeebox.dbg.zpd */ = {isa = PBXFileReference; lastKnownFileType = file; path = jeebox.dbg.zpd; sourceTree = "<group>"; };
 		ACB8141F2FE7F23700D08D5A /* JB.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = JB.h; sourceTree = "<group>"; };
 		ACB814202FE7F23700D08D5A /* JB.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = JB.cpp; sourceTree = "<group>"; };
 		ACB814212FE7F23700D08D5A /* JB_Globals.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = JB_Globals.cpp; sourceTree = "<group>"; };
@@ -448,7 +449,6 @@
 			isa = PBXGroup;
 			children = (
 				ACB8141C2FE7F23700D08D5A /* jeebox.dylib */,
-				ACB8141D2FE7F23700D08D5A /* jeebox.dbg.zpd */,
 			);
 			path = Build;
 			sourceTree = "<group>";
@@ -741,6 +741,8 @@
 				AC7D3D8629A280A700148ADB /* JB_String.cpp in Sources */,
 				AC7D3D8729A280A700148ADB /* JB_Tokeniser.cpp in Sources */,
 				AC7D3D8829A280A700148ADB /* JB_BasicIO.cpp in Sources */,
+				ACFFE05830C2262800860A4D /* JB.cpp in Sources */,
+				ACFFE05930C2264600860A4D /* JB_Globals.cpp in Sources */,
 				AC7D3D8A29A280A700148ADB /* JB_List.cpp in Sources */,
 				AC1D108130A22EE300EF824D /* JB_Deflate.c in Sources */,
 				AC7D3D8B29A280A700148ADB /* JB_FastString.cpp in Sources */,
@@ -787,7 +789,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_MODULES = YES;
@@ -851,7 +852,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_MODULES = YES;
@@ -910,7 +910,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				MACOSX_DEPLOYMENT_TARGET = 12.3;
 				PRODUCT_NAME = Speedie;
 			};
 			name = Debug;
@@ -919,7 +918,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				MACOSX_DEPLOYMENT_TARGET = 12.3;
 				PRODUCT_NAME = Speedie;
 			};
 			name = Release;
@@ -928,12 +926,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				MACOSX_DEPLOYMENT_TARGET = 12.3;
-				OTHER_CFLAGS = (
-					"-Wno-return-type-c-linkage",
-					"-D__VM__",
-					"-lcurl",
-				);
 				PRODUCT_NAME = Speedie;
 			};
 			name = Debug;
@@ -942,12 +934,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				MACOSX_DEPLOYMENT_TARGET = 12.3;
-				OTHER_CFLAGS = (
-					"-Wno-return-type-c-linkage",
-					"-D__VM__",
-					"-lcurl",
-				);
 				PRODUCT_NAME = Speedie;
 			};
 			name = Release;

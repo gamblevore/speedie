@@ -86,6 +86,7 @@ void JB_RemoveHandlers() {
 }
 
 
+const char* CrashPoint;
 void JB_CrashHandler (int Sig) {
 	if (Sig <= 0)		// Some unixes/shells can do this?
 		return;
@@ -102,9 +103,14 @@ void JB_CrashHandler (int Sig) {
 						// Report + Log
 	char ErrorBuff[128];
 	auto T = time(0);
-	snprintf(ErrorBuff, sizeof(ErrorBuff), "%sSignal %i in %s", ctime(&T), Sig, *JB_Main__Args);
+	snprintf(ErrorBuff, sizeof(ErrorBuff), "%s%s in %s", ctime(&T), strsignal(Sig), *JB_Main__Args);
+// thinking about it... I COULD make this jeebox? put the stacktrace in a string, the other stuff
+// becomes fixed up.
 	if (Sig != SIGHUP and Sig != SIGQUIT and Sig != SIGKILL) {
 		JB_Rec__CrashLog("\n\n****** CRASHED ******");
+		if (CrashPoint)
+			JB_Rec__CrashLog(CrashPoint);
+			
 		JB_Rec__CrashLog(ErrorBuff, false);
 		JB_Rec__CrashLog(" [");
 		const char** c = JB_Main__Args;

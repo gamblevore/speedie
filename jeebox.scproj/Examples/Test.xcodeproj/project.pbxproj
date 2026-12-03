@@ -545,17 +545,6 @@
 					/usr/local/include,
 					/Users/theodore/Speedie/jeebox.scproj/Cpp/LibSrc,
 				);
-				OTHER_CFLAGS = (
-					"-march=core2",
-					"-ffast-math",
-					"-mfpmath=sse",
-					"-mmmx",
-					"-msse",
-					"-msse2",
-					"-msse4.1",
-					"-msse4.2",
-					"-Wno-return-type-c-linkage",
-				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				USER_HEADER_SEARCH_PATHS = /Users/theodore/Speedie/Cpp/ElfDataSrc;
 			};
@@ -569,17 +558,6 @@
 					/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include,
 					/usr/local/include,
 					/Users/theodore/Speedie/jeebox.scproj/Cpp/LibSrc,
-				);
-				OTHER_CFLAGS = (
-					"-march=core2",
-					"-ffast-math",
-					"-mfpmath=sse",
-					"-mmmx",
-					"-msse",
-					"-msse2",
-					"-msse4.1",
-					"-msse4.2",
-					"-Wno-return-type-c-linkage",
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				USER_HEADER_SEARCH_PATHS = /Users/theodore/Speedie/Cpp/ElfDataSrc;
