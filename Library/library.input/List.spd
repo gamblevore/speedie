@@ -370,7 +370,7 @@ class list
 			fs <~ ":"
 			fs <~ "("
 			for f in self
-				f.__render__(Fs)
+				f|object|.render(Fs)
 				fs <~ ","
 				fs <~ " "
 			fs <~ ")"
