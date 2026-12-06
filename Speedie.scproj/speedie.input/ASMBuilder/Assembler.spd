@@ -475,7 +475,7 @@ struct Assembler (AssemblerWipe)
 
 	function µCopy (|message| exp, |AsmReg| Dest, |scdecl| D,  |asmreg|)
 		|| v = .µ(exp)
-/		return .CopyMemory(0, Exp, v, dest, nil, D)
+		return .CopyMemory(0, Exp, v, dest, nil, D)
 
 
 	function µInto (|message| exp, |AsmReg| Dest, |asmreg|)

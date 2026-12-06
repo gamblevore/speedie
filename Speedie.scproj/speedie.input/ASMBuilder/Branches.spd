@@ -272,6 +272,7 @@ function InbuiltTernary (|asmreg| dest, |asmreg| A, |asmreg| B, |message| cond, 
 
 function Branch (|message| Cond,  |fatrange| Range,  |bool| Neg = false,  |asmreg|)
 	|| BranchStart = .curr
+	
 	|| mode = asmreg.CondRequest.negate(neg)
 	target debug: if "BraTest".trap
 //	if neg
@@ -285,7 +286,7 @@ function Branch (|message| Cond,  |fatrange| Range,  |bool| Neg = false,  |asmre
 	range.Constness = maybebool.default(false)
 	if rz is Const
 		range.Constness = (rz.const!=0)|maybebool|
-		.NopBranch(range.start)
+		.NopBranch(Branchstart)
 	
 	range.after = .curr
 

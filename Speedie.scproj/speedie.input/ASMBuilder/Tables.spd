@@ -610,10 +610,8 @@ function DoGlobal (|assembler| self, |AsmReg| Dest, |message| exp, |scdecl| D, |
 			return .CopyMemory(0, Exp, dest, CopyTo, nil, D)
 		
 		|| addr = .GlobAddr(d, exp, dest)
-			if dest isnt addrrequest
 			addr.µtype = d.µtype
-			addr = addr.HaveAddr	// The thing asking for the addrrequest, should capture the type found.
-									// but what if its not an addrrequest?
+			addr = addr.HaveAddr
 		return addr
 	
 	|asmreg| addr

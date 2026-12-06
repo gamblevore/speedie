@@ -33,8 +33,7 @@ const char* JB_dylib_Error (JB_Dylib* Self) {
 
 bool JB_dylib_Open (JB_Dylib* Self, JB_String* Path, int Mode) {
 	uint8 Buffer[PATH_MAX];
-	char* tmp = (char*)Buffer;
-	tmp[0] = 0;
+	char* tmp = 0; // must be 0 for dlopen to read from the apps funcs.
 	if (JB_Str_Length(Path)) {
 		tmp = (char*)JB_FastFileString( Path, Buffer );
 		if (!tmp)

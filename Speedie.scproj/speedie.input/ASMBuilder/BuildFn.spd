@@ -4,6 +4,7 @@ target debug and vm
 	|!&CakeVM| TestVM = CakeVM()
 
 
+
 extend_module ASM
 	function TextASMTestSub (|message| tests)
 		opt norefcounts
@@ -13,6 +14,7 @@ extend_module ASM
 		require list and testname
 
 		textassembler.assemble(list)
+		
 		target debug and !perrydbg
 			|| fn = .GetASMFunc(testname)
 				|| ff = fn.µTest
