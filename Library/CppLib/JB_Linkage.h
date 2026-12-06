@@ -3,6 +3,7 @@
 #include <dlfcn.h>
 
 
+// remove this. it was... silly.
 #define	VMClearHigh(VM)	((__typeof(VM))(((IntPtr)(VM)<<1)>>1))
 #if DEBUG
 	#define VMDEBUG DEBUG

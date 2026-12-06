@@ -199,30 +199,32 @@ static __boiling ASM* VM_RefDelete (CakeVM& vm, CakeRegister*& rp, JB_Object* se
 	fpDestructor Destructor = JB_Destructor(self);
 	auto r = rp;
 	
-	CakeStack* NewStack = (CakeStack*)r + Save + 1;  // +1 here for same reason as BridgeEntry's +1
-	NewStack->Down = Save + 1;
+	Save++;
+	CakeStack* NewStack = (CakeStack*)r + Save;  // +1 here for same reason as BridgeEntry's +1
+	NewStack->Down = Save;
 	if (!(((uint64)Destructor) >> 63)) {
-		JB_ASM_StackSanity(0,0);
+		StackSanity(0,0);
+		auto OldStack = vm.ProposedStack;
 		vm.ProposedStack = NewStack;
 		(Destructor)(self);
+		vm.ProposedStack = OldStack;
 		return CodePtr;
 	}
 	
 	Destructor = (fpDestructor)((((uint64)Destructor)<<2)>>2);
 	rp = (CakeRegister*)(NewStack + 1);
-	{
-		auto OldStack = (CakeStack*)(r-1);
-		auto End = (CakeStack*)(((byte*)(&vm)) + CakeStackSize-1024);
-		if_rare (NewStack >= End) {						// Stackoverflow
-			CakeCrashed(&vm, ESTACK2, CodePtr, OldStack);
-			return VMCodePtr(&vm)+CakeCodeMax-1;
-		}
-		
-		OldStack->Up = Save;
-		NewStack->Depth = OldStack->Depth+1;
-		CodeInRange(CodePtr);
-		OldStack->Code = CodePtr;
+	auto OldStack = (CakeStack*)(r-1);
+	auto End = (CakeStack*)(((byte*)(&vm)) + CakeStackSize-1024);
+	if_rare (NewStack >= End) {						// Stackoverflow
+		CakeCrashed(&vm, ESTACK2, CodePtr, OldStack);
+		return VMCodePtr(&vm)+CakeCodeMax-1;
 	}
+	
+	OldStack->Up = Save;
+	NewStack->Down = Save;
+	NewStack->Depth = OldStack->Depth+1;
+	CodeInRange(CodePtr);
+	OldStack->Code = CodePtr;
 	
 	NewStack->SFlags = 0x80000;
 	NewStack->Up = 0;
@@ -247,15 +249,16 @@ inline __jb_restrict ASM* JB_RefDecr (CakeVM& vm, CakeRegister*& r, JB_Object* s
 
 // r0(1), <stack/result>, <r0> (2)...<r31>
 
-VMOpt ASM* RestoreStack (CakeVM& vm, CakeRegister*& R0, ASM Op, ASM* DebugCode) {
-	(DebugCode);
+VMOpt ASM* RestoreStack (CakeVM& vm, CakeRegister*& R0, ASM Op, ASM* CurrCode) {
 	auto Stack	= (CakeStack*)(R0 - 1);
+	StackSanity(&vm, Stack);
 	int StepBack= Stack->Down;
 	int Flags = Stack->SFlags;
 	
 	auto Imm	= RET_Valuei;							// get before copy!
 	auto Src	= R0 + n1;
 	
+	CurrCode = 0;
 	auto NewR0 = (CakeRegister*)(Stack-StepBack);
 	auto OldStack = (CakeStack*)(NewR0 - 1);
 	*((CakeRegister*)Stack) = *Src;
@@ -265,14 +268,13 @@ VMOpt ASM* RestoreStack (CakeVM& vm, CakeRegister*& R0, ASM Op, ASM* DebugCode) 
 
 	if (!(Flags&2)) {
 		R0			= NewR0;							// NewZero
-		auto Code	= OldStack->Code;
-		CodeInRange(Code);
-		OldStack->Up = 0;
+		CurrCode	= OldStack->Code;
+		CodeInRange(CurrCode);
 	//	*R0			= {};								// unnecessary
-		return Code;
 	}
 
-	return 0;											// callback... we need to end.
+	StackSanity(&vm, OldStack);
+	return CurrCode;									// callback... we need to end.
 }
 
 
@@ -768,12 +770,13 @@ VMOpt __jb_restrict void BridgeEntry (CakeVM& vm, ASM* CodePtr, CakeRegister* r,
 	((CakeStack*)(r))[-1].Code = CodePtr;	 // nicer crash logs
 	int n = n1;
 	auto NewStack = ((CakeStack*)r) + n + 1;
+	auto OldStack = vm.ProposedStack;
 	vm.ProposedStack = NewStack;
 	NewStack->Down = n + 1;
-	NewStack->Depth = ((CakeStack*)r)->Depth+1;
 
 	auto fn = (T<32) ? ((Fn0)(r[T].Uint)) : (vm.CppFuncs[T]);
-	return __CAKE_BRIDGE__(funcdata, fn, r, n);
+	__CAKE_BRIDGE__(funcdata, fn, r, n);
+	vm.ProposedStack = OldStack;
 }
 
 

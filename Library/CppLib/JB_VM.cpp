@@ -36,13 +36,20 @@ CakeVM*			JB_GlobalVM;
 
 #include "BitFields.h"
 #include "JB_VM.h"
-#include "JB_VM_Helpers.i"
 
 #if DEBUG
-	#define		ı				Op = *Code++;   goto *JumpTable[Op>>24]; 	JB_ASM_StackSanity(&vm,0);
+	#define		ı				JB_ASM_StackSanity(&vm,(CakeStack*)(r-1));	Op = *Code++;   goto *JumpTable[Op>>24];
+	#define StackSanity(a,b)	JB_ASM_StackSanity(a,b)
+	int StackSanityCount;
 #else
-	#define		ı				Op = *Code++;   goto *JumpTable[Op>>24];
+	#define		ı											Op = *Code++;   goto *JumpTable[Op>>24];
+	#define StackSanity(a,b)
 #endif
+
+#include "JB_VM_Helpers.i"
+
+
+
 
 
 
@@ -80,17 +87,15 @@ int JB_ASM_Index (CakeVM* vm, ASM* Code) {
 static CakeStack* GetMaxStack (CakeVM* V) {
 	V = VMClearHigh(V);
 	auto Curr = &(V->Registers[2].Stack);
+	auto End = (CakeStack*)(((byte*)(V)) + CakeStackSize-1024);
 	while (true) {
 		int Up = Curr->Up;
-		if (Up < 1 or Up > 32)
-			return Curr;
 		auto Stack = Curr + Up + 1;
-		if (Stack >= &(V->Registers[CakeStackSize/sizeof(CakeRegister)].Stack))
-			return Curr; // escaped?
+		if (Up < 1 or Up > 32 or Stack >= End)
+			return Curr;
 		Curr = Stack;
 	}
 }
-
 
 
 ivec2 JB_ASM_StackSanity (CakeVM* V, CakeStack* Active) {
@@ -98,6 +103,9 @@ ivec2 JB_ASM_StackSanity (CakeVM* V, CakeStack* Active) {
 #if !DEBUG
 	return (ivec2){};
 #else
+	int OldCount = StackSanityCount++;
+	if (StackSanityCount == 101)
+		debugger;
 	if (!V)
 		V = JB_GlobalVM;
 	V = VMClearHigh(V);
@@ -117,7 +125,11 @@ ivec2 JB_ASM_StackSanity (CakeVM* V, CakeStack* Active) {
 		
 		int CurrDepth = Stack->Depth;
 		if (CurrDepth >= 1024) return bad(2);
-		if (CurrDepth != Depth+1) return bad(3);
+		if (CurrDepth != Depth+1) {
+			if (!Stack->Code and !Stack->SFlags and !Stack->Depth)
+				break;
+			return bad(3);
+		}
 		Depth = CurrDepth;
 		auto CurrCode = VMClearHigh(Stack->Code);
 
@@ -173,9 +185,7 @@ VMOpt int64 JB_ASM_Debug (CakeVM* V, ASM* Code, CakeRegister* r) {
 
 	r = VMClearHigh(r);
 	((CakeStack*)(r))[-1].Code = Code;				// Save cutely.
-#if DEBUG
-	JB_ASM_StackSanity(V, (CakeStack*)(r-1));
-#endif
+	StackSanity(V, (CakeStack*)(r-1));
 
 	auto Stack = GetMaxStack(V);
 	
@@ -183,9 +193,7 @@ VMOpt int64 JB_ASM_Debug (CakeVM* V, ASM* Code, CakeRegister* r) {
 	int CurrLevel = V->BreakState;
 	JB_ASM_SetDebug(V, 1);							// no debug during debug. (We call the VM to render objs)
 
-#if DEBUG
-	JB_ASM_StackSanity(V, Stack);
-#endif
+	StackSanity(V, Stack);
 
 	int64 Rz = (V->__VIEW__)(V, Stack, 0, Code[1024*256]); 
 	JB_ASM_SetDebug(V, CurrLevel);
@@ -277,7 +285,8 @@ ivec4* __CAKE_VM__ (CakeVM& vm, ASM* Code, CakeRegister* r) { // __cakevm__, __c
 	
 	TRYBREAK:; {
 		#if VMDEBUG
-//			printf("Code: %lli,  Op: %u (%u)\n", Where, Op>>24, Op);
+			if (StackSanityCount==251) debugger;
+			printf("Code: %lli,  Op: %u (%u)\n", StackSanityCount, Op>>24, Op);
 			if (JB_ASM_Index(&vm, Code-1) < 0) {
 				int64 Where = JB_ASM_IndexSub(&vm, Code-1);
 				printf("Code: %lli,  Op: %u (%u)\n", Where, Op>>24, Op);
@@ -481,15 +490,17 @@ ivec4* JB_ASM_Run (CakeVM* V, int Code) {
 
 
 ivec4* 	JB_ASM_CallBack (CakeVM* V, ASM* Code) {
-	JB_ASM_StackSanity(V,0);
+	StackSanity(V,0);
 	Code = VMClearHigh(Code);
 
 	CakeStack* NewStack = V->ProposedStack;
-	int Dest = NewStack->Down;
-	CakeRegister* r = (CakeRegister*)NewStack - Dest;
+	int Down = NewStack->Down;
+	if (Down <= 0)
+		debugger; // huh?
+	CakeRegister* r = (CakeRegister*)NewStack - Down;
 	{
 		auto OldStack = (CakeStack*)(r-1);
-		OldStack->Up = Dest;
+		OldStack->Up = Down;
 		NewStack->Depth = OldStack->Depth+1;
 	}
 	
@@ -497,10 +508,10 @@ ivec4* 	JB_ASM_CallBack (CakeVM* V, ASM* Code) {
 	NewStack->Up = 0;
 	NewStack->Code = Code;
 	NewStack[1] = {};
-	JB_ASM_StackSanity(V,0);
+	StackSanity(V,NewStack);
 	auto R = __CAKE_VM__(*V, Code, (CakeRegister*)(NewStack+1));
 	// R should be equal to NewStack.
-	JB_ASM_StackSanity(V,0);
+	StackSanity(V,0);
 	return R;
 }
 
