@@ -457,11 +457,9 @@ libinternal TextView.DrawOneLine (|image| Where,  |TextViewLine| D,  |int| Y,  |
 	opt min 3
 		
 	|| GoUp = (7 - .lineheight) / 2
-	if d.LineError
-		.DrawErrorBackground(where, y + GoUp, d)
 	
 	|| m = ._ActiveLine
-	if m ~= .filepath
+	if m ~= .FilePath
 		if d.CompileContains(m.Position)
 			|| bg = ¥.ActiveTextLine
 			if m.flags&1
@@ -470,6 +468,9 @@ libinternal TextView.DrawOneLine (|image| Where,  |TextViewLine| D,  |int| Y,  |
 			|| str = m.FirstName
 				|| x = .LastRight - (.gnormal.width(str) + 10)
 				where.DrawText(str, (x,y), vec4(1,0.5,0.5,1))
+	
+	  elseif d.LineError
+		.DrawErrorBackground(where, y + GoUp, d)
 
 	|| Selected = .CanDrawSelected(d)									// linelight
 		.DrawLighter(where, y+GoUp)
@@ -486,6 +487,7 @@ libinternal TextView.DrawOneLine (|image| Where,  |TextViewLine| D,  |int| Y,  |
 			col = (1.0, 1.0, 0.75, 0.375)		// pink
 			if d is ActiveBreakPoint			//	or
 				col = colors.blue(0.375)		// purple
+		
 		state.font.DrawChar('\18', Where, (x, y), col, 0)
 		
 	|codepoint| Prev
