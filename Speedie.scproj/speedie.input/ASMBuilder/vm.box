@@ -404,7 +404,7 @@ forms
 /**/ RET (Ret)
 		Code = RestoreStack(vm, r, Op, Code)
 		if (!Code)
-			return &(r[1].Ivec)
+			return &(r[-1].Ivec)
 
 POS 2
 	TAIL (Tail)
@@ -647,7 +647,7 @@ POS 5
 /**/ RFRT  (RefReturn)								// its ONLY used for returns...
 		Code = DeRefRegs(vm, r, Op, Code)
 		if (!Code)
-			return &(r[1].Ivec)
+			return &(r[-1].Ivec)
 
 
 

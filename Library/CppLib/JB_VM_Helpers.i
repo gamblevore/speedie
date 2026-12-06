@@ -256,15 +256,18 @@ VMOpt ASM* RestoreStack (CakeVM& vm, CakeRegister*& R0, ASM Op, ASM* DebugCode) 
 	auto Imm	= RET_Valuei;							// get before copy!
 	auto Src	= R0 + n1;
 	
+	auto NewR0 = (CakeRegister*)(Stack-StepBack);
+	auto OldStack = (CakeStack*)(NewR0 - 1);
 	*((CakeRegister*)Stack) = *Src;
 	((CakeRegister*)Stack)->Uint |= Imm;				// immediate
+
+	OldStack->Up = 0;									// keep sane
+
 	if (!(Flags&2)) {
-		auto NewR0 = (CakeRegister*)(Stack-StepBack);
 		R0			= NewR0;							// NewZero
-		Stack		= (CakeStack*)(NewR0 - 1);
-		auto Code	= Stack->Code;
+		auto Code	= OldStack->Code;
 		CodeInRange(Code);
-		Stack->Up = 0;
+		OldStack->Up = 0;
 	//	*R0			= {};								// unnecessary
 		return Code;
 	}

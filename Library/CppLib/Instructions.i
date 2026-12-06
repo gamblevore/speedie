@@ -47,7 +47,7 @@
 ı RET:;
 	Code = RestoreStack(vm, r, Op, Code);
 	if (!Code)
-	return &(r[1].Ivec)
+	return &(r[-1].Ivec)
 ;
 ı AFNC:;
 	i1 = FuncAddr(vm, Op, Code);
@@ -185,7 +185,7 @@
 ı RFRT:;
 	Code = DeRefRegs(vm, r, Op, Code);
 	if (!Code)
-	return &(r[1].Ivec)
+	return &(r[-1].Ivec)
 ;
 ı GOBJ:;
 	o1 = gobj(vm, Op);

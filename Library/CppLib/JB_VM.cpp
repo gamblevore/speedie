@@ -499,6 +499,7 @@ ivec4* 	JB_ASM_CallBack (CakeVM* V, ASM* Code) {
 	NewStack[1] = {};
 	JB_ASM_StackSanity(V,0);
 	auto R = __CAKE_VM__(*V, Code, (CakeRegister*)(NewStack+1));
+	// R should be equal to NewStack.
 	JB_ASM_StackSanity(V,0);
 	return R;
 }
