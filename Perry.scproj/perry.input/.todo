@@ -4,7 +4,7 @@
 
 * Chained obj destructor bug in branch_test.spd
 	* cake crashing a lot
-
+* Stack_proposed.down = 0? wierd. Must be getting womped?
 
 
 * asmreg.New. Should we always keep ALL the consts? Really? its nice for debugging, but...
