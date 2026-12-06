@@ -760,24 +760,11 @@ VMOpt int64 FuncAddr (CakeVM& vm, ASM Op, ASM* Code) {
 }
 
 
-/*
-	function referencer (|$int| x)
-		cpp_wrapper
-		x = 2
-		Call CakeFunc
-		It needs to put a stack somwhere...
-		So... normally, the stack would be put... where the result is (Currently 2).
-		But that doesnt work for C++ calling. So it needs to work differently.
-	
-	|int| x = 1
-	referencer(x)
-*/
-
 VMOpt __jb_restrict void BridgeEntry (CakeVM& vm, ASM* CodePtr, CakeRegister* r, ASM Op, u64 funcdata) {
 	auto T = ForeignFunc_Tableu;
 	((CakeStack*)(r))[-1].Code = CodePtr;	 // nicer crash logs
 	int n = n1;
-	auto NewStack = ((CakeStack*)r) + n + 1; // explained above.
+	auto NewStack = ((CakeStack*)r) + n + 1;
 	vm.ProposedStack = NewStack;
 	NewStack->Down = n + 1;
 	NewStack->Depth = ((CakeStack*)r)->Depth+1;
