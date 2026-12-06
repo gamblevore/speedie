@@ -344,7 +344,7 @@ function $InterName (,$InterName)
 					name_Space.CollectOne( beh, true ) // cos we collect from a list... sigh
 
 				|| Mod = .NewVirtualSub(node, cls, errplace)
-					return .MakeVirtualCaller(Mod, cls, errplace)
+					rz = .MakeVirtualCaller(Mod, cls, errplace)
 		
 		
 		function NewVirtualSub (|Message| node, |SCClass| cls, |Message| ErrPlace, |scmodule|)
