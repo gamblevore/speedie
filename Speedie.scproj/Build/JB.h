@@ -11265,8 +11265,6 @@ inline JB_String* JB_CP_AsString(Codepoint Self);
 
 inline JB_String* JB_FS_SyntaxCast(FastString* Self);
 
-inline JB_String* JB_Object___Render__(JB_Object* Self, FastString* Fs_in);
-
 inline bool JB_Safe_SyntaxCast(JB_String* Self);
 
 inline JB_StringC* JB_Str_CastZero(JB_String* Self);
@@ -11422,12 +11420,6 @@ inline JB_String* JB_CP_AsString(Codepoint Self) {
 
 inline JB_String* JB_FS_SyntaxCast(FastString* Self) {
 	return JB_FS_GetResult(Self);
-}
-
-inline JB_String* JB_Object___Render__(JB_Object* Self, FastString* Fs_in) {
-	Object_Behaviour* _Table = ((Object_Behaviour*)JB_Obj_ClassBehaviours(Self));
-	__Object_Render__ _fn = ((__Object_Render__)(_Table->render));
-	return (_fn)(Self, Fs_in);
 }
 
 inline bool JB_Safe_SyntaxCast(JB_String* Self) {

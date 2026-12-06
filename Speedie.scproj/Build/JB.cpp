@@ -17252,8 +17252,6 @@ ASMReg SC_ASMType__DoGlobal(Assembler* Self, ASMReg Dest, Message* Exp, SCDecl* 
 		}
 		ASMReg Addr = SC_Pac_GlobAddr(Self, D, Exp, Dest);
 		if (Addr) {
-			if (!SC_Reg_SyntaxIs(Dest, kSC__Reg_AddrRequest)) {
-			}
 			Addr = SC_Reg_xC2xB5TypeSet(Addr, SC_Decl_xC2xB5Type(D));
 			Addr = SC_Reg_HaveAddr(Addr);
 		}
@@ -23189,7 +23187,7 @@ ASMReg SC_Pac_Branch(Assembler* Self, Message* Cond, FatRange* Range, bool Neg) 
 	Range->Constness = JB_MaybeBool__Default(false);
 	if (SC_Reg_SyntaxIs(Rz, kSC__Reg_Const)) {
 		Range->Constness = ((MaybeBool)(SC_Reg_Const(Rz) != 0));
-		SC_Pac_NopBranch(Self, Range->Start);
+		SC_Pac_NopBranch(Self, BranchStart);
 	}
 	Range->After = SC_Pac_Curr(Self);
 	while (SC_FAT_OperatorIsa(BranchStart, kSC__ASM_NOOP)) {
@@ -27054,7 +27052,6 @@ ASMReg SC_Pac_xC2xB5BoolInto(Assembler* Self, Message* Exp, ASMReg Dest, bool Fo
 
 ASMReg SC_Pac_xC2xB5Copy(Assembler* Self, Message* Exp, ASMReg Dest, SCDecl* D) {
 	ASMReg V = SC_Pac_xC2xB5(Self, Exp, SC_Reg__NewWith0());
-	JB_DoAt(1);
 	return SC_Pac_CopyMemory(Self, 0, Exp, V, Dest, nil, D);
 }
 
@@ -35382,7 +35379,7 @@ JB_String* JB_List_Render(JB_List* Self, FastString* Fs_in) {
 			while (F) {
 				JB_List* _Nf1 = (JB_List_NextSib(F));
 				JB_Incr(_Nf1);
-				JB_FreeIfDead(JB_Object___Render__(F, Fs));
+				JB_FreeIfDead(JB_Obj_Render(((JB_Object*)F), Fs));
 				JB_FS_AppendByte(Fs, ',');
 				JB_FS_AppendByte(Fs, ' ');
 				JB_SetRef(F, _Nf1);
@@ -52009,7 +52006,10 @@ SCNode* SC_Beh__NewActual(Message* Node, SCNode* Name_space, Message* ErrPlace) 
 }
 
 SCNode* SC_Beh__NewVirtual(Message* Node, SCNode* Name_space, Message* ErrPlace) {
+	SCNode* Rz = nil;
+	JB_Incr(Rz);
 	if (!ErrPlace) {
+		JB_EarlyDecr(Rz);
 		return nil;
 	}
 	//using;
@@ -52039,20 +52039,15 @@ SCNode* SC_Beh__NewVirtual(Message* Node, SCNode* Name_space, Message* ErrPlace)
 		SCModule* Mod = SC_Beh__NewVirtualSub(Node, Cls, ErrPlace);
 		JB_Incr(Mod);
 		if (Mod) {
-			SCFunction* _tmPf3 = SC_Beh__MakeVirtualCaller(Mod, Cls, ErrPlace);
-			JB_Incr(_tmPf3);
-			JB_EarlyDecr(Mod);
-			JB_EarlyDecr(Cls);
-			JB_SafeDecr(_tmPf3);
-			JB_MsgPos_Destructor((&_usingf0));
-			return _tmPf3;
+			JB_SetRef(Rz, SC_Beh__MakeVirtualCaller(Mod, Cls, ErrPlace));
 		}
 		JB_Decr(Mod);
 	}
 	JB_Decr(Cls);
 	JB_MsgPos_SyntaxUsingComplete((&_usingf0), ErrPlace);
 	JB_MsgPos_Destructor((&_usingf0));
-	return nil;
+	JB_SafeDecr(Rz);
+	return Rz;
 }
 
 SCModule* SC_Beh__NewVirtualSub(Message* Node, SCClass* Cls, Message* ErrPlace) {
@@ -61952,4 +61947,4 @@ SortComparison SC_Mod__Sorter(SCModule* Self, SCModule* B) {
 
 }
 
-// 2423193455356757054 1332166089226663
+// -7020334522836761324 1332166089226663
