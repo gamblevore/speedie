@@ -48,7 +48,7 @@ function SCFunction.CheckUsedProperly (|message| exp)
 	opt norefcounts
 	if (self|scnode| is LibInternal)  or  ((self is ExternalLib) and options.modecake)
 		|| curr = scfunction.currfunc
-		if curr and !curr.IsLibrary and (.project != curr.project)
+		if curr and !curr.IsLibrary and (.project != curr.project) and (!Options.MakeExec)
 			error (exp, "Lib-internal function '" + .name + "' reached." )
 			error (.source, "   Original:")	
 	

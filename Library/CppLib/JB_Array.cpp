@@ -21,8 +21,9 @@
 #define __spdsort_func__(fp,b,c,d)  ({					\
 														\
 	auto V = JB_GlobalVM;								\
-	((JB_Object**)((V->ProposedStack)+2))[0] = b;		\
-	((JB_Object**)((V->ProposedStack)+3))[0] = c;		\
+	auto P = JB_ASM_ProposedStack(V);					\
+	((JB_Object**)(P+2))[0] = b;						\
+	((JB_Object**)(P+3))[0] = c;						\
 	((u32*)JB_ASM_CallBack(V, (u32*)fp))[0];			\
 })
 // VMSort COULD be optimised but I don't want to ruin my life optimising everything.

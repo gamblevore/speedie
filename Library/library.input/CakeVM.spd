@@ -5,10 +5,14 @@ struct CakeVM {
 |int|			CakeFail
 |uint|			UserRibbons
 |CakeChef|		__VIEW__
-|&CakeStack|	ProposedStack
 
 
-linkage: cpp_class CakeVM, wrapper
+linkage
+	cpp_class CakeVM
+	wrapper
+	target exec
+		libinternal
+
 
 constants
 	TrapTooFar		= 16
@@ -24,10 +28,12 @@ constants
 
 target cpp or vm {
 	function Load		(|&uint| ASM, |int| Length)
-		|| Code = .code(Length)					// length is just used to check that its within the maximum
+		target debug
+			if length >= 1024*256
+		|| Code = .code
 			memory.copy(code, asm, length<<2)
 	
-	function Code		(|int| CodeLength=0, |?&uint|)
+	function Code		(|bool| Protect=false, |?&uint|)
 		cpp_wrapper JB_ASM_Code
 	
 	function Run		(|int| StartAt, |&ivec4|)
@@ -54,14 +60,16 @@ target cpp or vm {
 	function BaseStack	(|&CakeStack|)
 		cpp_wrapper JB_ASM_BaseStack
 	
+	function ProposedStack (|&CakeStack|)
+		cpp_wrapper JB_ASM_ProposedStack
+		
 	function Action		(|Pico| P, assigns:|PicoActionFn|)
 		cpp_wrapper JB_ASM_LinkPico
 	
-	inline Pause
+	function Pause
 		.SetBreakLevel(kBreakAlways)
 
-	function SetBreakLevel (|int| level, |&uint|)
-	//	debugger.UserBreakLevel = level
+	function SetBreakLevel (|int| Level, |&uint|)
 		while
 			|| B = .SetDebug(level)
 				return B

@@ -1,16 +1,17 @@
 
 #include <atomic>		// needed on linux
 #include <dlfcn.h>
+#include "PicoMsg.h"
 
-
-// remove this. it was... silly.
-#define	VMClearHigh(VM)	((__typeof(VM))(((IntPtr)(VM)<<1)>>1))
 #if DEBUG
 	#define VMDEBUG DEBUG
 #endif
 
 
 extern "C" {
+
+struct CakeVM; struct CakeStack; struct JB_String; struct JB_StringC;
+struct Dictionary; 
 
 JB_String* JB_Platform();
 bool JB_Platform__OSX();
@@ -79,16 +80,17 @@ const char* JB_dylib_Error (JB_Dylib* Self);
 
 
 // VM 
-struct CakeVM; struct CakeStack;
+
 typedef int64 (*JB_ASM_Break)(CakeVM* VM, CakeStack* Stack, int Error, uint Break);
-typedef u64 (*Fn0 )();
+typedef u64 (*Fn0)();
 
 struct CakeStack {
 	u32*		Code;
-	uint		SFlags;			
+	uint8		StackFlags;			
+	uint8		Proposed;			
 	byte		Up;
 	byte		Down;
-	u16			Depth;
+	u32			Depth;
 };
 
 
@@ -113,6 +115,7 @@ struct CakeVM {
     int				CakeFail;
     uint			UserRibbons; // like flags but cuter
     JB_ASM_Break	__VIEW__;
+    CakeStack*		ActiveStack;
     CakeStack*		ProposedStack;
     byte*			LibGlobs;
     byte*			PackGlobs;
@@ -120,27 +123,29 @@ struct CakeVM {
     byte*			AllocBase;
     PicoAction		Pico;
 	void* const*	OriginalJumpTable;
-#if VMDEBUG
-	byte			PagePad[16*1024];
-#endif
 	void*			JumpTable[514];
-#if VMDEBUG
-	byte			PagePad2[16*1024];
-#endif
 	
     u16				VFlags;
 std::atomic<bool>	DebugLock;
 	u8				BreakState;
     u32				ExitGuard;
 	CakeRegister	Registers[];
+	// I could make the depth equal to the VM-start? TO find the VM from any stack.
 };
+
+
+inline CakeStack* JB_ASM_ProposedStack (CakeVM* V) {
+	auto S = V->ActiveStack;
+	int U = S->Proposed;
+	return S + U;
+}
 
 
 typedef void (*SaverLoadClass)(JB_Class* cls, int8* Data);
 void		JB_InitClassList	(SaverLoadClass fn);
 
 CakeVM*		JB_ASM__VM			(int Flags);
-u32*		JB_ASM_Code			(CakeVM* V, int Length);
+u32*		JB_ASM_Code			(CakeVM* V, bool Protect);
 int			JB_ASM_Index		(CakeVM* V, u32* Code);
 ivec2		JB_ASM_StackSanity	(CakeVM* V, CakeStack* Active);
 int			JB_ASM_StackCode	(CakeVM* V, ivec4* Reg0);
@@ -163,7 +168,6 @@ inline CakeVM* JB_ASM_GlobalVM	() {return JB_GlobalVM;}
 
 
 inline CakeStack* JB_ASM_BaseStack (CakeVM* V) {
-	V = VMClearHigh(V);
 	return (CakeStack*)(V->Registers+2);
 }
 

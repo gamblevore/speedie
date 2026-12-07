@@ -25,8 +25,11 @@ typedef u64 (*Fn0 )();
 
 #define VM_WantProtect 8
 #define VM_TrapTooFar 16
-#define VM_AskDebug 32
+#define VM_CanDebug 32
 #define VM_CurrentlyViewing 64
+
+#define VMCanDebug(V)			(V->VFlags&VM_CanDebug)
+
 
 
 #define VMOpt static inline __attribute__((__always_inline__))

@@ -42,7 +42,6 @@
 /// todo: Seems to be a bug? In the picotest project, setting 1, when run sometimes output "<--" does not appear
 /// It might not be an actual problem but a test problem?
 
-static float	PicoRemainDefault = 5.0;
 typedef	int64_t	PicoDate;  // Resolution is 1s/64K, at ±445M years range.
 
 struct			PicoComms;
@@ -74,6 +73,7 @@ struct 			PicoAction {PicoActionFn Action; void* Upon;};
 	#include <atomic>
 	#include <math.h> // somehow osx intel needs this but osx arm doesn't?
 
+
 struct PicoBuff;
 struct PicoTrousers { // only one person can wear them at a time.
 	std::atomic_bool Value;
@@ -89,6 +89,9 @@ struct PicoTrousers { // only one person can wear them at a time.
 		while (!enter()); // spin
 	}
 };
+
+static bool pico_init (int D);
+
 #endif
 
 
@@ -176,9 +179,9 @@ struct PicoGlobalStats {
 #endif
 
 
-extern "C" bool	PicoInit (int DesiredThreadCount);
 static PicoTrousers PicoCommsLocker;
-static int PicoDevNull = -1;
+static int			PicoDevNull = -1;
+static float		PicoRemainDefault = 5.0;
 
 PicoDate pico_date_create ( uint64_t S, uint64_t NS ) {
 	uint64_t NS2 = (NS * 9223372046ULL)>>47ULL; // avoid division :)
@@ -487,7 +490,7 @@ struct PicoComms : PicoConfig {
 		}
 		
 		PartClosed &= 15;
-		PicoInit(0);
+		pico_init(0);
 		
 		if (!NoStdOut) {
 			close(Out[1]);
@@ -918,7 +921,7 @@ struct PicoComms : PicoConfig {
 			return failed(ENOBUFS);
 		PartClosed &= ~3; // Open up sending and reading. Say they are "not closed".
 		PartClosed &= 15; // Make it not 255 anymore.
-		return PicoInit(0);
+		return pico_init(0);
 	}
 
 	void unblock (int Pipe) {

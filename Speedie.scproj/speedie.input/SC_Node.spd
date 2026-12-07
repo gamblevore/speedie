@@ -41,7 +41,7 @@ function CollectFromNode (|Message| AST, |bool| Visible, |message| dest=nil)
 
 
 function MakeLibInternal (|message| node)
-	if self != Interact.AnonFn
+	if (self != Interact.AnonFn) and !Options.MakeExec
 		check (.IsLibrary) (node, "libinternal is only used by library functions")
 	.NoAutoComplete = 2
 	.SetLibOrEmbed(node, SCObjInfo.LibInternal)		// limited to internal within a project

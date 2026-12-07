@@ -9,6 +9,8 @@
 
 
 #include "JB_Alloc.h"
+#include "JB_Linkage.h"
+
 #include <setjmp.h>
 #include <sys/mman.h>
 
@@ -1118,14 +1120,7 @@ void JB_DeleteSub_ ( JB_FreeObject* Obj, JB_AllocationBlock* Block ) {
 
 
 #if __VM__
-struct CakeVM {
-    int				CakeFail;
-    int				UserFlags;
-    void**			__VIEW__;
-    ivec4*			ProposedStack;
-};
-
-	extern CakeVM*	JB_GlobalVM;
+	extern CakeVM*			 JB_GlobalVM;
 	ivec4* JB_ASM_CallBack	 (CakeVM* V, u32* Code);
 #endif
 
@@ -1149,7 +1144,8 @@ __boiling void JB_Delete ( JB_FreeObject* Obj ) {
 #if __VM__
 	if (((uint64)Destructor) >> 63) {			// VM based destructor
 		auto V = JB_GlobalVM;
-		((JB_FreeObject**)((V->ProposedStack)+2))[0] = Obj;
+		auto P = JB_ASM_ProposedStack(V);
+		((JB_FreeObject**)(P+2))[0] = Obj;
 		JB_ASM_CallBack(V, (u32*)Destructor);
 	} else
 #endif
