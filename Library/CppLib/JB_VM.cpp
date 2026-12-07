@@ -37,8 +37,8 @@ CakeVM*			JB_GlobalVM;
 
 
 #if DEBUG
-	#define		ı				JB_ASM_StackSanity(&vm,(CakeStack*)(r-1));	Op = *Code++;   goto *JumpTable[Op>>24];
-	#define StackSanity(a,b)	JB_ASM_StackSanity(a,b)
+	#define		ı				JB_ASM_StackSanity(&vm,(CakeStack*)(r-1), Code);	Op = *Code++;   goto *JumpTable[Op>>24];
+	#define StackSanity(a,b)	JB_ASM_StackSanity(a,b,0)
 	int StackSanityCount;
 #else
 	#define		ı											Op = *Code++;   goto *JumpTable[Op>>24];
@@ -46,7 +46,6 @@ CakeVM*			JB_GlobalVM;
 #endif
 
 #include "JB_VM_Helpers.i"
-
 
 
 
@@ -93,13 +92,17 @@ static CakeStack* GetMaxStack (CakeVM* V) {
 }
 
 
-ivec2 JB_ASM_StackSanity (CakeVM* V, CakeStack* Active) {
+ivec2 JB_ASM_StackSanity (CakeVM* V, CakeStack* Active, uint* PrintCode) {
 #define bad(x) ({debugger; (ivec2){StepCount,x};})
 #if !DEBUG
 	return (ivec2){};
 #else
+
+	if (PrintCode)
+		printf("Code: %lli,  Op: %u (%u)\n", StackSanityCount, PrintCode[0]>>24, PrintCode[0]);
+
 	int OldCount = StackSanityCount++;
-	if (StackSanityCount == 100)
+	if (StackSanityCount == 195)
 		debugger;
 	if (!V)
 		V = JB_GlobalVM;
@@ -280,8 +283,6 @@ ivec4* __CAKE_VM__ (CakeVM& vm, ASM* Code, CakeRegister* r) { // __cakevm__, __c
 	
 	TRYBREAK:; {
 		#if VMDEBUG
-			if (StackSanityCount==251) debugger;
-			printf("Code: %lli,  Op: %u (%u)\n", StackSanityCount, Op>>24, Op);
 			if (JB_ASM_Index(&vm, Code-1) < 0) {
 				int64 Where = JB_ASM_IndexSub(&vm, Code-1);
 				printf("Code: %lli,  Op: %u (%u)\n", Where, Op>>24, Op);
@@ -391,20 +392,24 @@ CakeVM* JB_ASM__VM (int Flags) {				// 256K is around 1600 ~fns deep.
 VMOpt ivec4* ASM_Run_ (CakeVM* V, int CodeIndex) {
 	// re-entrant code called via JB_ASM_CallBack
 	auto Base = (CakeStack*)(&V->Registers[0]);
-	auto Code = VMCodePtr(V) + CakeCodeMax-1;
-	Base[0].Code = Code;
-	Base[2].Code = JB_ASM_Code(V, true) + CodeIndex;
-	for (int i = 0; i <= 1; i++) {
+	auto Code = JB_ASM_Code(V, true);
+	Base[0].Code = Code + CakeCodeMax - 1; // after code
+	Code += CodeIndex;
+	Base[2].Code = Code;
+	for (int i = 1; i <= 2; i++) {
 		Base->Down = 1;
 		Base->StackFlags = 0xBA;
 		Base->Proposed = 0;
-		Base->Depth = (uint)(Base - ((CakeStack*)V));
+		Base->Depth = i;
 		Base->Up = 0;
 		Base[1] = {};
 		Base += 2;
 	}
 	
-	return __CAKE_VM__(*V, Code, V->Registers + 3);
+	StackSanity(V,0);
+	auto rz = __CAKE_VM__(*V, Code, V->Registers + 3);
+	StackSanity(V,0);
+	return rz;
 }
 
 

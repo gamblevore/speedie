@@ -248,7 +248,7 @@ inline __jb_restrict ASM* JB_RefDecr (CakeVM& vm, CakeRegister*& r, JB_Object* s
 }
 
 
-// r0(1), <stack/result>, <r0> (2)...<r31>
+// r0(A), <stack/result>, <r0>(B)... <r31>
 
 VMOpt ASM* RestoreStack (CakeVM& vm, CakeRegister*& R0, ASM Op, ASM* CurrCode) {
 	auto Stack	= (CakeStack*)(R0 - 1);
