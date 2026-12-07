@@ -3,7 +3,7 @@
 function scdecl.CanRemoveArgOnReturn (|message| r, |bool|)
 	opt norefcounts
 	if !self: return true
-	if self is intendedasreturn
+	if self is IntendedAsReturn
 		return self == r.fastdecl
 
 

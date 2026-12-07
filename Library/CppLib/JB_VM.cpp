@@ -66,6 +66,7 @@ ivec4* JB_ASM_Registers (CakeVM* V, bool Clear) {
 
 int64 JB_ASM_IndexSub (CakeVM* vm, ASM* Code) {
 	if (!vm) vm = JB_GlobalVM;
+	Code = VMClearHigh(Code);
 	ASM* Start = VMCodePtr(vm);
 	return Code - Start;
 }
@@ -98,23 +99,27 @@ ivec2 JB_ASM_StackSanity (CakeVM* V, CakeStack* Active, uint* PrintCode) {
 	return (ivec2){};
 #else
 
-	if (PrintCode)
-		printf("Code: %lli,  Op: %u (%u)\n", StackSanityCount, PrintCode[0]>>24, PrintCode[0]);
-
 	int OldCount = StackSanityCount++;
-	if (StackSanityCount == 195)
-		debugger;
+	if (PrintCode)
+		printf("Code: %i,  Op: %u (%u)\n", OldCount, PrintCode[0]>>24, PrintCode[0]);
+
+//	if (StackSanityCount == -1)
+//		debugger;
 	if (!V)
 		V = JB_GlobalVM;
 	auto StartCode = VMCodePtr(V);
 	
-	auto Stack = &(V->Registers[2].Stack);
-	auto Base = Stack;
+	auto Base = &(V->Registers[0].Stack);
+	auto Stack = Base+Base->Up;
 	int StepCount = 0;
+	if (Base==Stack)
+		return {StepCount, -1};
+	Stack++;
 	int Depth = 1;
+	
 
 	while (true) {
-		if (Stack < Base)
+		if (Stack <= Base)
 			return bad(0);
 		if (Stack >= Base + (64*1024))
 			return bad(1);
@@ -127,7 +132,7 @@ ivec2 JB_ASM_StackSanity (CakeVM* V, CakeStack* Active, uint* PrintCode) {
 			return bad(3);
 		}
 		Depth = CurrDepth;
-		auto CurrCode = Stack->Code;
+		auto CurrCode = VMClearHigh(Stack->Code);
 
 		if (CurrCode > (StartCode+CakeCodeMax-1)  or  CurrCode < StartCode)
 			return bad(4);
@@ -192,10 +197,14 @@ VMOpt int64 JB_ASM_Debug (CakeVM* V, ASM* Code, CakeRegister* r) {
 	JB_ASM_SetDebug(V, 1);							// no debug during debug. (We call the VM to render objs)
 
 	StackSanity(V, Stack);
-
+	
+	auto OldStack = V->ActiveStack;
+	((CakeStack*)(r-1))->Proposed = 33; // save all registers
+	V->ActiveStack = (CakeStack*)(r-1);
 	int64 Rz = (V->__VIEW__)(V, Stack, 0, Code[1024*256]); 
 	JB_ASM_SetDebug(V, CurrLevel);
 	V->VFlags &= ~VM_CurrentlyViewing;				// Protect against pico reactivations...
+	V->ActiveStack = OldStack;
 	// If this isnt enough, I really think "just disable ObjRender" is the answer.
 	return Rz;
 }
@@ -397,11 +406,11 @@ VMOpt ivec4* ASM_Run_ (CakeVM* V, int CodeIndex) {
 	Code += CodeIndex;
 	Base[2].Code = Code;
 	for (int i = 1; i <= 2; i++) {
-		Base->Down = 1;
+		Base->Down = i-1;
 		Base->StackFlags = 0xBA;
 		Base->Proposed = 0;
 		Base->Depth = i;
-		Base->Up = 0;
+		Base->Up = 2-i;
 		Base[1] = {};
 		Base += 2;
 	}
@@ -462,7 +471,7 @@ ivec4* JB_ASM_Run (CakeVM* V, int Code) {
 		return 0;		// I literally have no code that needs to continue after a crash.
 		
 	static_assert((sizeof(CakeRegister) == sizeof(CakeStack)), "sizeof type");
-//	V = VMClearHigh(V)								// ruins CanDebug
+
 	auto OldSeg = signal(SIGSEGV, CakeCrashSignal);
 	auto OldBus = signal(SIGBUS,  CakeCrashSignal);
 

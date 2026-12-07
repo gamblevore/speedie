@@ -116,7 +116,6 @@ struct CakeVM {
     uint			UserRibbons; // like flags but cuter
     JB_ASM_Break	__VIEW__;
     CakeStack*		ActiveStack;
-    CakeStack*		ProposedStack;
     byte*			LibGlobs;
     byte*			PackGlobs;
     Fn0*			CppFuncs;
@@ -124,6 +123,8 @@ struct CakeVM {
     PicoAction		Pico;
 	void* const*	OriginalJumpTable;
 	void*			JumpTable[514];
+	// this jumptable could be put next to the code-section
+	// meaning it can be page-protected without wasting memory.
 	
     u16				VFlags;
 std::atomic<bool>	DebugLock;

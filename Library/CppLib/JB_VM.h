@@ -29,7 +29,7 @@ typedef u64 (*Fn0 )();
 #define VM_CurrentlyViewing 64
 
 #define VMCanDebug(V)			(V->VFlags&VM_CanDebug)
-
+#define VMClearHigh(V)			((ASM*)((((uint64)(V))<<1)>>1))
 
 
 #define VMOpt static inline __attribute__((__always_inline__))

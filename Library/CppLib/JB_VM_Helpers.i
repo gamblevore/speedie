@@ -201,9 +201,9 @@ static __boiling ASM* VM_RefDelete (CakeVM& vm, CakeRegister*& rp, JB_Object* se
 	
 	Save++;
 	auto OldStack = (CakeStack*)(r-1);
-	OldStack->Proposed = Save;
 	if (!(((uint64)Destructor) >> 63)) {
 		StackSanity(0,0);
+		OldStack->Proposed = Save+1;
 		auto OldAct = vm.ActiveStack;
 		vm.ActiveStack = OldStack;
 		(Destructor)(self);
@@ -676,7 +676,9 @@ VMOpt ASM* TailStack (CakeVM& vm, CakeRegister* r, ASM* CodePtr, ASM Op, ASM Cod
 
 	CodeInRange(CodePtr);
 	stck->Code = CodePtr;
+#if !DEBUG
 	stck->Depth++; // noice
+#endif
 	return CodePtr;
 }
 

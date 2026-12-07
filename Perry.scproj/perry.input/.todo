@@ -3,10 +3,6 @@
 							/// Get perry ASMing ///
 
 * Chained obj destructor bug in branch_test.spd
-* Stack_proposed.down = 0? wierd. Must be getting womped?
-	* 	((CakeRegister*)Stack)[0] = *Src; does the womping
-	* but how to unwomp?
-		* Move the newstack past the proposedstack? Tried that with newstack++
 * branch_test running wierder than before
 * Entering a constructor that does not exist (auto-generated) should stay at the same line of code.
 
