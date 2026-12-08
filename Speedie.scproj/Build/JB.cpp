@@ -8403,7 +8403,7 @@ int JB_Platform__Init_() {
 	return 0;
 }
 
-void JB_Platform__Log(JB_String* Message, JB_String* Title) {
+void JB_Platform__Log(JB_Object* Message, JB_String* Title) {
 	//visible;
 	JB_File* L = ({
 		JB_File* _X = JB__Platform__Logger;
@@ -8422,7 +8422,15 @@ void JB_Platform__Log(JB_String* Message, JB_String* Title) {
 		JB_FS_AppendByte2(Fs, '\n');
 		JB_File_Write(L, ((JB_String*)Fs));
 		(JB_FS_LengthSet(Fs, 0));
-		JB_File_Write(L, Message);
+		if (JB_Object_Isa(Message, &JB_StringData) or JB_Object_Isa(Message, &FastStringData)) {
+			JB_File_Write(L, ((JB_String*)Message));
+		}
+		 else {
+			(JB_FS_FileSet(Fs, L));
+			JB_FreeIfDead(JB_Obj_Render(Message, Fs));
+			JB_FS_Flush(Fs);
+			(JB_FS_FileSet(Fs, nil));
+		}
 	}
 }
 
@@ -50029,7 +50037,7 @@ SCDecl* SC_Base_LookUpVarRootDecl(SCNode* Self, JB_String* Name, Message* Exp) {
 }
 
 void SC_Base_MakeLibInternal(SCNode* Self, Message* Node) {
-	if (Self != SC__AC_AnonFn) {
+	if ((Self != SC__AC_AnonFn) and (!SC__Options_MakeExec)) {
 		if (!SC_Base_IsLibrary(Self)) {
 			JB_Msg_Fail(Node, JB_LUB[1921]);
 		}
@@ -56109,7 +56117,7 @@ void SC_Func_CheckUnusedArgs(SCFunction* Self, Message* Feedback) {
 void SC_Func_CheckUsedProperly(SCFunction* Self, Message* Exp) {
 	if ((SC_SCObject_SyntaxIs(((SCNode*)Self), kSC__SCObjInfo_LibInternal)) or ((SC_Func_SyntaxIs(Self, kSC__FunctionType_ExternalLib)) and SC_Options__ModeCake())) {
 		SCFunction* Curr = SC_Func__CurrFunc();
-		if (Curr and ((!SC_Base_IsLibrary(Curr)) and (Self->Project != Curr->Project))) {
+		if (Curr and ((!SC_Base_IsLibrary(Curr)) and ((Self->Project != Curr->Project) and ((!SC__Options_MakeExec))))) {
 			if (true) {
 				JB_Msg_Fail(Exp, JB_Str_OperatorPlus(JB_LUB[991], JB_Str_OperatorPlus(Self->Name, JB_LUB[291])));
 			}
@@ -61947,4 +61955,4 @@ SortComparison SC_Mod__Sorter(SCModule* Self, SCModule* B) {
 
 }
 
-// -7020334522836761324 1332166089226663
+// 6721376034896323764 1332166089226663

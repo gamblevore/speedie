@@ -3627,7 +3627,7 @@ bool JB_Platform__CPU_Spd();
 
 int JB_Platform__Init_();
 
-void JB_Platform__Log(JB_String* Message, JB_String* Title);
+void JB_Platform__Log(JB_Object* Message, JB_String* Title);
 
 int JB_Platform__PointerBytes();
 
