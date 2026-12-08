@@ -11,7 +11,7 @@ Bugs:
 	* carray iterators don't work properly on: byte[10][4]
 		* limit carrays to 2D. 3D is garbage even in C++.
 	* |carray[1][1]| x, x = nil // c++ can't compile this! Use accesstomemcpy which already calls JB_memzero!
-
+	* fatasm.SyntaxExpect does not report errors nicely!
 
 Safety:
 	* Carrays should have length checks

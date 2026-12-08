@@ -192,6 +192,20 @@ JB_StringC*	JB_App__CallPath (const char* New) {
 }
 
 
+Array* JB_Array_Constructor0( Array* self );
+void jdb(JB_Object* Self);
+static Array* GetArgV(const char** ArgV) {
+    Array* Result = JB_Array_Constructor0(nil);
+    while (ArgV) {
+        const char* c = *++ArgV;
+        if (!c)
+			break;
+        JB_Array_Append(Result, JB_StrC(c));
+    }
+    return Result;
+}
+
+
 int JB_SP_Init (_cstring* Args, bool IsThread) {
 	static_assert((sizeof(ivec3) == 16 and sizeof(ivec4)==16 and sizeof(ivec2)==8) and sizeof(vec3) == 16 and sizeof(vec4)==16 and sizeof(vec2)==8 and sizeof(int) == 4  and  sizeof(int64) == 8, "sizeof type");
 
@@ -221,8 +235,8 @@ int JB_SP_Init (_cstring* Args, bool IsThread) {
 #endif
 	}
 
-	JB_Main__Args = Args;	
-	Obj_Args = JB_Incr(JB_Str_ArgV(Args));
+	JB_Main__Args = Args;
+	Obj_Args = JB_Incr(GetArgV(Args));			// could be initialised later.
     
     ErrorString_ = emptystr();
     JB_FS__FastNew( 0 );						// Stop leak tests catching this.
@@ -242,6 +256,7 @@ int JB_SP_Init (_cstring* Args, bool IsThread) {
 
 
 
+
 int JB_SP_Run (_cstring* Args, int Mode)	{ // JB_SP_Main
 	if (JB_Active & 1)
 		return EALREADY;
@@ -249,17 +264,17 @@ int JB_SP_Run (_cstring* Args, int Mode)	{ // JB_SP_Main
 	if (JB_LibShutdown(false)) {
 		AddError(EACCES, "jb.shutdown");
 	} else {
-		if (!Obj_Args and Args) {
+		if (!JB_Main__Args and Args) {
 			AddError(JB_SP_Init(Args, Mode&4), "jb.initlib");
 			if (JB_ErrorNumber)
 				return JB_ErrorNumber;
 			AddError(JB_SP_AppInit(), "jb.initapp");
 		}
 		
-		if ((Mode & 1) and Obj_Args and !JB_ErrorNumber)
+		if ((Mode & 1) and JB_Main__Args and !JB_ErrorNumber)
 			AddError(JB_Main(),	"main()");
 
-		if ((Mode & 2) and Obj_Args)
+		if ((Mode & 2) and JB_Main__Args)
 			JB_FinalEvents();
 	}
 	JB_Active &= ~1;

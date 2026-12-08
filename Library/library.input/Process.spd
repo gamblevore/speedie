@@ -11,11 +11,11 @@ class UnixProcess
 		cpp_class ShellStream
 		pragma noearlyfree
 	
-	|byte|					Mode
-	|&Pico|					Pico
-	|string|				Path
-	|[string]?|				Args
-	|int64|					UserFlags
+	|byte|						Mode
+	|&Pico|						Pico
+	|string|					Path
+	|[stringzeroterminated]?|	Args
+	|int64|						UserFlags
 
 
 	constructor (|string| Path, |ProcessMode| Mode=processmode.CaptureAll, |[string]| Args=nil, |&pico| Pico = nil)
@@ -51,6 +51,9 @@ class UnixProcess
 
 	function ReadStdErr (|string|)
 		cpp_wrapper
+
+	libinternal CreateArgs (|&cstring|)
+		cpp_wrapper JB_Sh__CreateArgs
 		
 	module
 		function Spawn (|String| app, |[string]| R=[], |processmode| Mode = nil, |UnixProcess?|)

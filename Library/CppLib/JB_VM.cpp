@@ -80,18 +80,6 @@ int JB_ASM_Index (CakeVM* vm, ASM* Code) {
 }
 
 
-static CakeStack* GetMaxStack (CakeVM* V) {
-	auto Curr = &(V->Registers[2].Stack);
-	auto End = (CakeStack*)(((byte*)(V)) + CakeStackSize-1024);
-	while (true) {
-		int Up = Curr->Up;
-		auto Stack = Curr + Up + 1;
-		if (Up < 1 or Up > 32 or Stack >= End)
-			return Curr;
-		Curr = Stack;
-	}
-}
-
 
 ivec2 JB_ASM_StackSanity (CakeVM* V, CakeStack* Active, uint* PrintCode) {
 #define bad(x) ({debugger; (ivec2){StepCount,x};})
@@ -182,29 +170,26 @@ ivec2 JB_ASM_StackSanity (CakeVM* V, CakeStack* Active, uint* PrintCode) {
 
 
 
-VMOpt int64 JB_ASM_Debug (CakeVM* V, ASM* Code, CakeRegister* r) {
+VMOpt int64 JB_ASM_Debug (CakeVM* V, ASM* Code, CakeStack* Stack) {
 	if (V->VFlags&VM_CurrentlyViewing)
 		return 0;
 	V->VFlags |= VM_CurrentlyViewing;
 
-	((CakeStack*)(r))[-1].Code = Code;				// Save cutely.
-	StackSanity(V, (CakeStack*)(r-1));
+	Stack->Code = Code;				// Save cutely.
+	StackSanity(V, Stack);
 
-	auto Stack = GetMaxStack(V);
-	
-//	auto Stack2 = (CakeStack*)(r-1);
 	int CurrLevel = V->BreakState;
 	JB_ASM_SetDebug(V, 1);							// no debug during debug. (We call the VM to render objs)
-
-	StackSanity(V, Stack);
 	
 	auto OldStack = V->ActiveStack;
-	((CakeStack*)(r-1))->Proposed = 33; // save all registers
-	V->ActiveStack = (CakeStack*)(r-1);
+	auto OldProp = Stack->Proposed;
+	Stack->Proposed = 33;							// save all registers in case of Obj_CakeRender
+	V->ActiveStack = Stack;
 	int64 Rz = (V->__VIEW__)(V, Stack, 0, Code[1024*256]); 
 	JB_ASM_SetDebug(V, CurrLevel);
 	V->VFlags &= ~VM_CurrentlyViewing;				// Protect against pico reactivations...
 	V->ActiveStack = OldStack;
+	Stack->Proposed = 33;
 	// If this isnt enough, I really think "just disable ObjRender" is the answer.
 	return Rz;
 }
@@ -310,7 +295,7 @@ ivec4* __CAKE_VM__ (CakeVM& vm, ASM* Code, CakeRegister* r) { // __cakevm__, __c
 	}
 	
 	BREAK:;	{										// The actual breakpoint
-		int64 Value = JB_ASM_Debug(&vm, Code-1, r);
+		int64 Value = JB_ASM_Debug(&vm, Code-1, (CakeStack*)(r-1));
 		if_rare (Value) {
 			if (Value >= 256) return 0;				// Should we set an error in the VM?
 			if (Value >= 0)   exit((int)Value);
@@ -437,8 +422,6 @@ static ivec4* CakeCrashed (CakeVM* V, int Error, ASM* Code, CakeStack* Stack) {
 		ErrStr = ErrorBuff;
 														CakeCrashCode = 5;
 		Stack->Code = Code;
-	} else {
-		Stack = GetMaxStack(V);
 	}
 	
 	V->CakeFail = Error;
@@ -453,16 +436,11 @@ static ivec4* CakeCrashed (CakeVM* V, int Error, ASM* Code, CakeStack* Stack) {
 
 
 
+static jmp_buf* RunRecover;
 static void CakeCrashSignal (int sig) {
-	int C = CakeCrashCode;
-	if (C) { // again?
-		if (CakeCrashCode < 64) {
-			CakeCrashCode = 64;
-			fprintf(stderr, "Crashed inside crash handler, at point: %i\n", C);
-		}
-		exit(sig|128);
-	}
-  	CakeCrashed(JB_GlobalVM, sig|128, 0, 0);
+	sig |= 128;
+	CakeCrashCode = sig;
+	longjmp(*RunRecover, sig);
 }
 
 
@@ -472,12 +450,18 @@ ivec4* JB_ASM_Run (CakeVM* V, int Code) {
 		
 	static_assert((sizeof(CakeRegister) == sizeof(CakeStack)), "sizeof type");
 
+	jmp_buf Recover;
+	RunRecover = &Recover;
+
 	auto OldSeg = signal(SIGSEGV, CakeCrashSignal);
 	auto OldBus = signal(SIGBUS,  CakeCrashSignal);
 
-	ivec4* Reg = ASM_Run_(V, Code);
+	int Err = setjmp(Recover);
+	ivec4* Reg = !Err ? ASM_Run_(V, Code)  :  CakeCrashed(V, Err, 0, 0);
+
 	signal(SIGSEGV, OldSeg);
 	signal(SIGBUS, OldBus);
+	RunRecover = 0;
 
 	return Reg;
 }

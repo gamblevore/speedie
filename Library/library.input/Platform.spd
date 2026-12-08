@@ -63,7 +63,7 @@ module Platform
 		asm HALT(0xBADA55)
 
 
-	function Log (|string| Message, |string?| Title = nil)
+	function Log (|object| Message, |string?| Title = nil)
 		visible
 		opt norefcounts
 		// Logging should merge with stderr logging? cos we'll want that too... usually.
@@ -78,7 +78,13 @@ module Platform
 			fs <~ '\n'
 			L.write(fs|string|)
 			fs.Length = 0
-			L.write(Message)
+			if Message isa string or Message isa FastString
+				L.write(Message|string|)
+			  else
+				fs.file = l
+				Message.Render(fs)
+				fs.Flush
+				fs.file = nil
 
 	
 	libinternal _OpenLog (|file|)

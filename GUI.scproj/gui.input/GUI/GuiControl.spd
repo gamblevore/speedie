@@ -216,7 +216,7 @@ class GUIControl (list)
 			
 
 	inline Decluttering (|bool|)
-		return .Declutterer.final
+		return .Declutterer.final != 0
 
 	setter Decluttered (|bool|)
 		.declutterer.fire(0.334, 0.5) = value
@@ -288,6 +288,9 @@ class GUIControl (list)
 	setter Visible (|bool|)
 		inlined
 		(self is visible) = value
+		
+	inline Visible (|bool|)
+		disabled "Use 'is visible', or .IsViewable"
 
 	
 	function IsViewable (|bool|)

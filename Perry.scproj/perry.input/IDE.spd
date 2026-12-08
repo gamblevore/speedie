@@ -459,7 +459,7 @@ class PerryIDE (Window)
 				other.Selection = 0
 
 
-	function HideStuff
+	function HideStuff (|bool| force=false)
 		opt norefcounts
 		|| M  = .MouSEXY
 		|| HideTop  = (m.y < .ViewButtons.lastrect.y1)
@@ -488,18 +488,18 @@ class PerryIDE (Window)
 			(.ProjectTabs is visible)
 
 			
-		if (hidetop == vistop)
+		if (hidetop == vistop) or force
 			.RecentAndSplash.decluttered = hidetop
 			.ASMButton.Decluttered = Hidetop
 			if HideTop
 				(.RunArgsText isnt visible)			// better to declutter
 			|| ShowBuilders = !HideTop and (!.IsTextMode or .path.isspd)
 			|| HideBuilders = !ShowBuilders
-			.runbutton.decluttered		= HideBuilders
+			.runbutton.decluttered		= HideBuilders and !.RunArgsText.HasFocus
 			.buildbutton.decluttered	= HideBuilders
 			.Progress.Decluttered		= HideBuilders
 		
-		if (hideside == visside)
+		if (hideside == VisSide)
 			.filelist.decluttered = hideside
 			|| f = .Focus
 			if HideSide and (!f or f.Decluttering)

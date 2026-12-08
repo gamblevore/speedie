@@ -2,16 +2,18 @@
 
 							/// Get perry ASMing ///
 
-* Chained obj destructor bug in branch_test.spd
-* branch_test running wierder than before
+* jmpi fail in compilertest.spd
+* pause in cake not working?
+* when it crashes, the IDE should stop on WHERE.
 * Entering a constructor that does not exist (auto-generated) should stay at the same line of code.
-
+	* ret on branchtest.spd/VirtualTest() bad pos.
+* The SourceLocations render badly if we change the text in ASMView.
+	* update file when in asmview!
 
 * asmreg.New. Should we always keep ALL the consts? Really? its nice for debugging, but...
-	* Strange const rendering. Do the params not reflect the actual Const value?
 	* 1s*604800 not asm displaying properly (value is ok though)
 	* name SC_Reg__NewWithIntUint16 displays wrong
-	* The SourceLocations render badly if we change the text in ASMView.
+		
 
 * Get Speedie ASMing in: (Mac ARM, Winx86 via linux, linux x86)
 	* We want single run flow-log system. Runs both, compares output
@@ -31,7 +33,6 @@
 * Undo still thinks its changed when its not, and we undid ALL changes!
 * Tabbing to create function params does not work if its at the last line
 * Perhaps case-sensitivity bitching is... unnecessary. Or could be optional.
-* fatasm.SyntaxExpect does not report errors nicely!
 
 
 ...

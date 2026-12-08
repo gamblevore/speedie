@@ -69,6 +69,7 @@ function cakevm.BreakOrNot (|cakestack| stack, |uint| Break, |uint|)
 
 function __PerryView__ (cakevm.CakeChef)
 	description "We just hit a breakpoint! (or crashed)"
+	stack ?= .laststack
 	target debug
 		|| ASMIndex = .Index(stack.code)
 	

@@ -170,11 +170,7 @@ class SpdProcess (UnixProcess)
 		|bool|			CheckedParent
 		|&pico|			_ForceParent
 		|SpdProcess|	_Parent
-				
-
-		libinternal CreateArgs (|string| path, |[string]!| Args, |&cstring|)
-			cpp_wrapper
-		
+						
 		
 		function Spawn (|string| app_path, |[string]| params=[], |ProcessMode| Mode=ProcessMode.CaptureAll, |string| Name, |SpdProcess|)
 			require app_path.file.mustexist
@@ -191,15 +187,15 @@ prototype MicroProcess (|&pico| Comms, |int64| Mode, |&cstring| args, |int|)
 		
 		description `This is meant to run a "main-function" from a lib, as if it were a subprocess. Its usually a wrapper around main(). Just needed this to debug speedie from within Perry.`
 		
-		|| c_args = SpdProcess.CreateArgs("", r)
 		// its the called-threads responsibility to free the std-args received.
 		// (Look at Speedie_Main in Speedie.scproj for example)
 		|| pico_fn = pico.new(threadname)
 			|| proc = SpdProcess(threadname, pico_fn, r, self)
+			|| c_args = proc.CreateArgs
 			if proc.pico.SpawnThread(self|picothreadfn|, 7, c_Args)
 				return proc
 		// free cos we never had a chance to free it.
-		memory.free(c_args)
+			memory.free(c_args)
 
 
 }

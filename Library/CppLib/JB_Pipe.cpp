@@ -148,45 +148,34 @@ void JB_Flow__Report (u8* Addr, int Length);
 #endif
 
 
-const char** JB_Proc__CreateArgs(JB_String* self, Array* R) {
+void JB_Platform__Log(JB_String* Message, JB_String* Title);
+static const char** CreateArgs (JB_String* self, Array* R) {
 	int N = JB_Array_Length(R);
-	int Strs = JB_Str_Length(self) + 1;
-
-	for_(N) {
-		int StrSize = JB_Str_Length((JB_String*)JB_Array_Value(R, i));
-		if (StrSize) 
-			Strs += StrSize + 1;
-	}
-
-	if (Strs >= ARG_MAX-1) {
-		JB_ErrorHandleFile(self, nil, E2BIG, "Arguments too long", "Creating shell-arguments");
+	const char** PtrSpace = (const char**)JB_Realloc(0, sizeof(const char*) * (N+2));
+	if (!PtrSpace)
 		return 0;
-	}
-
-	int Ptrs = sizeof(void*) * (N+2);
-	const char** PtrSpace = (const char**)calloc(Ptrs + Strs, 1);
-	char* ByteSpace = ((char*)PtrSpace) + Ptrs;
-	auto Orig = PtrSpace; char* Orig2 = ByteSpace;
+	
+	auto Orig2 = PtrSpace;
+	
 	
 	for_(N+1) {
 		auto N = (int)JB_Str_Length(self);
 		if (i == 0 or N) {
-			auto B = (const char*)JB_Str_Address(self);
-			*PtrSpace++ = ByteSpace;
-			memcpy(ByteSpace, B, N);
-			ByteSpace += N+1;
+			PtrSpace[i] = (const char*)JB_Str_Address(self);
 		}
 		self = (JB_String*)JB_Array_Value(R, i);
 	}
 	
-	PtrSpace++;
 #ifndef AS_LIBRARY
-	JB_Flow__Report((u8*)Orig2, (int)(ByteSpace-Orig2));
+	JB_Flow__Report((u8*)Orig2, (int)(PtrSpace-Orig2));
 #endif
 	
-	if ((char*)PtrSpace != Orig2) // ouch
-		debugger;
-    return Orig;
+    return PtrSpace;
+}
+
+
+const char** JB_Sh__CreateArgs (ShellStream* self) {
+	return CreateArgs(self->Path, self->Args);
 }
 
 
@@ -209,20 +198,20 @@ int JB_Kill (int PID) {
 
 // moved all the horrible unix stuff over to pico :)
 int JB_Sh_StartProcess (ShellStream* S) {
-	auto argv = JB_Proc__CreateArgs(S->Path, S->Args);
-	if (!argv) return E2BIG;
+	const char** ArgV = JB_Sh__CreateArgs(S);
+	if (!ArgV) return E2BIG;
 	int Mode = S->Mode ^ kMsgPassAllow;
 	// its more handy to activate MsgPassing explicitly, than default to true.
 	// however, pico has it default to true.
 
-	int ChildID = PicoExec(S->Pico, 0, argv, Mode&kMsgPassAllow, (Mode>>2)&3, (Mode>>4)&3);
+	int ChildID = PicoExec(S->Pico, 0, ArgV, Mode&kMsgPassAllow, (Mode>>2)&3, (Mode>>4)&3);
 	byte Result = 0;
 	if (ChildID < 0) {
 		Result = errno;
 		JB_ErrorHandleFile(S->Path, nil, 0, nil, "run");
 	}
 
-	free(argv);
+	JB_Free(ArgV);
 	return Result;
 }
 
@@ -329,7 +318,13 @@ static const char* MiniName (JB_String* Path) {
 
 ShellStream* JB_Sh_Constructor (ShellStream* self, JB_String* Path, byte Mode, Array* Args, PicoComms* Comms) {
 	JB_New2(ShellStream);
-	self->Args = JB_Incr(Args);
+	auto Mine = JB_Array_Constructor0(0);
+	self->Args = JB_Incr(Mine);
+	int N = JB_Array_Length(Args);
+	for (int i = 0; i < N; i++) {
+		JB_Array_Append(Mine, JB_Str_ZeroTerm((JB_String*)JB_Array_Value(Args,i)));
+	}
+	
 	self->Path = JB_Incr(JB_Str_ZeroTerm(Path));
 	self->Mode = Mode;
 #ifndef AS_LIBRARY
@@ -353,10 +348,13 @@ void JB_Sh_Destructor (ShellStream* self) {
 
 
 bool JB_App__TurnInto (JB_String* self, Array* R) {
-	auto argv = JB_Proc__CreateArgs(JB_Str_ZeroTerm(self), R);
-	execvp(argv[0], (char* const*)argv); // may exit here. :)
-	free(argv);
-	JB_ErrorHandleFile(self, nil, 0, nil, "running");
+	auto argv = CreateArgs(JB_Str_ZeroTerm(self), R);
+	if (argv) {
+		execvp(argv[0], (char* const*)argv);
+		// continue if failed to run.
+		JB_ErrorHandleFile(self, nil, 0, nil, "running");
+		JB_Free(argv);
+	}
 	return false;	
 }
 

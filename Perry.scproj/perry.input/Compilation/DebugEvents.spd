@@ -102,13 +102,15 @@ function DeleteableListKeys (GuiKeyEvent)
 
 function DebugArgsGotFocus (guiaction)
 	opt norefcounts
-	|| vis = state == 1
 	if  self isa textview
+		|| vis = state == 1
 		.InitDebugArgs
+		|| i = .ide
 		if !vis
 			.save
-	|| Durr = movecode.open.flip(vis)
-	.SlideOpen(0.2s, Durr)
+		|| Durr = movecode.open.flip(vis)
+		.SlideOpen(0.2s, Durr)
+		i.HideStuff(True)
 
 
 function textview.InitDebugArgs

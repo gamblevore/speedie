@@ -246,6 +246,7 @@ module debugger
 	function __Dumper__ (cakevm.CakeChef)
 		// just dumps everything. Useful for testing the system even works.
 		opt norefcounts
+		stack ?= .laststack
 		if ErrorCode
 			return .PrintCrashTrace(Stack)
 		if debugger.VariablePrinter

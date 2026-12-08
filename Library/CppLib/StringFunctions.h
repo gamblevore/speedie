@@ -42,7 +42,6 @@ void JB_Str_Clone(JB_StringShared* self, JB_String* Name);
 int JB_LogOpen_(const char* s);
 struct Array;
 void JB_Array_Print( Array* R );
-Array* JB_Str_ArgV(const char** ArgV);
 Dictionary* JB_EnvC(const char** self);
 
 
