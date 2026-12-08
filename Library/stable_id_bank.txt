@@ -274,6 +274,7 @@ GUI_LV_PressReturnKey
 GUI_LV_RemoveRow
 GUI_LV_RenameCurr
 GUI_LV_RightClick
+GUI_LV_RowBounds
 GUI_LV_ScrollByRows
 GUI_LV_ScrollEnd
 GUI_LV_ScrollMoveTo
@@ -660,18 +661,7 @@ JB_API__Init
 JB_API__NilCallBack
 JB_API__NilHandler
 JB_API__Parse
-JB_ASM_BaseStack
-JB_ASM_CallBack
-JB_ASM_Code
-JB_ASM_FillTable
 JB_ASM_GlobalVM
-JB_ASM_Index
-JB_ASM_InitTable
-JB_ASM_LinkPico
-JB_ASM_Registers
-JB_ASM_Run
-JB_ASM_SetDebug
-JB_ASM_StackSanity
 JB_ASM__VM
 JB_AllClasses
 JB_App__AppPath
@@ -752,8 +742,6 @@ JB_CP_IsWhite
 JB_CP_LowerCase
 JB_CP_Render
 JB_CPath_ReadAll
-JB_CakeVM_Load
-JB_CakeVM_SetBreakLevel
 JB_CharSet_SyntaxAccess
 JB_ClassData_CreateLayerAndUse
 JB_Class_DefaultLayer

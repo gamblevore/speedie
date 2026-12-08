@@ -238,11 +238,9 @@ class ListView (GUIControl) {
 		return 1
 
 
-	libinternal RowIsViewable (|listviewrow| Row, |bool|)
+	libinternal RowIsViewable (|listviewrow?| Row, |bool|)
 		opt NoRefCounts
-		// .isviewable checks the entire draw tree.
-		// can we avoid this? sigh...
-		require .IsViewable
+		require row and .IsViewable
 		for s.Visible in self
 			if s == row
 				return true
@@ -1283,11 +1281,6 @@ class ListView (GUIControl) {
 			rz = r
 
 
-	libinternal RowBorderDraw (|ListViewrow| curr, |ListViewrow| find, |int| add, |image| where, |drawstyle| g)
-		|| r = .RowBounds(curr, find, add, true)
-			where.DrawRectStyled(r, g)
-	
-	
 	libinternal CalculateRowSkip (|listviewrow| curr, |int| ColumnCount, |uint|)
 		opt norefcounts
 		|| prev = curr.prev
@@ -1298,30 +1291,27 @@ class ListView (GUIControl) {
 			|| p = .TableCell(prev, i)
 			if (t ~= p)
 				rz |= 1<<i
-
-	
-	libinternal RowBounds (|ListViewrow| find, |ivec4|)
-		return .rowbounds(.scrollstart, find, .lineheight)
 	
 	
-	libinternal RowBounds (|ListViewrow| curr, |ListViewrow| find, |int| Add, |bool| AllowBottom=true, |ivec4|)
-		cpp_part RowBoundsSub
+	function RowBounds (|ListViewrow?| find, |ListViewrow| curr=nil, |bool| NoBottom=false, |ivec4|)
 		opt norefcounts
-		require find
+		require .RowIsViewable(find)
+		curr ?= .scrollstart
 
 		|| s	= .ActualRect
 		|| low	= s.y1
-		|| top	= s.y2 + .scrollshift - .LineHeight
+		|| LH   = .LineHeight
+		|| top	= s.y2 + .scrollshift - LH
 		if find == .ListSource
 			find = nil
 		while curr != find
-			top -= .LineHeight
+			top -= LH
 			ifn (curr) and (top >= low)
-				if AllowBottom
+				if !NoBottom
 					exit
 				return nil
 			curr = .listnext(curr)
-		return (s.x, top, s.x2, top + add)
+		return (s.x, top, s.x2, top + LH)
 
 
 	libinternal SetInlineSize
@@ -1552,9 +1542,11 @@ class ListView (GUIControl) {
 		}
 		
 		|| cmm = .cmm
-			.RowBorderDraw(.scrollstart, cmm.EditingRow, .LineHeight, where, ¥.focusborder)
+			|| r = .RowBounds(cmm.EditingRow)
+				where.DrawRectStyled(r, ¥.focusborder)
 
-		|| re = .RowBounds(.scrollstart, ._DraggingRowTo, 1, true)
+		|| re = .RowBounds(._DraggingRowTo)
+			re.y = re.y+1
 			if ._draggingrowto.prev
 				re = re up .LineHeight
 			|| below = (.LastBottom + 1) - re.y

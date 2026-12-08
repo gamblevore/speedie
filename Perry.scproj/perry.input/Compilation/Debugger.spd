@@ -241,7 +241,7 @@ function ListView.CopyNames (|listviewrow| Old, |listviewrow| Row)
 		row.badvar
 	
 	(old is error) = (row is Error)
-	.GlitterName(old,  row)
+	.GlitterName(old, row)
 	old = old.first
 	row = row.first
 	while old and row
@@ -253,12 +253,12 @@ function ListView.CopyNames (|listviewrow| Old, |listviewrow| Row)
 		old.Remove
 		
 
-function ListView.GlitterName (|ListViewRow| Old, |listviewrow| R)
+function ListView.GlitterName (|ListViewRow| Old, |ListViewRow| R)
 	opt norefcounts
 	|| n = R.name
 	require n != old.name
 	old.name = n
-	if old in @arg
+	if (old in @arg) and .RowBounds(Old)
 		|| VeryYellow = (3.5, 1.5, 0.5, 0.0)
 		.DoExplode(2s, Old, VeryYellow)
 		.Position++
