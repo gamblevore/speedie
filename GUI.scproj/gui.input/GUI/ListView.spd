@@ -1293,10 +1293,10 @@ class ListView (GUIControl) {
 				rz |= 1<<i
 	
 	
-	function RowBounds (|ListViewrow?| find, |ListViewrow| curr=nil, |bool| NoBottom=false, |ivec4|)
+	function RowBounds (|ListViewrow?| find, |bool| NoBottom=false, |ivec4|)
 		opt norefcounts
 		require .RowIsViewable(find)
-		curr ?= .scrollstart
+		|| curr = .scrollstart
 
 		|| s	= .ActualRect
 		|| low	= s.y1

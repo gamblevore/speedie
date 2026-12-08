@@ -4,7 +4,7 @@
 struct CakeVM {
 |int|			CakeFail
 |uint|			UserRibbons
-|CakeChef|		__VIEW__
+|fpCakeInspector|		__VIEW__
 
 
 linkage
@@ -97,7 +97,7 @@ target cpp or vm {
 
 
 
-prototype CakeChef (|?&CakeStack| Stack,  |int| ErrorCode, |uint| Break, |int64|)
+prototype fpCakeInspector (|?&CakeStack| Stack,  |int| ErrorCode, |uint| Break, |int64|)
 	// return 0 to continue onwards. return 1-256 to exit the program. Return -1 or less to jump backwards
 
 }

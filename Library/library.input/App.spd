@@ -15,10 +15,10 @@ module App {
 inline Sleep (|float| Duration)
 	.sleep(duration.date)
 
-function Sleep (|Date| Duration=1s)
+function Sleep (|duration| Duration=1s)
 	cpp_wrapper JB_Date__Sleep
 	
-function TrySleep (|date| Duration=1s, |bool|)
+function TrySleep (|duration| Duration=1s, |bool|)
 	cpp_wrapper JB_Date__TrySleep
 	
 inline TrySleep (|float| Duration, |bool|)

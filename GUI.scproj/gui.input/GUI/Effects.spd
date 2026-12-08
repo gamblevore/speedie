@@ -10,7 +10,7 @@
 //	|imagepixel[8]|		Cols
 //	|random|			rnd
 //	|uint64|			XHash
-//	|date|				Duration
+//	|Duration|			Duration
 //	
 //	
 //	function Init

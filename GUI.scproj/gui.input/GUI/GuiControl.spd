@@ -645,7 +645,7 @@ class GUIControl (list)
 		.GNormal.LineHeight = value
 	
 
-	function DoExplode (|date| Duration=0, |message| ExplodingLine, |vec4| Color = nil)
+	function DoExplode (|Duration| Duration=0, |message| ExplodingLine, |vec4| Color = nil)
 		opt NoRefCounts
 		require .window
 		

@@ -19,8 +19,11 @@ dispatch DebuggerActions (PerryResponse)
 
 
 
-function cakevm.SendStack (|cakestack| stack, |spdprocess| perry, |string| name, |int| ErrorCode)
+function cakevm.SendStack (|cakestack| stack, |spdprocess| perry, |uint| Break, |int| ErrorCode)
 	opt norefcounts
+	|| name = "stack"
+	if break
+		name = "break"
 	if ErrorCode
 		name = "crash"
 	|| j = .StartSendStack(name, ErrorCode)
@@ -67,35 +70,37 @@ function cakevm.BreakOrNot (|cakestack| stack, |uint| Break, |uint|)
 
 
 
-function __PerryView__ (cakevm.CakeChef)
+function __PerryView__ (cakevm.fpCakeInspector)
 	description "We just hit a breakpoint! (or crashed)"
 	stack ?= .laststack
 	target debug
 		|| ASMIndex = .Index(stack.code)
 	
-	Break = .BreakOrNot(stack, break)
-	
+	Break = .BreakOrNot(stack, break)				// break becomes 1 or 0, and BreakRealBit is 1 bit
 	
 	|spdprocess--| p = cake.perry!					// Perry always exists by now
 	if break or ErrorCode
 		debugger.RestoreBreaks
-		.SendStack(stack, p, "break", ErrorCode)
+		.SendStack(stack, p, break, ErrorCode)
 
 	Break |= (Break!=0)								// Bit 1 = needs run
 	
 	while p.CommsOpen
-		if !ErrorCode and Break.Runs and p.CantGet
+		if !ErrorCode and Break.Runs and p.NothingToGet
 			if Break&1								// Needs run
 				p <~ "run"
 			return 0
 			
 		|| m = p.Get(5.0)
 			|| Action = .Respond(m, stack)
-			if Action is SendVars
-				.SendStack(stack, p, "stack", ErrorCode)
 			if Action is GoRun
 				StepAction.Curr = Action
-				Break &= ~debugger.BreakRealBit
+				Break &= ~1// debugger.BreakRealBit
+			  elseif Action is Pause
+				break |= 1 // debugger.BreakRealBit
+			if Action is SendVars
+				.SendStack(stack, p, break, ErrorCode)
+			
 			p.SendErrors
 
 	app.Quit(-1)									// Stop runaways
@@ -608,8 +613,8 @@ function uint.Runs (|bool|)
 	return !(self & debugger.BreakRealBit)
 
 
-function spdprocess.CantGet (|bool|)
-	return (.pico.CanGet <= 0)
+function spdprocess.NothingToGet (|bool|)
+	return .pico.CanGet <= 0
 
 
 function SpdProcess.SendErrors (|bool|)

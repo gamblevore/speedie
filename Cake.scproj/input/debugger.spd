@@ -243,7 +243,7 @@ module debugger
 		return cake.VM.SetBreakLevel(dbg)
 			
 		
-	function __Dumper__ (cakevm.CakeChef)
+	function __Dumper__ (cakevm.fpCakeInspector)
 		// just dumps everything. Useful for testing the system even works.
 		opt norefcounts
 		stack ?= .laststack
