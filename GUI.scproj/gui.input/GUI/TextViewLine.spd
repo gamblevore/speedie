@@ -445,12 +445,6 @@ function textviewline.DebugDraw (|image| Where, |int| y)
 	where.DrawText(s, (where.ControlClip.x2-40, y))
 
 
-function textview.IsActivelyDebugging (|ind|)
-	opt norefcounts
-	|| a = ._Activeline
-		if a ~= .FilePath
-			return a.Position
-
 
 libinternal TextView.DrawOneLine (|image| Where,  |TextViewLine| D,  |int| Y,  |int| UseCol)
 	opt norefcounts

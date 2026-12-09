@@ -501,6 +501,13 @@ function perryide.TryReselectASM (|bool|)
 	.DuringASMEvent = false
 
 
+function textview.IsActivelyDebugging (|ind|)
+	opt norefcounts
+	if !.HasFocus
+		|| a = ._Activeline
+			if a ~= .FilePath
+				return a.Position
+
 function PerryIde.ActivateASM
 	opt norefcounts
 	|| e = .editme
