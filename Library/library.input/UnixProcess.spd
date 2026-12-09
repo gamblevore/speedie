@@ -8,7 +8,7 @@ class UnixProcess
 	linkage
 		wrapper
 		cpp_part Sh
-		cpp_class ShellStream
+		cpp_class UnixProcess
 		pragma noearlyfree
 	
 	|byte|						Mode
