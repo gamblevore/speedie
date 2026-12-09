@@ -7,7 +7,7 @@ targets: flow
 
 main
 	printline string.ascii_chart
-	|| list = &Syntax.TypeList[0]
+/	|| list = &Syntax.TypeList[0]
 	for i in 63
 		|| item = list[i]
 			|| v = item.Name
@@ -22,7 +22,10 @@ main
 		Objs[i] = "abc" + i
 	|| z = list[0]
 
-/	ByteCountTest(DataTypeCode.byte, DataTypeCode.float)
+//	.DeepCrash(10)
+	
+	
+	ByteCountTest(DataTypeCode.byte, DataTypeCode.float)
 	(Objs)
 	ByteCountTest(DataTypeCode.uint16, DataTypeCode.f64)
 	app.TestSyntax
@@ -219,5 +222,16 @@ function @string.ASCII_Chart (|string|)
 				
 		fs <~ '\n'
 	return fs
-	
-	
+
+
+function app.DeepCrash (|int| n)
+	if n <= 0
+		.Crashing
+	  else
+		.DeepCrash(n-1)
+
+
+function app.Crashing
+	|&int| Love = -1|uint64||&int|
+	Love[0] = 1
+
