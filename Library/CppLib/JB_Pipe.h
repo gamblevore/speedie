@@ -12,7 +12,7 @@
 
 extern "C" {
 
-JBClass( UnixProcess, JB_Object,
+JBClass( JB_UnixProcess, JB_List,
 	u8					Mode;
 	PicoComms*			Pico;
 	JB_String*			Path;
@@ -22,25 +22,25 @@ JBClass( UnixProcess, JB_Object,
 
 
 
-int JB_Sh_Kill (UnixProcess* F, int Code);
-int JB_Sh_PID (UnixProcess* F);
+int JB_Sh_Kill (JB_UnixProcess* F, int Code);
+int JB_Sh_PID (JB_UnixProcess* F);
 void JB_AddProcess (int PID);
-int JB_Sh_Status (UnixProcess* F);
-JB_String* JB_Sh_Render (UnixProcess* Self, FastString* Fs_in);
+int JB_Sh_Status (JB_UnixProcess* F);
+JB_String* JB_Sh_Render (JB_UnixProcess* Self, FastString* Fs_in);
 JB_StringC* JB_Err_SignalName (int Sig);
 JB_StringC* JB_Err_Name (int Sig);
 const char* JB_strerror (int Err);
 
 
 
-void JB_Sh_Destructor(UnixProcess* self);
-UnixProcess* JB_Sh_Constructor(UnixProcess* self, JB_String* Path, byte Mode, Array* Args, PicoComms* Comms);
-bool JB_Sh_Step(UnixProcess* self);
+void JB_Sh_Destructor(JB_UnixProcess* self);
+JB_UnixProcess* JB_Sh_Constructor(JB_UnixProcess* self, JB_String* Path, byte Mode, Array* Args, PicoComms* Comms);
+bool JB_Sh_Step(JB_UnixProcess* self);
 int JB_Str_Execute(JB_String* self, Array* R, FastString* Out, FastString* Errs, int Mode, Date Timeout);
-const char** JB_Sh__CreateArgs(UnixProcess* self);
-int JB_Sh_StartProcess(UnixProcess* self);
-JB_String* JB_Sh_ReadStdErr (UnixProcess* self);
-JB_String* JB_Sh_ReadStdOut (UnixProcess* self);
+const char** JB_Sh__CreateArgs(JB_UnixProcess* self);
+int JB_Sh_StartProcess(JB_UnixProcess* self);
+JB_String* JB_Sh_ReadStdErr (JB_UnixProcess* self);
+JB_String* JB_Sh_ReadStdOut (JB_UnixProcess* self);
 bool JB_App__TurnInto(JB_String* self, Array* R); 
 typedef void (*fn_app_deathaction)();
 //void JB_App__AtExit (fn_app_deathaction b);

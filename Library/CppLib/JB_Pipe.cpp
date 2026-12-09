@@ -46,10 +46,10 @@ bool				CanASMBKPT = true;
 
 
 
-JBClassPlace( UnixProcess,	JB_Object,	"Process",	JB_Sh_Destructor,	JB_Sh_Render );
+JBClassPlace( JB_UnixProcess,	JB_Object,	"Process",	JB_Sh_Destructor,	JB_Sh_Render );
 
 
-JB_String* JB_Sh_Render (UnixProcess* Self, FastString* Fs_in) {
+JB_String* JB_Sh_Render (JB_UnixProcess* Self, FastString* Fs_in) {
 	FastString* Fs = JB_FS__FastNew(Fs_in);
 	JB_FS_AppendCString(Fs, "PID: ");
 	JB_FS_AppendIntegerAsText(Fs, JB_Sh_PID(Self), 1);
@@ -66,20 +66,20 @@ void JB_App__SetCanBreak (bool b) {
 }
 
 
-int JB_Sh_Status (UnixProcess* F) {
+int JB_Sh_Status (JB_UnixProcess* F) {
 	if (F)
 		return PicoStatus(F->Pico);
 	return ESRCH;
 }
 
-int JB_Sh_PID (UnixProcess* F) {
+int JB_Sh_PID (JB_UnixProcess* F) {
 	PicoProcStats S;
 	PicoStatus(F->Pico, &S);
 	return S.PID;
 }
 
  
-int JB_Sh_Kill (UnixProcess* F, int Code) {
+int JB_Sh_Kill (JB_UnixProcess* F, int Code) {
 	PicoProcStats S;
 	PicoStatus(F->Pico, &S);
 	if (S.Status == -1) {
@@ -174,7 +174,7 @@ static const char** CreateArgs (JB_String* self, Array* R) {
 }
 
 
-const char** JB_Sh__CreateArgs (UnixProcess* self) {
+const char** JB_Sh__CreateArgs (JB_UnixProcess* self) {
 	return CreateArgs(self->Path, self->Args);
 }
 
@@ -197,7 +197,7 @@ int JB_Kill (int PID) {
 
 
 // moved all the horrible unix stuff over to pico :)
-int JB_Sh_StartProcess (UnixProcess* S) {
+int JB_Sh_StartProcess (JB_UnixProcess* S) {
 	const char** ArgV = JB_Sh__CreateArgs(S);
 	if (!ArgV) return E2BIG;
 	int Mode = S->Mode ^ kMsgPassAllow;
@@ -222,11 +222,11 @@ static JB_String* ReadPico (PicoMessage M) {
 	return JB_Str__Empty();
 }
 
-JB_String* JB_Sh_ReadStdErr (UnixProcess* self) {
+JB_String* JB_Sh_ReadStdErr (JB_UnixProcess* self) {
 	return ReadPico(PicoStdErr(self->Pico));
 }
 
-JB_String* JB_Sh_ReadStdOut (UnixProcess* self) {
+JB_String* JB_Sh_ReadStdOut (JB_UnixProcess* self) {
 	return ReadPico(PicoStdOut(self->Pico));
 }
 
@@ -316,8 +316,9 @@ static const char* MiniName (JB_String* Path) {
 }
 
 
-UnixProcess* JB_Sh_Constructor (UnixProcess* self, JB_String* Path, byte Mode, Array* Args, PicoComms* Comms) {
-	JB_New2(UnixProcess);
+JB_UnixProcess* JB_Sh_Constructor (JB_UnixProcess* self, JB_String* Path, byte Mode, Array* Args, PicoComms* Comms) {
+	JB_New2(JB_UnixProcess);
+	JB_List_Constructor(self, 0);
 	auto Mine = JB_Array_Constructor0(0);
 	self->Args = JB_Incr(Mine);
 	int N = JB_Array_Length(Args);
@@ -337,7 +338,7 @@ UnixProcess* JB_Sh_Constructor (UnixProcess* self, JB_String* Path, byte Mode, A
 }
 
 
-void JB_Sh_Destructor (UnixProcess* self) {
+void JB_Sh_Destructor (JB_UnixProcess* self) {
 	JB_Decr(self->Path);
 	JB_Decr(self->Args);
 #ifndef AS_LIBRARY

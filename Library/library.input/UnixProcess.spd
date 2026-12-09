@@ -4,11 +4,11 @@
 	Jeebox internals. By Theodore H. Smith...
 */
 
-class UnixProcess
+class UnixProcess (list)
 	linkage
 		wrapper
 		cpp_part Sh
-		cpp_class UnixProcess
+		cpp_class JB_UnixProcess
 		pragma noearlyfree
 	
 	|byte|						Mode
