@@ -27,7 +27,7 @@
 
 extern "C" {
 
-extern JB_StringC* JB_LUB[2380];
+extern JB_StringC* JB_LUB[2376];
 
 extern Object_Behaviour JB_Object_FuncTable_;
 
@@ -1881,8 +1881,8 @@ void SC_Comp__InitCompiler() {
 	}
 	SC_Opp__Init();
 	SC_Cpp__Init();
-	if (!SC__Comp_Files) {
-		JB_SetRef(SC__Comp_Files, JB_Dict_Constructor(nil));
+	if (!SC__Imp_FilePaths) {
+		JB_SetRef(SC__Imp_FilePaths, JB_Dict_Constructor(nil));
 	}
 	JB_FS_AppendByte(SC__Comp_TimerOutput, '\n');
 	Message* _tmPf2 = JB_Syx_Msg(kJB_SyxStr, nil);
@@ -4521,11 +4521,14 @@ Message* SC_AC__DoCmd(Message* Cmd) {
 	if (JB_Msg_SyntaxEquals(Cmd, JB_LUB[1946], true)) {
 		return SC_AC__ReportMemory(Cmd);
 	}
+	if (JB_Msg_SyntaxEquals(Cmd, JB_LUB[1765], true)) {
+		return SC_AC__UpdateFile(Cmd);
+	}
 	if (JB_Tree_SyntaxCompare(Cmd, 4) <= 0) {
 		return SC_AC__AutoJump(Cmd);
 	}
 	JB_String* Req = JB_Msg_Name(JB_Msg_NeedSyx(Cmd, kJB_SyxStr));
-	SCFile* My_file = ((SCFile*)JB_Dict_ValueLower(SC__Comp_Files, Req));
+	SCFile* My_file = ((SCFile*)JB_Dict_ValueLower(SC__Imp_FilePaths, Req));
 	if (My_file) {
 		Rz = SC_AC__MainAct(Cmd, My_file);
 	}
@@ -4620,7 +4623,7 @@ Message* SC_AC__FindAdj(Message* Msg) {
 
 Message* SC_AC__FindSourceInCmd(Message* Cmd) {
 	JB_String* Req = JB_Msg_Name(JB_Msg_NeedSyx(Cmd, kJB_SyxStr));
-	SCFile* My_file = ((SCFile*)JB_Dict_ValueLower(SC__Comp_Files, Req));
+	SCFile* My_file = ((SCFile*)JB_Dict_ValueLower(SC__Imp_FilePaths, Req));
 	if (!My_file) {
 		return nil;
 	}
@@ -5174,7 +5177,7 @@ void SC_AC__UnusedStuff(Message* Cmd, JB_String* OK) {
 	if (!JB_Str_Exists(Name)) {
 		return;
 	}
-	SCFile* Scf = ((SCFile*)JB_Dict_ValueLower(SC__Comp_Files, Name));
+	SCFile* Scf = ((SCFile*)JB_Dict_ValueLower(SC__Imp_FilePaths, Name));
 	if (!Scf) {
 		JB_Str_Fail(JB_Str_OperatorPlus(JB_LUB[1079], Name));
 		return;
@@ -5253,6 +5256,19 @@ void SC_AC__UnusedStuff(Message* Cmd, JB_String* OK) {
 			(++_if11);
 		};
 	};
+}
+
+Message* SC_AC__UpdateFile(Message* Cmd) {
+	Message* Path = ((Message*)JB_List_First(Cmd));
+	Message* Data = ((Message*)JB_Tree_Second(Cmd));
+	if (Data) {
+		SCFile* File = ((SCFile*)JB_Dict_ValueLower(SC__Imp_FilePaths, JB_Msg_Name(Path)));
+		if (File) {
+			JB_SetRef(File->FData, Data->Name);
+		}
+		JB_Tree_Remove(Data);
+	}
+	return Cmd;
 }
 
 Message* SC_AC__WriteError(JB_String* Name) {
@@ -7226,7 +7242,7 @@ Message* JB_Tk__fMsgList(int Start, Message* Parent) {
 	if (JB_Tk__Allow(kJB__Tk_kEndOfLine)) {
 		JB_Msg_AppendSyx(Result, kJB_SyxStr, JB_LUB[0]);
 	}
-	JB_Tk__ParseLoopFlags(Result, JB_LUB[2378], kJB__Tk_kTemporal);
+	JB_Tk__ParseLoopFlags(Result, JB_LUB[1804], kJB__Tk_kTemporal);
 	return Result;
 }
 
@@ -11503,7 +11519,7 @@ void SC_VM_Builder__MakeVM(Message* Tmp, FastString* Vm) {
 		//;
 	}
 	//;
-	JB_FS_AppendString(Vm, JB_LUB[2379]);
+	JB_FS_AppendString(Vm, JB_LUB[2152]);
 	JB_FS_AppendString(Vm, Tmp->Name);
 	JB_FS_AppendString(Vm, JB_LUB[479]);
 	//;
@@ -22546,7 +22562,6 @@ void SC_SavedRegisters_Rewind(SavedRegisters* Self, Assembler* Sh) {
 
 
 
-
 ASMReg SC_Pac_AddConst(Assembler* Self, int Add, Message* Exp, ASMReg Base) {
 	ASMReg Dest = Base;
 	if (!SC_Reg_SyntaxIs(Base, kSC__Reg_Temp)) {
@@ -27325,6 +27340,7 @@ int SC_Pac__Init_() {
 
 
 
+
 JB_String* JB_fnIDGenerator_id(FP_fnIDGenerator Self, JB_String* Str, Syntax F) {
 	if (Self) {
 		return (Self)(0, Str->Length, F, Str);
@@ -31799,12 +31815,6 @@ SCFile* SC_Imp_ImportDir(SCImport* Self, JB_File* F) {
 				}
 				JB_Decr(B);
 			}
-			 else if ((JB_Str_Equals(Ext, JB_LUB[2276], false)) or ((JB_Str_Equals(Ext, JB_LUB[1804], false)) or ((JB_Str_Equals(Ext, JB_LUB[2152], false)) or (JB_Str_Equals(Ext, JB_LUB[2142], false))))) {
-				if (!SC__Imp_Shaders) {
-					JB_SetRef(SC__Imp_Shaders, JB_Dict_Constructor(nil));
-				}
-				(JB_Dict_ValueSet(SC__Imp_Shaders, cName, C));
-			}
 			 else if (SC_Str_isCLike(Ext)) {
 				JB_Array_Append(SC__Cpp_Cpp_Input, C);
 			}
@@ -31860,12 +31870,12 @@ SCFile* SC_Imp_ImportSpd(SCImport* Self, JB_File* C) {
 	}
 	JB_String* Path = JB_Str_LowerCase(C);
 	JB_Incr(Path);
-	if (JB_FreeIfDead(((SCFile*)JB_Dict_Value0(SC__Comp_Files, Path)))) {
+	if (JB_FreeIfDead(((SCFile*)JB_Dict_Value0(SC__Imp_FilePaths, Path)))) {
 		JB_File_Fail(C, JB_LUB[838]);
 	}
 	JB_SetRef(Rz, SC_File_Constructor(nil, C, Self));
 	JB_Array_Append(Self->Files, Rz);
-	(JB_Dict_ValueSet(SC__Comp_Files, Path, Rz));
+	(JB_Dict_ValueSet(SC__Imp_FilePaths, Path, Rz));
 	JB_Decr(Path);
 	JB_Array_Append(SC__Imp_AllFiles, Rz);
 	JB_SafeDecr(Rz);
@@ -32217,7 +32227,6 @@ bool SC_Imp__ImportPathSub(JB_String* Path, JB_File* F, SCImport* Upon, JB_Strin
 int SC_Imp__Init_() {
 	{
 		JB_SetRef(SC__Imp_AllFiles, JB_Array_Constructor0(nil));
-		//;
 		//;
 		//;
 		//;
@@ -34784,7 +34793,7 @@ JB_String* JB_Str_RenderSpeed(JB_String* Self, JB_Object* Fs_in, int64 BytesIn, 
 	}
 	 else {
 		JB_FS_AppendFloat(Fs, Seconds * 1000000.0f, 2, false);
-		JB_FS_AppendString(Fs, JB_LUB[2377]);
+		JB_FS_AppendString(Fs, JB_LUB[2276]);
 	}
 	JB_FS_AppendByte2(Fs, 's');
 	if (Seconds and BytesIn) {
@@ -35232,7 +35241,6 @@ JB_String* JB_Fn_Render(SyntaxObj* Self, FastString* Fs_in) {
 	JB_FS_AppendLower(Fs_in, Self->FullName);
 	return JB_LUB[0];
 }
-
 
 
 
@@ -38376,10 +38384,13 @@ JB_Error* JB_Msg_DecodeSpeedieError(Message* Self) {
 }
 
 bool JB_Msg_DeepEquals(Message* Self, Message* B, bool Aware) {
+	if (Self == B) {
+		return true;
+	}
 	Message* A = Self;
 	Message* A2 = ((Message*)JB_List_FlatAfter(Self));
 	Message* B2 = ((Message*)JB_List_FlatAfter(B));
-	while (true) {
+	while (A or B) {
 		if ((A == A2) and (B == B2)) {
 			return true;
 		}
@@ -38389,6 +38400,7 @@ bool JB_Msg_DeepEquals(Message* Self, Message* B, bool Aware) {
 		A = ((Message*)JB_List_FlatNext0(A));
 		B = ((Message*)JB_List_FlatNext0(B));
 	};
+	return false;
 }
 
 Message* SC_Msg_Deepest(Message* Self, Syntax Tmp, JB_String* Name) {
@@ -41785,7 +41797,7 @@ void JB_Msg_Msg__(Message* Self, FastString* Fs) {
 		Fs->Indent = (Fs->Indent - 1);
 		JB_FS_LineIndent(Fs);
 	}
-	JB_FS_AppendString(Fs, JB_LUB[2378]);
+	JB_FS_AppendString(Fs, JB_LUB[1804]);
 }
 
 SCArg* SC_Msg_MsgArg(Message* Self) {
@@ -43267,7 +43279,7 @@ JB_String* JB_Msg_RenderAST(Message* Self, bool RenderRoot, FastString* Fs_in) {
 		Fs->Indent = (Fs->Indent - RenderRoot);
 	}
 	if (RenderRoot) {
-		JB_FS_AppendString(Fs, JB_LUB[2378]);
+		JB_FS_AppendString(Fs, JB_LUB[1804]);
 	}
 	return JB_FS_SmartResult(Fs, Fs_in);
 }
@@ -45881,7 +45893,7 @@ void JB_Msg_Yoda__(Message* Self, FastString* Fs) {
 	Message* F = ((Message*)JB_List_First(Self));
 	Message* S = ((Message*)JB_List_NextSib(F));
 	Message* L = ((Message*)JB_List_NextSib(S));
-	JB_FS_AppendString(Fs, JB_LUB[2376]);
+	JB_FS_AppendString(Fs, JB_LUB[2142]);
 	JB_FS_SyntaxAppend(Fs, L);
 	JB_FS_AppendByte2(Fs, ' ');
 	JB_FS_SyntaxAppend(Fs, F);
@@ -50518,83 +50530,6 @@ SCNode* SC_Base__LoadCppPart(Message* Node, SCNode* Name_space, Message* ErrPlac
 }
 
 
-bool JB_Proc_CommsOpen(SpdProcess* Self) {
-	if (Self) {
-		return PicoError(Self->Pico) == 0;
-	}
-	return false;
-}
-
-SpdProcess* JB_Proc_Constructor(SpdProcess* Self, JB_String* Path, PicoComms* Pico, Array* Params, uint /*ProcessMode*/ Mode, FP_MicroProcess Fn) {
-	if (Self == nil) {
-		Self = ((SpdProcess*)JB_NewClass(&SpdProcessData));
-	}
-	Mode = (Mode | kJB__PIDM_MsgPassing);
-	JB_Sh_Constructor(Self, Path, Mode, Params, Pico);
-	Self->AlreadyWarnedDied = false;
-	Self->DeathLimit = 12;
-	Self->LibraryProcess = Fn;
-	JB_Incr2(Self->Writer, JB_FS_Constructor(nil));
-	return Self;
-}
-
-void JB_Proc_Destructor(SpdProcess* Self) {
-	PicoDestroy(Self->Pico, JB_Str_SyntaxCast(JB_LUB[1697]));
-	JB_Clear(Self->Writer);
-	JB_Sh_Destructor(Self);
-}
-
-void JB_Proc_Disconnect(SpdProcess* Self, JB_String* Why) {
-	JB_StringC* _tmPf0 = JB_Str_ZeroTerm(Why);
-	JB_Incr(_tmPf0);
-	PicoClose(Self->Pico, JB_Str_SyntaxCast(_tmPf0));
-	JB_Decr(_tmPf0);
-}
-
-Message* JB_Proc_Get(SpdProcess* Self, float T) {
-	if (Self) {
-		if (JB_ExitCode_NotStarted(JB_Sh_Status(Self))) {
-			JB_Sh_StartProcess(Self);
-		}
-		JB_String* Str = JB_Pico_Get(Self->Pico, T);
-		if (!JB_Str_Exists(Str)) {
-			return nil;
-		}
-		Message* Msg = JB_Str_Parse(Str, kJB_SyxNil, false);
-		if (!Msg) {
-			JB_Platform__Log(Str, JB_LUB[794]);
-		}
-		return Msg;
-	}
-	return nil;
-}
-
-bool JB_Proc_Send(SpdProcess* Self, Message* Msg) {
-	bool Rz = false;
-	//cpp_part;
-	if (JB_ExitCode_NotStarted(JB_Sh_Status(Self))) {
-		JB_Sh_StartProcess(Self);
-	}
-	if (PicoError(Self->Pico) == 0) {
-		(JB_bin_LengthSet(Self->Writer, 0));
-		JB_FreeIfDead(JB_Msg_RenderJbin(Msg, JB_LUB[0], Self->Writer));
-		Rz = JB_Pico_SendString(Self->Pico, ((JB_String*)Self->Writer), false);
-		(JB_bin_LengthSet(Self->Writer, 0));
-	}
-	return Rz;
-}
-
-int JB_Proc__Init_() {
-	{
-		//;
-		//;
-		//;
-	}
-	;
-	return 0;
-}
-
-
 
 
 
@@ -50621,6 +50556,7 @@ void JB_Task_Destructor(JB_Task* Self) {
 	};
 	JB_List_Destructor(Self);
 }
+
 
 
 
@@ -52279,6 +52215,83 @@ void SC_SCBetterNode_SetExportName(SCBetterNode* Self, JB_String* Name, bool Exp
 	((SC_SCObject_SyntaxIsSet(Self, kSC__SCObjInfo_ExplicitExport, Explicit)));
 	JB_SetRef(Self->ExportName, S);
 	JB_Decr(S);
+}
+
+
+bool JB_Proc_CommsOpen(SpdProcess* Self) {
+	if (Self) {
+		return PicoError(Self->Pico) == 0;
+	}
+	return false;
+}
+
+SpdProcess* JB_Proc_Constructor(SpdProcess* Self, JB_String* Path, PicoComms* Pico, Array* Params, uint /*ProcessMode*/ Mode, FP_MicroProcess Fn) {
+	if (Self == nil) {
+		Self = ((SpdProcess*)JB_NewClass(&SpdProcessData));
+	}
+	Mode = (Mode | kJB__PIDM_MsgPassing);
+	JB_Sh_Constructor(Self, Path, Mode, Params, Pico);
+	Self->AlreadyWarnedDied = false;
+	Self->DeathLimit = 12;
+	Self->LibraryProcess = Fn;
+	JB_Incr2(Self->Writer, JB_FS_Constructor(nil));
+	return Self;
+}
+
+void JB_Proc_Destructor(SpdProcess* Self) {
+	PicoDestroy(Self->Pico, JB_Str_SyntaxCast(JB_LUB[1697]));
+	JB_Clear(Self->Writer);
+	JB_Sh_Destructor(Self);
+}
+
+void JB_Proc_Disconnect(SpdProcess* Self, JB_String* Why) {
+	JB_StringC* _tmPf0 = JB_Str_ZeroTerm(Why);
+	JB_Incr(_tmPf0);
+	PicoClose(Self->Pico, JB_Str_SyntaxCast(_tmPf0));
+	JB_Decr(_tmPf0);
+}
+
+Message* JB_Proc_Get(SpdProcess* Self, float T) {
+	if (Self) {
+		if (JB_ExitCode_NotStarted(JB_Sh_Status(Self))) {
+			JB_Sh_StartProcess(Self);
+		}
+		JB_String* Str = JB_Pico_Get(Self->Pico, T);
+		if (!JB_Str_Exists(Str)) {
+			return nil;
+		}
+		Message* Msg = JB_Str_Parse(Str, kJB_SyxNil, false);
+		if (!Msg) {
+			JB_Platform__Log(Str, JB_LUB[794]);
+		}
+		return Msg;
+	}
+	return nil;
+}
+
+bool JB_Proc_Send(SpdProcess* Self, Message* Msg) {
+	bool Rz = false;
+	//cpp_part;
+	if (JB_ExitCode_NotStarted(JB_Sh_Status(Self))) {
+		JB_Sh_StartProcess(Self);
+	}
+	if (PicoError(Self->Pico) == 0) {
+		(JB_bin_LengthSet(Self->Writer, 0));
+		JB_FreeIfDead(JB_Msg_RenderJbin(Msg, JB_LUB[0], Self->Writer));
+		Rz = JB_Pico_SendString(Self->Pico, ((JB_String*)Self->Writer), false);
+		(JB_bin_LengthSet(Self->Writer, 0));
+	}
+	return Rz;
+}
+
+int JB_Proc__Init_() {
+	{
+		//;
+		//;
+		//;
+	}
+	;
+	return 0;
 }
 
 
@@ -61947,4 +61960,4 @@ SortComparison SC_Mod__Sorter(SCModule* Self, SCModule* B) {
 
 }
 
-// 8036594503555756902 4821979460416027881
+// -110460761382994913 2897101738296631690

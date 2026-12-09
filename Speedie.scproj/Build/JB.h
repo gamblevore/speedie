@@ -387,8 +387,6 @@ struct SyntaxObj_Behaviour;
 
 struct TokenHandler_Behaviour;
 
-struct UnixProcess_Behaviour;
-
 struct Validator_Behaviour;
 
 struct list_Behaviour;
@@ -407,13 +405,13 @@ struct SCIterator_Behaviour;
 
 struct SCNode_Behaviour;
 
-struct SpdProcess_Behaviour;
-
 struct StringShared_Behaviour;
 
 struct StringZeroTerminated_Behaviour;
 
 struct Task_Behaviour;
+
+struct UnixProcess_Behaviour;
 
 struct Error_Behaviour;
 
@@ -426,6 +424,8 @@ struct SCArg_Behaviour;
 struct SCBehaviour_Behaviour;
 
 struct SCBetterNode_Behaviour;
+
+struct SpdProcess_Behaviour;
 
 struct SCClass_Behaviour;
 
@@ -487,8 +487,6 @@ struct SCIterator;
 
 struct SCNode;
 
-struct SpdProcess;
-
 struct JB_String;
 
 struct JB_Task;
@@ -512,6 +510,8 @@ struct SCArg;
 struct SCBehaviour;
 
 struct SCBetterNode;
+
+struct SpdProcess;
 
 struct Message;
 
@@ -1055,9 +1055,6 @@ JBClass ( SyntaxObj , JB_Object ,
 struct TokenHandler_Behaviour: Object_Behaviour {
 };
 
-struct UnixProcess_Behaviour: Object_Behaviour {
-};
-
 struct list_Behaviour: Object_Behaviour {
 };
 
@@ -1140,16 +1137,6 @@ JBClass ( SCNode , SCObject ,
 	SCImport* Project;
 );
 
-struct SpdProcess_Behaviour: UnixProcess_Behaviour {
-};
-
-JBClass ( SpdProcess , ShellStream , 
-	bool AlreadyWarnedDied;
-	int DeathLimit;
-	FP_MicroProcess LibraryProcess;
-	FastString* Writer;
-);
-
 struct StringShared_Behaviour: String_Behaviour {
 };
 
@@ -1164,6 +1151,9 @@ JBClass ( JB_Task , JB_List ,
 	int _Object;
 	void* _func;
 );
+
+struct UnixProcess_Behaviour: list_Behaviour {
+};
 
 struct Error_Behaviour: Message_Behaviour {
 };
@@ -1217,6 +1207,16 @@ struct SCBetterNode_Behaviour: SCNode_Behaviour {
 
 JBClass ( SCBetterNode , SCNode , 
 	JB_String* Description;
+);
+
+struct SpdProcess_Behaviour: UnixProcess_Behaviour {
+};
+
+JBClass ( SpdProcess , JB_UnixProcess , 
+	bool AlreadyWarnedDied;
+	int DeathLimit;
+	FP_MicroProcess LibraryProcess;
+	FastString* Writer;
 );
 
 JBClass ( ParserCallBack , JB_Task , 
@@ -1436,7 +1436,6 @@ extern Date SC__Comp_LastTime;
 extern JB_String* SC__Comp_LastTimeName;
 extern FastString* SC__Comp_TimerOutput;
 extern JB_String* SC__Comp__SpeedieProj;
-extern Dictionary* SC__Comp_Files;
 #define kSC__CustomOps_RecheckType ((int)4)
 #define kSC__CustomOps_TypeCastFromBool ((int)16)
 #define kSC__CustomOps_TypeCastToBetter ((int)32)
@@ -2557,12 +2556,12 @@ extern Instruction* SC__Instruction_TypeList[256];
 #define kSC__Instruction_kTypeConst ((int)2)
 #define JB__Mem__MDummy JB__.Mem__MDummy
 extern Array* SC__Imp_AllFiles;
-extern Dictionary* SC__Imp_Shaders;
 extern SCImport* SC__Imp_Curr;
 extern Date SC__Imp_Recent;
 extern bool SC__Imp_STDLibTime;
 extern byte SC__Imp_CurrIsManuallyImported;
 extern bool SC__Imp_NeatenDone;
+extern Dictionary* SC__Imp_FilePaths;
 extern Dictionary* SC__Opp_Dict;
 extern int SC__Opp_CustomOperatorScore;
 extern SCOperator* SC__Opp_Assigns;
@@ -2580,9 +2579,6 @@ extern bool SC__Base_CurrVisibility;
 #define kSC__Base_kPurposeVar ((int)2)
 #define kSC__Base_kPurposeVarDecl ((int)3)
 #define kSC__Base_DontGoUp ((int)2)
-#define JB__Proc_CheckedParent JB__.Proc_CheckedParent
-#define JB__Proc__ForceParent JB__.Proc__ForceParent
-#define JB__Proc__Parent JB__.Proc__Parent
 #define JB__Err_BackupErrorSource JB__.Err_BackupErrorSource
 #define JB__Err_KeepStackTrace JB__.Err_KeepStackTrace
 #define JB__File__Speedie JB__.File__Speedie
@@ -2602,6 +2598,9 @@ extern bool SC__Base_CurrVisibility;
 #define JB__Macro_TmpPrms_ JB__.Macro_TmpPrms_
 #define kSC__Beh_kBehaviourTable ((int)1)
 #define kSC__Beh_kBehaviourProto ((int)2)
+#define JB__Proc_CheckedParent JB__.Proc_CheckedParent
+#define JB__Proc__ForceParent JB__.Proc__ForceParent
+#define JB__Proc__Parent JB__.Proc__Parent
 extern SCFile* SC__File_Curr;
 extern int SC__Func_InBranch;
 extern int SC__Func_InLoop;
@@ -2622,8 +2621,8 @@ struct JB_Globals {
 	ErrorFlags Tk__ErrorFlags;
 	bool Tk__DotInsertAllow;
 	bool Rec__MemoryOK;
-	bool Proc_CheckedParent;
 	bool Err_KeepStackTrace;
+	bool Proc_CheckedParent;
 	u16 API_NilHappened_;
 	u16 Tk__StopBars;
 	uint Flow_FlowWhile;
@@ -2647,11 +2646,11 @@ struct JB_Globals {
 	Array* CakeStackError_Names;
 	Dictionary* Syx_Types;
 	Message* App__Conf;
-	Message* App__Prefs;
-	SpdProcess* Proc__Parent;
 	Message* Err_BackupErrorSource;
-	JB_File* App__StdOut;
+	Message* App__Prefs;
 	Array* Macro_TmpPrms_;
+	JB_File* App__StdOut;
+	SpdProcess* Proc__Parent;
 	Array* App__Args;
 	Dictionary* Tk__ErrorNames;
 	Array* ErrorSeverity__ErrorNames;
@@ -2665,8 +2664,8 @@ struct JB_Globals {
 	PicoComms* Proc__ForceParent;
 	RandomXOR RandomShared;
 	RandomXOR zalgo_R;
-	CompressionStats MzSt_All;
 	MessagePosition Tk_Using;
+	CompressionStats MzSt_All;
 	uint64 Mem__MDummy[2];
 	byte CharSet_Props[256];
 	SyntaxObj* Syx_TypeList[64];
@@ -3182,6 +3181,8 @@ Message* SC_AC__RootTmpComplete(Message* Cmd);
 Message* SC_AC__TmpAutoComplete(Message* F, JB_String* Name, JB_String* Type);
 
 void SC_AC__UnusedStuff(Message* Cmd, JB_String* OK);
+
+Message* SC_AC__UpdateFile(Message* Cmd);
 
 Message* SC_AC__WriteError(JB_String* Name);
 
@@ -6313,9 +6314,6 @@ void SC_SavedRegisters_Rewind(SavedRegisters* Self, Assembler* Sh);
 // JB_TokenHandler_Behaviour
 
 
-// JB_UnixProcess_Behaviour
-
-
 // JB_Validator_Behaviour
 
 
@@ -6897,9 +6895,6 @@ int SC_Pac__Init_();
 // JB_SCNode_Behaviour
 
 
-// JB_SpdProcess_Behaviour
-
-
 // JB_StringShared_Behaviour
 
 
@@ -6907,6 +6902,9 @@ int SC_Pac__Init_();
 
 
 // JB_Task_Behaviour
+
+
+// JB_UnixProcess_Behaviour
 
 
 // JB_Error_Behaviour
@@ -6925,6 +6923,9 @@ int SC_Pac__Init_();
 
 
 // JB_SCBetterNode_Behaviour
+
+
+// JB_SpdProcess_Behaviour
 
 
 // JB_SCClass_Behaviour
@@ -8067,9 +8068,6 @@ JB_String* JB_Fn_Render(SyntaxObj* Self, FastString* Fs_in);
 
 
 // JB_TokenHandler
-
-
-// JB_UnixProcess
 
 
 // JB_Validator
@@ -10140,23 +10138,6 @@ SCNode* SC_Base__LoadCppPart(Message* Node, SCNode* Name_space, Message* ErrPlac
 
 
 
-// JB_SpdProcess
-bool JB_Proc_CommsOpen(SpdProcess* Self);
-
-SpdProcess* JB_Proc_Constructor(SpdProcess* Self, JB_String* Path, PicoComms* Pico, Array* Params, uint /*ProcessMode*/ Mode, FP_MicroProcess Fn);
-
-void JB_Proc_Destructor(SpdProcess* Self);
-
-void JB_Proc_Disconnect(SpdProcess* Self, JB_String* Why);
-
-Message* JB_Proc_Get(SpdProcess* Self, float T);
-
-bool JB_Proc_Send(SpdProcess* Self, Message* Msg);
-
-int JB_Proc__Init_();
-
-
-
 // JB_StringShared
 
 
@@ -10171,6 +10152,9 @@ JB_Task* JB_Task_Constructor(JB_Task* Self, uint Obj, void* Func);
 
 void JB_Task_Destructor(JB_Task* Self);
 
+
+
+// JB_UnixProcess
 
 
 // JB_ValidatorAll
@@ -10391,6 +10375,23 @@ void SC_SCBetterNode_LoadExportName(SCBetterNode* Self);
 void SC_SCBetterNode_ReadDescription(SCBetterNode* Self, Message* Msg);
 
 void SC_SCBetterNode_SetExportName(SCBetterNode* Self, JB_String* Name, bool Explicit);
+
+
+
+// JB_SpdProcess
+bool JB_Proc_CommsOpen(SpdProcess* Self);
+
+SpdProcess* JB_Proc_Constructor(SpdProcess* Self, JB_String* Path, PicoComms* Pico, Array* Params, uint /*ProcessMode*/ Mode, FP_MicroProcess Fn);
+
+void JB_Proc_Destructor(SpdProcess* Self);
+
+void JB_Proc_Disconnect(SpdProcess* Self, JB_String* Why);
+
+Message* JB_Proc_Get(SpdProcess* Self, float T);
+
+bool JB_Proc_Send(SpdProcess* Self, Message* Msg);
+
+int JB_Proc__Init_();
 
 
 
@@ -11600,8 +11601,8 @@ struct JB_Globals {
 	ErrorFlags Tk__ErrorFlags;
 	bool Tk__DotInsertAllow;
 	bool Rec__MemoryOK;
-	bool Proc_CheckedParent;
 	bool Err_KeepStackTrace;
+	bool Proc_CheckedParent;
 	u16 API_NilHappened_;
 	u16 Tk__StopBars;
 	uint Flow_FlowWhile;
@@ -11625,11 +11626,11 @@ struct JB_Globals {
 	JB_Object* CakeStackError_Names;
 	JB_Object* Syx_Types;
 	JB_Object* App__Conf;
-	JB_Object* App__Prefs;
-	JB_Object* Proc__Parent;
 	JB_Object* Err_BackupErrorSource;
-	JB_Object* App__StdOut;
+	JB_Object* App__Prefs;
 	JB_Object* Macro_TmpPrms_;
+	JB_Object* App__StdOut;
+	JB_Object* Proc__Parent;
 	JB_Object* App__Args;
 	JB_Object* Tk__ErrorNames;
 	JB_Object* ErrorSeverity__ErrorNames;
