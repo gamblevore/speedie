@@ -180,7 +180,7 @@ struct PicoGlobalStats {
 
 
 static PicoTrousers PicoCommsLocker;
-static int			PicoDevNull = -1;
+static int			PicoDevNull = -2;
 static float		PicoRemainDefault = 5.0;
 
 PicoDate pico_date_create ( uint64_t S, uint64_t NS ) {
@@ -416,7 +416,7 @@ struct PicoComms : PicoConfig {
 	void Destroy () {
 		free(PreData);
 		if (Socket > 0)
-			close_socket_for_real(Socket);
+			close_socket_for_real();
 		PicoBuff::Decr(Sending);
 		PicoBuff::Decr(Reading);
 		PicoBuff::Decr(StdErr );
@@ -967,7 +967,7 @@ struct PicoComms : PicoConfig {
 		check_exit_code();			// perhaps the process died?
 
 		if ((C&3) == 3)
-			close_socket_for_real(Socket);		
+			close_socket_for_real();		
 		
 		if (Err == EPIPE) {			// A normal close.
 			if ( !(P & 3) or !((C&3)==3) )
@@ -1008,12 +1008,12 @@ struct PicoComms : PicoConfig {
 			Say(B->Name, "", SL);
 	}
 
-	void close_socket_for_real (int S) {
+	void close_socket_for_real () {
+		int S = Socket;
+		if (S <= 0) return;
 		Socket = -1;
-		if (S > 0) {
-			pico_open_sockets--;
-			close(S);
-		}
+		pico_open_sockets--;
+		close(S);
 		if (CanSayDebug()) {
 			io_buff_report(Sending);
 			io_buff_report(Reading);
@@ -1024,7 +1024,7 @@ struct PicoComms : PicoConfig {
 	bool all_closed () {
 		int S = Socket; if (S < 0) return false;
 		if (!ReadLock.enter()) return false;
-		close_socket_for_real(S);
+		close_socket_for_real();
 		ReadLock.leave();
 		return true;
 	}								;;;/*_*/;;;
@@ -1071,7 +1071,7 @@ struct PicoComms : PicoConfig {
 	
 	int sclose (int FD) {
 		int Null = PicoDevNull;
-		if (Null < 0)
+		if (Null < -1)
 			PicoDevNull = Null = open("/dev/null", O_WRONLY);
 		if (Null >= 0)
 			return dup2(Null, FD);

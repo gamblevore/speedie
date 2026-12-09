@@ -60,25 +60,29 @@ function PerryIDE.DateWrap (|message| msg, |date| d, |message|)
 		.LastAutoCompleteDate = d
 
 
-function PerryIDE.SendFeedback (|message| msg, |spdprocess|)
+function PerryIDE.ASMFeedback (|spdprocess|)
 	opt norefcounts
-	require .IsFront // save memory on startup :]
-	
 	|| kCanDebug = true
-	if msg ~= "ASM"
-		|| fb = .FeedbackInit(.ASMProcess)
-			.ASMProcess = fb
-			return fb
+	|| fb = .FeedbackInit(.ASMProcess, kCanDebug)
+		.ASMProcess = fb
+		return fb
+
+
+function PerryIDE.AutoCompleteFeedback (|spdprocess|)
+	opt norefcounts
+	|| kCanDebug = false
+	|| fb = .FeedbackInit(.feedback, kCanDebug)
+		.feedback = fb
+		return fb
 	
-	  else
-		|| fb = .FeedbackInit(.feedback, kCanDebug)
-			.feedback = fb
-			return fb
 	
 	
 function PerryIDE.SendFeedbackMsg (|message| msg, |date|)
-	require msg and .ProjectIsCode
-	|| fb = .SendFeedback(msg)						#require
+	require msg and  .ProjectIsCode
+	require .isfront // save memory on startup :]
+	|| fb = (msg ~= "ASM")(.asmfeedback, .AutoCompleteFeedback)
+	require fb
+	
 	|| d = gui.framestart
 	|| record = .DateWrap(msg, d)
 	fb <~ record

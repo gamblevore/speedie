@@ -18,6 +18,8 @@ extend_module ErrorReceiver
 
 	autogen ExecuteError (|string| Path, |string| Desc, |ProcessMode| Mode)
 		visible
+		description "Used by Speedie internally. When UnixProcess is passed Mode=StdErrSpeedie, this allows speedie to parse error text, and convert it back into real error objects."
+
 		|| Sev = nil|errorreceiver|.CanAddMore							#require
 		
 		if Mode isnt StdErrSpeedie

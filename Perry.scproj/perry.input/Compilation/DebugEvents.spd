@@ -486,10 +486,12 @@ function ClickedASMButton (guiaction)
 		i.HideASM
 		return true
 
-	i.CurrASMFunc = nil
-	expect (i.UpdateASM) (beep)
-	i.ASMVis = true
-	v.AddFail "Displaying ASM..."
+	i.CurrASMFunc = nil // force update
+	if i.UpdateASM
+		i.ASMVis = true
+		v.AddFail "Displaying ASM..."
+	  else
+		beep
 
 
 
@@ -537,12 +539,34 @@ function perryide.HideASM
 	.CurrASMFunc = nil
 
 
+function perryide.ASMTryUpdateFile
+	opt norefcounts
+	|| e = .EditMe
+	require e.IsModified
+	
+	|| ASM = .ASMFeedBack						#require
+	|| hash = e.Text.Hash(e.filepath.hash)
+	require asm.UserFlags != hash
+
+	asm.UserFlags = hash
+	|jbin| j = FastString.shared
+	j.Start(@tmp, "file")
+	j.AddStr(e.filepath)
+	j.AddStr(e.Text)
+	j.exit
+	asm <~ j
+	.LogOneComm("file", "\1C", asm)
+
+
 function perryide.UpdateASM (|bool|)
 	opt norefcounts
 	|| fn = .DetectASMSelectedFunc
-	if fn != .CurrASMFunc
-		.CurrASMFunc = fn
-		return fn and .MaybeSendMessage("ASM", fn)
+	require fn != .CurrASMFunc
+	.CurrASMFunc = fn
+	require fn
+
+	.ASMTryUpdateFile
+	return .MaybeSendMessage("ASM", fn)
 	
 
 function ListView.AddFail (|string| s)

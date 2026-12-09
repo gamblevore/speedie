@@ -103,6 +103,7 @@ function PerryTalk (|SpdProcess| perry)		// ReturnsWhenPerryClosesUs
 
 
 function WriteError (|string| name, |message|)
+	debugger 
 	rz = @tmp + "error"
 	rz <~ name
 	if stderr.ok
@@ -179,7 +180,7 @@ function UnusedStuff (|message| cmd, |string| OK)
 	|| arg = cmd.GiveArg
 	
 	|| name = path.name									#require
-	|| scf = compiler.files.valuelower(name)			#expect ("No file at: " + name)
+	|| scf = scimport.filepaths.valuelower(name)			#expect ("No file at: " + name)
 
 	// Special feature to check if an important project uses all the functions of a library
 	// which is nice... so you know all your lib funcs are actually tested. Some might be...
@@ -421,10 +422,11 @@ function DoCmd (|Message| cmd, |message|)
 	if cmd ~= "decl":						return .DeclUsers(cmd)
 	if cmd ~= "check" or "unused":			return .Check(cmd)
 	if cmd ~= "mem":						return .ReportMemory(cmd)
+	if cmd ~= "file":						return .UpdateFile(cmd)
 	if cmd <= 4:							return .autoJump(cmd)
 
 	|| req = cmd[@str].name
-	|| my_file = compiler.files.valuelower(req)
+	|| my_file = scimport.filepaths.valuelower(req)
 		rz = .MainAct(cmd, my_file)
 	  else
 		error "nofile"
@@ -567,7 +569,7 @@ function SCFunction.Disambiguate (|message| src, |scfunction|)
 function FindSourceInCmd (|message| cmd, |message|)
 	opt norefcounts
 	|| req = cmd[@str].name
-	|| my_file = compiler.files.valuelower(req)$
+	|| my_file = scimport.FilePaths.valuelower(req)$
 	|| f = cmd[@num, 1].int|int|
 	|| ast = my_file.ast
 		|| n = cmd[@num, 2].int(0,1,128)|int|
@@ -1241,6 +1243,16 @@ function DisplayCppAndASM (|message| msg,  |scfunction| fn,  |message|)
 		rz = nil
 		.ASMFail(fn, rz)
 
+
+function UpdateFile (|message| cmd, |message|)
+	opt norefcounts
+	debugger 
+	|| path = cmd.first
+	|| data = cmd.second
+		|| file = SCImport.FilePaths.valuelower(path.name)
+			file.FData = data.name	
+		data.Remove
+	return cmd
 
 
 function ASM (|message| arg,  |SCFunction| fn, |bool|)

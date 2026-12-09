@@ -484,7 +484,7 @@ function textview.PerryInsertSyntax (|keys| Key, |int| OrigKey, |int|)
 
 function PerryIDE.IsEditingSource (|bool|)
 	opt norefcounts
-	|| f = .CurrFileRow
+	|| f = .FileRow
 		return f.FilePath.isspd // or "jb" or "jbin"
 
 	

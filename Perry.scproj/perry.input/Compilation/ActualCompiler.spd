@@ -2,7 +2,7 @@
 
 function PerryIDE.ACTUAL_COMPILE
 	expect !.compilr (beep)  // wah?
-	require .FileList.SaveAll(documentaction.saving, .CurrFileRow)
+	require .FileList.SaveAll(documentaction.saving, .FileRow)
 
 	|| args = ["--nocolor"]
 	if .projname ~= "Speedie.scproj"

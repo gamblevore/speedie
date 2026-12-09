@@ -195,7 +195,7 @@ So anything not 0 means "its OK"`
 		if purpose is errorchecking
 			require e.IsModified
 		// otherwise resave anyhow.
-		|| Curr = .CurrFileRow
+		|| Curr = .FileRow
 
 		if (!keys.shift and .ProjectIsCode)
 			.filelist.saveall(Purpose, curr)

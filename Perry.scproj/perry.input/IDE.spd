@@ -706,7 +706,7 @@ class PerryIDE (Window)
 
 
 
-	function CurrFileRow (|FileRow|)
+	function FileRow (|FileRow|)
 		opt norefcounts
 		return .FileList.FirstSelected as filerow
 	

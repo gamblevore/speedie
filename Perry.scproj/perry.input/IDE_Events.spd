@@ -112,7 +112,7 @@ function PerryIDE.FindConfFile (|filerow|)
 
 function PerryIDE.FindNotTodo (|bool|)
 	if .IsSingleFileProject
-		|| c = .CurrFileRow
+		|| c = .FileRow
 		|| root = .FileList[0]
 		if c != root
 			.NotTodo = c
@@ -135,7 +135,7 @@ function PerryIDE.ClickedTodo
 		todo = .NotTodo
 		fl.show(todo)
 	  else
-		.nottodo = .CurrFileRow
+		.nottodo = .FileRow
 	fl.Select(todo, ListViewSelectMode.Noshow)
 
 		

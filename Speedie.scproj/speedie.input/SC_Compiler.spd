@@ -67,7 +67,6 @@ linkage
 |{scdecl}|					Numbers = dictionary()
 |[message]|					TodoList
 
-|{SCFile}|					Files = nil
 |[SCImport]|				ImportedList
 |{SCImport}|				ImportedNames = Dictionary.new
 |message|					ASMSelf = `|| self` ~ parse
@@ -590,7 +589,7 @@ function InitCompiler
 	scoperator.Init
 	Cpp_Export.Init
 
-	.files ?= Dictionary.new
+	scimport.filepaths ?= Dictionary.new
 	
 	////////////////////////////////////////////////
 	.TimerOutput <~ "\n"
