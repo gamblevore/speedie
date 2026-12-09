@@ -425,7 +425,7 @@ class XVar (list)
 		return .TestMem(obj|&nil|, -1, "BadObject")
 	
 	
-	function faststring.TestMem (|!&nil| Mem,  |int| N,  |string| ErrName="Unreadable",  |bool|)
+	function faststring.TestMem (|!&nil| Mem,  |int| N,  |string| ErrName="[Unreadable]",  |bool|)
 		|| Err = memory.Readable(Mem, N)
 			return true
 		

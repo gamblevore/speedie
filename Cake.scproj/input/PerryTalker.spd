@@ -317,35 +317,13 @@ function cakevm.StackToPerry (|cakestack| stack, |jbin| j, |filewithdata?|)
 	|| Count = 0
 	
 	while stack
-		|| err = .CheckStack(stack)
-		if err != nil
-			j.add(@tmp, err)
-			exit
 		|| File = .CollectStack(stack, j, Count, Allowed)
-		if !file
-			exit
 		if ++count == 1
 			rz = file
 		Stack = .prev(stack)
 
 	.CollectGlobs(j)
 	
-
-
-function cakevm.CheckStack (|cakestack| stack, |string?|)
-	if !Memory.Readable(Stack, 16)
-/		return "StackCorrupt!"
-	if stack < .basestack
-/		return "StackUnderflow!"
-	|| Depth = stack.Depth - 1
-	|| Down = stack.Down
-	if !Down or Down > 31
-		/return "BadStack!"
-	Stack -= Down + 1
-	if stack.Depth > Depth
-/		return "StackTripped!"
-	return nil
-
 
 
 function jbin.SyntaxExpect (|string| s, |int64| Code)
@@ -378,13 +356,10 @@ function cakevm.CollectGlobs (|jbin| j)
 
 function cakevm.CollectStack (|CakeStack| Stack, |jbin| j, |int| Count, |int| MaxCount,   |FileWithData?|)
 	opt norefcounts
-	|| index = .Index(Stack.Code)
-	if !index
-		debugger
-		error (j, "Code pointer escaped: ",	stack.code|int64|)
-		return nil
 	
-	|| fn = spdtable.Find(index)					#check (j, "No function found at code: ",	index)
+	|| index = 0
+	|| fn = spdtable.Find(self, Stack, j, index)
+	
 	|| vars = debugger.VariablePrinter!
 	
 //	if Count
@@ -400,26 +375,25 @@ function cakevm.CollectStack (|CakeStack| Stack, |jbin| j, |int| Count, |int| Ma
 	vars.Length = 0
 	vars <~ MaxCount-Count
 	vars <~ ")  "
-	vars <~ fn.name
+	if fn isa SpdFunc
+		vars <~ fn.name
 	
 	j.Enter(@tmp, vars|&nil||string|)
 	
 	vars.Length = 0
 	j.AddStr(rz)
 	j.AddHint(where.Position)
-	|| FnPos = (!fn)(0, fn.position)
-	j.AddHint(fnpos)
-	if fn
-		|| xp = fn.IsExpanded(rz)
-		index -= fn.Position
-		
-		|| Locals = fn.obj|&nil||[xvar]|
-			j.Enter
-			if xp or !count
-				for v in Locals
-					if v contains index
-						v.DescribeJBin(j, stack + v, xp, 0)
-			j.exit
+	j.AddHint(fn.position)
+	|| xp = fn.IsExpanded(rz)
+	index -= fn.Position
+	
+	|| Locals = fn.obj|&nil||[xvar]|
+		j.Enter
+		if xp or !count
+			for v in Locals
+				if v contains index
+					v.DescribeJBin(j, stack + v, xp, 0)
+		j.exit
 	j.exit
 
 

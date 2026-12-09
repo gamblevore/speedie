@@ -21,7 +21,6 @@ Design:
 
 
 extern "C" {
-byte			CakeCrashCode;
 CakeVM*			JB_GlobalVM;
 
 
@@ -410,25 +409,29 @@ VMOpt ivec4* ASM_Run_ (CakeVM* V, int CodeIndex) {
 
 static ivec4* CakeCrashed (CakeVM* V, int Error, ASM* Code, CakeStack* Stack) {
 	// int Where = JB_ASM_Index(V, Code);
-														CakeCrashCode = 7;
 	if (!Error) Error = errno;
 
 	char ErrorBuff[40];
 	const char* ErrStr = "Run CakeVM";
 	if (Stack) {
-														CakeCrashCode = 6;
 		int Depth = Stack->Depth;
 		snprintf(ErrorBuff, sizeof(ErrorBuff), "StackOverFlow: Stack is %i deep", Depth);
 		ErrStr = ErrorBuff;
-														CakeCrashCode = 5;
 		Stack->Code = Code;
 	}
+
+	ivec2 OK = JB_ASM_StackSanity(V, 0, 0);
+	char Buff[128];
+	snprintf(Buff, 1024, "\n\n\n(((allowed: %i,  err: %i)))\n", OK[0], OK[1]);
+	JB_Rec__CrashLog(Buff);
+// now what?
+
+//	void JB_CrashHandler(int);
+//	JB_CrashHandler(Error|256);
 	
 	V->CakeFail = Error;
-	JB_ErrorHandleFileC(nil, Error, ErrStr);			CakeCrashCode = 4;
-	(V->__VIEW__)(V, Stack, Error, 0);					CakeCrashCode = 3;
-//	V->Registers[2] = {.Int = Error};
-//	We don't want to come back again... One crash is enough!
+	JB_ErrorHandleFileC(nil, Error, ErrStr);
+	(V->__VIEW__)(V, Stack, Error, 0);
 	
 	return 0;
 }
@@ -437,17 +440,14 @@ static ivec4* CakeCrashed (CakeVM* V, int Error, ASM* Code, CakeStack* Stack) {
 
 
 static jmp_buf* RunRecover;
+void JB_CrashHandler (int sig);
 static void CakeCrashSignal (int sig) {
 	sig |= 128;
-	CakeCrashCode = sig;
 	longjmp(*RunRecover, sig);
 }
 
 
 ivec4* JB_ASM_Run (CakeVM* V, int Code) {
-	if (CakeCrashCode)	// Already crashed. assume memory is corrupt and don't retry.
-		return 0;		// I literally have no code that needs to continue after a crash.
-		
 	static_assert((sizeof(CakeRegister) == sizeof(CakeStack)), "sizeof type");
 
 	jmp_buf Recover;
@@ -457,11 +457,16 @@ ivec4* JB_ASM_Run (CakeVM* V, int Code) {
 	auto OldBus = signal(SIGBUS,  CakeCrashSignal);
 
 	int Err = setjmp(Recover);
-	ivec4* Reg = !Err ? ASM_Run_(V, Code)  :  CakeCrashed(V, Err, 0, 0);
+	ivec4* Reg = 0;
+	if (!Err)
+		Reg = ASM_Run_(V, Code);
 
 	signal(SIGSEGV, OldSeg);
 	signal(SIGBUS, OldBus);
 	RunRecover = 0;
+
+	if (Err)
+		CakeCrashed(V, Err, 0, 0);
 
 	return Reg;
 }

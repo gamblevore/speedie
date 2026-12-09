@@ -3,12 +3,6 @@
 	#define __builtin_unreachable()
 #endif
 
-#if VMDEBUG
-	#define DebugOnly(x) (x);
-#else
-	#define DebugOnly(x) ;
-#endif
-
 #define ESTACK1 126
 #define ESTACK2 127
 
@@ -16,9 +10,10 @@
 extern "C" {
 // Need to allow vectorcall on windows. To allow vectors to be passed
 // Using the SIMD registers.
-typedef void (*FFI_Fn)			();
-pid_t		  getpid			();
-static ivec4* CakeCrashed		(CakeVM* V, int Error, ASM* Code, CakeStack* Stack);
+typedef void	(*FFI_Fn)			();
+pid_t		 	getpid				();
+static ivec4*	CakeCrashed			(CakeVM* V, int Error, ASM* Code, CakeStack* Stack);
+static void		CakeCrashSignal		(int Sig);
 
 
 void CodeInRange (ASM* CodePtr) {
@@ -349,14 +344,17 @@ VMOpt ASM* DeRefRegs (CakeVM& vm, CakeRegister*& r, ASM Op, ASM* Code) {
 }
 
 /// END REFCOUNTING
-
-
+int JB_Mem__Readable(void* P, int N);
 
 #define mem0(t)				({ (u2) ? ((t*)u2)[u3+Read_Offsetu-1] : 0; }) // safely read.
-#define mem1(t)				((t*)u2)[u3+Read_Offsetu-1]
+#if DEBUG
+	#define mem1(t)			({if (JB_Mem__Readable((void*)u2, sizeof(t))) CakeCrashSignal(SIGSEGV);  (t*)u2;})[u3+Read_Offsetu-1]
+#else
+	#define mem1(t)			(((t*)u2)[u3+Read_Offsetu-1])
+#endif
 #define mem2(t)				(u2 = (u64)((t*)u2 + Read_movei))
 
-VMOpt JB_Object* alloc(void* o) {		// could RALO directly read from the globs?
+VMOpt JB_Object* alloc (void* o) {		// could RALO directly read from the globs?
 //	JB_Class* Cls = *((JB_Class**)o);	// what about lib/packglobs?
 	return JB_AllocNew(((JB_Class*)(o))->DefaultBlock);
 }

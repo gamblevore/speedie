@@ -103,7 +103,7 @@ void JB_CrashHandler (int Sig) {
 						// Report + Log
 	char ErrorBuff[128];
 	auto T = time(0);
-	snprintf(ErrorBuff, sizeof(ErrorBuff), "%s%s in %s", ctime(&T), strsignal(Sig), *JB_Main__Args);
+	snprintf(ErrorBuff, sizeof(ErrorBuff), "%s%s in %s", ctime(&T), strsignal(Sig&127), *JB_Main__Args);
 // thinking about it... I COULD make this jeebox? put the stacktrace in a string, the other stuff
 // becomes fixed up.
 	if (Sig != SIGHUP and Sig != SIGQUIT and Sig != SIGKILL) {
@@ -131,12 +131,12 @@ void JB_CrashHandler (int Sig) {
 //	I think we just don't print errors... unless we can be sure our data is correct.
 //	In fact, if the memory-manager is broken, we don't care about the errors
 //	we wanna find WHY the memory-manager got broken. Which happened earlier.
-	bool AskExit = (Sig == SIGHUP) or (Sig == SIGQUIT) or (Sig == SIGKILL);
-	if (!JB_NoExitOnCrash or AskExit) {
-		if (AskExit)
-			puts("ForcedToQuit");
-		exit(128|Sig);
+	if (!(Sig&256)) {
+		Sig &= 255;
+		if (!JB_NoExitOnCrash or (Sig == SIGHUP) or (Sig == SIGQUIT) or (Sig == SIGKILL))
+			exit(128|Sig);//JB_CrashHandler
 	}
+		
 }
 
 

@@ -7,6 +7,8 @@ module SpdTable
 	|spdfunc--|		CurrFunc
 	|string|		CallBack
 	|&&nil|			LibFuncs = cakerun.LibFuncs
+	|SpdFunc|		_Bad
+	
 	
 	function Find (|int| index, |spdfunc|)
 		opt norefcounts
@@ -14,7 +16,24 @@ module SpdTable
 			|| P = f.Position
 			if  index >= P  and  index < P + f.RangeLength
 				return f
-		
+	
+	
+	function Find (|cakevm| VM, |CakeStack| Stack, |jbin| j,  |$int| Index,   |spdfunc|)
+		opt norefcounts
+//	if stack.Depth > Depth
+///		return "StackTripped!"
+
+		|| B = ._Bad init SpdFunc()
+		B.name = "[Unreadable]"
+		if Memory.Readable(Stack, 16)
+			index = vm.Index(Stack.code)
+			|| fn = spdtable.Find(index)
+				return fn
+			error (j, "No function found at code: ",	stack.code|int64|)
+			B.name = "[Unknown]"
+		b.Position = 0
+		return B
+			
 	
 	function RunProgram (|int|)
 		opt inline

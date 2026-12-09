@@ -358,7 +358,7 @@ forms
 
 #!						 (((((STOP)))))
 /**/ HALT (HALT)
-		DebugOnly(
+		DEBUGONLY(
 			puts("\t\t(((halt)))")
 		)
 		if (Op == VMHexEndCleanly)
