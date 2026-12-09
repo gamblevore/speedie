@@ -782,7 +782,8 @@ function Tran_OneIsa (|Message| isa_f, |Message| arg, |SCNode!| space)
 	|| R			= L.next!
 	|| cls			= R.ObjCls
 	expect (cls)		 (r, "This is not a real class.")
-	expect (!cls.IsRole) (r, "This is not a real class. Test it's super-class instead.")
+//	if cls.IsRole
+//	expect (!cls.IsRole) (r, "This is not a real class. Test it's super-class instead.")
 	|| OldDecl		= space.LookupVarDecl( L.name )					#require
 	|| NewDecl		= OldDecl.copydecl
 	(newdecl is body)

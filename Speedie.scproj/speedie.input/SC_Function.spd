@@ -1030,10 +1030,9 @@ function scclass.RealSuper (|scclass|)
 function scclass.RealClass (|scclass|)
 	opt norefcounts
 	real self
-	|| s = self
-	while s and s.IsRole
-		s = s.super
-	return s! // roles always come from real classes
+	while .IsRole
+		self = .super!
+	return self // roles always come from real classes
 
 
 
