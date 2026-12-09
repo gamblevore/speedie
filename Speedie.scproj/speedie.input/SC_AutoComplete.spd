@@ -1246,7 +1246,6 @@ function DisplayCppAndASM (|message| msg,  |scfunction| fn,  |message|)
 
 function UpdateFile (|message| cmd, |message|)
 	opt norefcounts
-	debugger 
 	|| path = cmd.first
 	|| data = cmd.second
 		|| file = SCImport.FilePaths.valuelower(path.name)

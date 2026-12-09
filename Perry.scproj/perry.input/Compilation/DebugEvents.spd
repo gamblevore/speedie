@@ -561,12 +561,11 @@ function perryide.ASMTryUpdateFile
 function perryide.UpdateASM (|bool|)
 	opt norefcounts
 	|| fn = .DetectASMSelectedFunc
-	require fn != .CurrASMFunc
+	rz = fn.DeepEquals(.CurrASMFunc)
+	if !rz and fn
+		.ASMTryUpdateFile
+		rz = .MaybeSendMessage("ASM", fn)
 	.CurrASMFunc = fn
-	require fn
-
-	.ASMTryUpdateFile
-	return .MaybeSendMessage("ASM", fn)
 	
 
 function ListView.AddFail (|string| s)

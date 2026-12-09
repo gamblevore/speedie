@@ -432,10 +432,8 @@ function EditMeModified (guitextChangeEvent)
 		|| sub = i.CurrFileName.SubMenu
 			(sub.ListSource is modified) = Mod
 	
-	if !i.duringasmevent
-		i.CurrASMFunc = nil
-		if i.ASMVis
-			i.UpdateASM
+	if !i.duringasmevent and i.ASMVis
+		i.UpdateASM
 
 
 function PerryIDE.ShowStats

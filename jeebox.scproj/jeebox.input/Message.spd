@@ -772,10 +772,14 @@ Message is also
 	function DeepEquals (|message?| B, |bool| Aware=false, |bool|)
 		opt norefcounts
 		nil self
+
+		if self == B
+			return true
+
 		|| A = self
 		|| A2 = .FlatAfter
 		|| B2 = b.FlatAfter
-		while
+		while A or B
 			if A==A2 and B==B2
 				return true
 
