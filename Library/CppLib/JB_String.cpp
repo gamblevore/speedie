@@ -1818,7 +1818,7 @@ int JB_Obj_SafeRender (JB_Object* self, FastString* fs, int Maximum) {
 
 	
 #if DEBUG
-	JB_ASM_StackSanity(0,0,0);
+	JB_ASM_StackSanity(0,0,0,0);
 #endif
 	jmp_buf Recover;
 	RenderRecover = &Recover;
@@ -1850,7 +1850,7 @@ int JB_Obj_SafeRender (JB_Object* self, FastString* fs, int Maximum) {
 	fs->_Lock = 0;
 
 #if DEBUG
-	JB_ASM_StackSanity(0,0,0); // being corrupted during render. Sigh.
+	JB_ASM_StackSanity(0,0,0,0); // being corrupted during render. Sigh.
 							 // We use callbacks A LOT. they all need to work
 							 // so if it fails here... it fails elsewhere. fix this.
 #endif

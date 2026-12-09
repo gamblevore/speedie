@@ -36,8 +36,8 @@ CakeVM*			JB_GlobalVM;
 
 
 #if DEBUG
-	#define		ı				JB_ASM_StackSanity(&vm,(CakeStack*)(r-1), Code);	Op = *Code++;   goto *JumpTable[Op>>24];
-	#define StackSanity(a,b)	JB_ASM_StackSanity(a,b,0)
+	#define		ı				JB_ASM_StackSanity(&vm,(CakeStack*)(r-1), Code, 0);	Op = *Code++;   goto *JumpTable[Op>>24];
+	#define StackSanity(a,b)	JB_ASM_StackSanity(a,b,0,0)
 	int StackSanityCount;
 #else
 	#define		ı											Op = *Code++;   goto *JumpTable[Op>>24];
@@ -80,32 +80,36 @@ int JB_ASM_Index (CakeVM* vm, ASM* Code) {
 
 
 
-ivec2 JB_ASM_StackSanity (CakeVM* V, CakeStack* Active, uint* PrintCode) {
+ivec2 JB_ASM_StackSanity (CakeVM* V, CakeStack* Active, uint* PrintCode, uint Mode) {
 #define bad(x) ({debugger; (ivec2){StepCount,x};})
-#if !DEBUG
-	return (ivec2){};
-#else
-
+#if DEBUG
 	int OldCount = StackSanityCount++;
 	if (PrintCode)
 		printf("Code: %i,  Op: %u (%u)\n", OldCount, PrintCode[0]>>24, PrintCode[0]);
+#endif
 
-//	if (StackSanityCount == -1)
-//		debugger;
 	if (!V)
 		V = JB_GlobalVM;
 	auto StartCode = VMCodePtr(V);
 	
 	auto Base = &(V->Registers[0].Stack);
-	auto Stack = Base+Base->Up;
+	auto Stack = Base + Base->Up;
 	int StepCount = 0;
-	if (Base==Stack)
+	if (Base == Stack)
 		return {StepCount, -1};
 	Stack++;
 	int Depth = 1;
 	
-
 	while (true) {
+//		if (Mode & 1) {
+//			char Buff[1024];
+//			if (JB_TestMemory(Stack, sizeof(Stack), 0))
+//				snprintf(Buff, sizeof(Buff), "stack_fail %p\n", Stack);
+//			  else
+//				snprintf(Buff, sizeof(Buff), "\nstack {\n\tCode: %p\n\tStackFlags: %x\n\tProposed: %i\n\tUp: %i\n\tDown: %i\n\tDepth: %i\n}", Stack->Code, Stack->StackFlags, Stack->Proposed, Stack->Up, Stack->Down, Stack->Depth);
+//			JB_Rec__CrashLog(Buff);
+//		}
+				
 		if (Stack <= Base)
 			return bad(0);
 		if (Stack >= Base + (64*1024))
@@ -161,8 +165,6 @@ ivec2 JB_ASM_StackSanity (CakeVM* V, CakeStack* Active, uint* PrintCode) {
 		return bad(11);
 	
 	return {StepCount, -1};
-#endif
-
 #undef bad
 }
 
@@ -408,7 +410,6 @@ VMOpt ivec4* ASM_Run_ (CakeVM* V, int CodeIndex) {
 
 
 static ivec4* CakeCrashed (CakeVM* V, int Error, ASM* Code, CakeStack* Stack) {
-	// int Where = JB_ASM_Index(V, Code);
 	if (!Error) Error = errno;
 
 	char ErrorBuff[40];
@@ -419,15 +420,6 @@ static ivec4* CakeCrashed (CakeVM* V, int Error, ASM* Code, CakeStack* Stack) {
 		ErrStr = ErrorBuff;
 		Stack->Code = Code;
 	}
-
-	ivec2 OK = JB_ASM_StackSanity(V, 0, 0);
-	char Buff[128];
-	snprintf(Buff, 1024, "\n\n\n(((allowed: %i,  err: %i)))\n", OK[0], OK[1]);
-	JB_Rec__CrashLog(Buff);
-// now what?
-
-//	void JB_CrashHandler(int);
-//	JB_CrashHandler(Error|256);
 	
 	V->CakeFail = Error;
 	JB_ErrorHandleFileC(nil, Error, ErrStr);

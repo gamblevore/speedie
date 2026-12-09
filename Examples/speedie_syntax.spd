@@ -7,7 +7,7 @@ targets: flow
 
 main
 	printline string.ascii_chart
-/	|| list = &Syntax.TypeList[0]
+	|| list = &Syntax.TypeList[0]
 	for i in 63
 		|| item = list[i]
 			|| v = item.Name
@@ -22,7 +22,7 @@ main
 		Objs[i] = "abc" + i
 	|| z = list[0]
 
-//	.DeepCrash(10)
+	.DeepCrash(5)
 	
 	
 	ByteCountTest(DataTypeCode.byte, DataTypeCode.float)
@@ -109,6 +109,8 @@ function app.TestSyntax
 
 function ObjRenderTest
 	|| G = RPGHero("fred")
+	if g isa RPGVillain
+		g.Steal
 	printline g.__Render__
 
 //	target debug
@@ -150,6 +152,7 @@ class RPGHero // for a tile-based board game
 	|bool|		IsDucking
 	|int|		YSpeed
 	|int|		GroundSpeed
+	|int|		Action
 
 	constructor (|string| name)
 		.OnGround = true
@@ -168,7 +171,12 @@ class RPGHero // for a tile-based board game
 		if .YSpeed > 0
 			fs <~ "jumping"
 		fs <~ ")"
-		
+	
+
+role RPGVillain	(RPGHero)
+	function Steal
+		.action = 10
+
 
 || ShowMe = doaction_Duck
 
@@ -229,6 +237,7 @@ function app.DeepCrash (|int| n)
 		.Crashing
 	  else
 		.DeepCrash(n-1)
+//	"deep: $n"
 
 
 function app.Crashing

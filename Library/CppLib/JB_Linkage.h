@@ -148,7 +148,7 @@ void		JB_InitClassList	(SaverLoadClass fn);
 CakeVM*		JB_ASM__VM			(int Flags);
 u32*		JB_ASM_Code			(CakeVM* V, bool Protect);
 int			JB_ASM_Index		(CakeVM* V, u32* Code);
-ivec2		JB_ASM_StackSanity	(CakeVM* V, CakeStack* Active, uint* Code);
+ivec2		JB_ASM_StackSanity	(CakeVM* V, CakeStack* Active, uint* Code, uint Mode);
 int			JB_ASM_StackCode	(CakeVM* V, ivec4* Reg0);
 void		JB_ASM_FillTable	(CakeVM* V, byte* LibGlobs,  byte* PackGlobs,  void** CppFuncs);
 ivec4*		JB_ASM_Run			(CakeVM* V, int CodeIndex);

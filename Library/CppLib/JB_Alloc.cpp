@@ -550,6 +550,13 @@ void JB_MemoryAccessError (int sig) {
 
 
 static int TestMemory (volatile byte* B, int N, int Mode) {
+#if DEBUG // to make Cake easier to test for in xcode.
+	auto B2 = (uint64)B;
+	if (B2 < 1ull<<32)
+		return EFAULT;
+	if (B2<<15>>15  >  ((~0ull)<<16>>16 ))
+		return EFAULT;
+#endif
 	int C = 0;
 
 	for (int i = 0; i < N; i++)

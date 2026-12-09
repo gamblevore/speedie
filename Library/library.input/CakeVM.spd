@@ -42,7 +42,7 @@ target cpp or vm {
 	function Registers	(|bool| Clear=true, |&ivec4|)
 		cpp_wrapper JB_ASM_Registers
 	
-	function StackSanity (|?&CakeStack| Active=nil, |?&uint| Code=0, |CakeStackError|)
+	function StackSanity (|?&CakeStack| Active=nil, |?&uint| Code=0, |uint| Mode=0, |CakeStackError|)
 		cpp_wrapper JB_ASM_StackSanity
 	
 	function LastStack (|&CakeStack|)
