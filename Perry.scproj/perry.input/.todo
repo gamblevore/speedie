@@ -4,9 +4,9 @@
 
 * The SourceLocations render badly if we change the text in ASMView.
 	* update file when in asmview!
+
 * jmpi fail in compilertest.spd
 * post_install break on wrong line? near compile_example
-* when it crashes, the IDE should stop on WHERE.
 * Entering a constructor that does not exist (auto-generated) should stay at the same line of code.
 	* ret on branchtest.spd/VirtualTest() bad pos.
 
