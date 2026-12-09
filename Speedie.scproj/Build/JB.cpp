@@ -27,7 +27,7 @@
 
 extern "C" {
 
-extern JB_StringC* JB_LUB[2381];
+extern JB_StringC* JB_LUB[2380];
 
 extern Object_Behaviour JB_Object_FuncTable_;
 
@@ -17784,7 +17784,7 @@ ASMReg SC_ASMType__Unexpected(Assembler* Self, Message* Exp, ASMReg Dest) {
 
 int JB_CakeStackError__Init_() {
 	{
-		JB_SetRef(JB__CakeStackError_Names, JB_Str_Split(JB_LUB[2380], ' '));
+		JB_SetRef(JB__CakeStackError_Names, JB_Str_Split(JB_LUB[1322], ' '));
 		//;
 	}
 	;
@@ -27325,13 +27325,13 @@ int SC_Pac__Init_() {
 
 
 
-
 JB_String* JB_fnIDGenerator_id(FP_fnIDGenerator Self, JB_String* Str, Syntax F) {
 	if (Self) {
 		return (Self)(0, Str->Length, F, Str);
 	}
 	return Str;
 }
+
 
 
 
@@ -54367,11 +54367,10 @@ bool SC_Class_Real_Isa2(SCClass* Self, SCClass* Cls) {
 }
 
 SCClass* SC_Class_RealClass(SCClass* Self) {
-	SCClass* S = Self;
-	while (S and S->IsRole) {
-		S = S->Super;
+	while (Self->IsRole) {
+		Self = Self->Super;
 	};
-	return S;
+	return Self;
 }
 
 SCClass* SC_Class_RealSuper(SCClass* Self) {
@@ -60491,13 +60490,6 @@ void SC_Func__Tran_OneIsa(Message* Isa_f, Message* Arg, SCNode* Space) {
 		JB_EarlyDecr(L);
 		return;
 	}
-	if ((Cls->IsRole)) {
-		JB_Msg_Fail(R, JB_LUB[1322]);
-		JB_EarlyDecr(Cls);
-		JB_EarlyDecr(R);
-		JB_EarlyDecr(L);
-		return;
-	}
 	JB_Decr(R);
 	SCDecl* OldDecl = SC_Base_LookUpVarDecl(Space, L->Name);
 	JB_Incr(OldDecl);
@@ -61955,4 +61947,4 @@ SortComparison SC_Mod__Sorter(SCModule* Self, SCModule* B) {
 
 }
 
-// 6721376034896323764 1332166089226663
+// 8036594503555756902 4821979460416027881

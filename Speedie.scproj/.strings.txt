@@ -1319,7 +1319,7 @@
 "This function should not specify nilness of self."
 "This is not a c-array"
 "This is not a real class."
-"This is not a real class. Test it's super-class instead."
+"UnderFlow OverFlow OverDeep DepthMismatch CodeEscape BeyondActive OverJump BadFlags BadActive UpDownMismatch MissedActive"
 "This isn't a function"
 "This isn't a prototype!"
 "This isnt even a string ID!!"
@@ -2377,4 +2377,3 @@
 "µ"
 "»"
 "ı "
-"UnderFlow OverFlow OverDeep DepthMismatch CodeEscape BeyondActive OverJump BadFlags BadActive UpDownMismatch MissedActive"
