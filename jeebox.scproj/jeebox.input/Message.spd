@@ -1010,18 +1010,20 @@ Message is also
 		.name = name
 
 
+	function BecomeClear (|syntax| syx, |string| name="")
+		.type = syx
+		.name = name
+		.clear
+
+
 	function Become (|message| src)
 		cpp_part BecomeMsg
-		.type = src.type
-		.name = src.name
-		.clear
+		.BecomeClear(src.type, src.name)
 		.PrependAll(src)
 	
 
 	function BecomeCopy (|message| src)
-		.type = src.type
-		.name = src.name
-		.clear
+		.BecomeClear(src.type, src.name)
 		src.CopyAllInto(self)
 
 
