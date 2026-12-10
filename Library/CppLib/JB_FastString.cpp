@@ -421,7 +421,7 @@ void JB_FS_AppendDoubleAsText (FastString* self, double D, int dp, int ActualExp
 		dp = 9;
 		ActualExp = true;
 	} else {
-		dp = Min(dp, 16);
+		dp = Min(dp, 17);
 	}
     
     if (D < 0) {
