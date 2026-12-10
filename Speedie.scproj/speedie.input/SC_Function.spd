@@ -504,9 +504,8 @@ function message.DefaultPrmFix (|scdecl?| Base)
 		if (s.type == @sthg) and (s in @bra)
 			expect (base) (s, "Can't use this here.")
 			s = s.parent!
-			s.type = @thg
-			s.name = base.type.Name
-			s.clear
+			s.becomeclear( @thg, base.type.Name )
+
 			
 
 

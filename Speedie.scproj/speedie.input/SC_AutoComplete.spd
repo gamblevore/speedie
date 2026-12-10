@@ -103,7 +103,6 @@ function PerryTalk (|SpdProcess| perry)		// ReturnsWhenPerryClosesUs
 
 
 function WriteError (|string| name, |message|)
-	debugger 
 	rz = @tmp + "error"
 	rz <~ name
 	if stderr.ok

@@ -98,9 +98,8 @@ function GetFileString (|Message| msg, |string| name, |message|)
 		OK = data
 
 	if OK
-		msg.become(@str, data)
-		(SCImport.Recent max= f.modified) 
-		msg.clear
+		msg.becomeclear(@str, data)
+		(SCImport.Recent max= f.modified)
 		.ObjectifyString(msg)
 		return msg
 

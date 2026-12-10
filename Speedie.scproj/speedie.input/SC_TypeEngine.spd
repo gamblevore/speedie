@@ -290,10 +290,12 @@ function TypeOfThgSub (|message| exp, |scnode| name_space, |message| side, |bool
 			error (exp, errorreceiver.InternalError)
 	
 	  elseif R isa SCDecl
-		r.MarkAsUsed(Side, nil)
 		|object--| O = R.islookuponly
+		r.MarkAsUsed(Side, nil)
 		if O isa message
-			exp.SafeReplaceWith o.copy(exp)
+			o = o.copy(exp)
+			exp.SafeReplaceWith(o) 
+			o.obj = R
 			
 	return R
 
@@ -358,20 +360,19 @@ function message.UnitMatch (|string| a, |string| b, |bool|)
 
 function TypeOfUnit (ExprResolver)	
 	|message--| it = exp.first!
-	if exp == "l"
-		exp.become(@bra)
-		it.type = @num
-		return typeofnum(it, name_space, exp)
-
-	|scclass--| Type = TypeInt!
 	|string--| unit = exp.name
-	|Float64| Mul = unit.suffixsize|float64|
+	if unit == "d"
+		exp.becomeclear(@num, it.name)
+		return TypeOfFloat(exp, true)
+	
+	|scclass--| Type = TypeInt!
+	|Float64| Mul = unit.SuffixSize|float64|
 		0 //
 	  elseif unit == "th"
 		Mul = 0
 	  else
 		type = TypeDuration!
-		|Float64| s4 = 64.0*1024.0
+		|Float64| s4 = 65536.0
 		if unit == "s"
 			mul = s4
 		  elseif unit == "ms"
@@ -397,7 +398,7 @@ function TypeOfUnit (ExprResolver)
 	
 	|| val = it.float
 	if !mul
-		val = (1.0 / val)
+		val = 1.0 / val
 		Type = TypeFloat!
 	  else
 		val *= mul
@@ -408,6 +409,7 @@ function TypeOfUnit (ExprResolver)
 	|| CanFloat = type.TypeInfo.isfloat
 	if !CanFloat// and !(type == typeint and mul != 0.0)
 		CanFloat = it.name contains '.'
+	
 	if type == TypeDuration
 		str = val|int64|.render
 		
@@ -433,8 +435,7 @@ function TypeOfUnit (ExprResolver)
 	if it == str
 		str = it.name
 
-	exp.become(@num, str)
-	exp.clear
+	exp.becomeclear(@num, str)
 	return D
 
 
@@ -457,17 +458,25 @@ function TypeOfNum (ExprResolver)
 		debugger // hmmm
 
 
+function TypeOfFloat (|message| exp, |bool| Big, |scdecl|)
+	opt norefcounts
+	|| D = big.typefloat.TypeNormal.copydecl
+	|| f8 = exp.float
+	|int64| Const
+	if big
+		Const = f8.asint
+	  else
+		check (f8.abs <= float.max|float64|)   ("Use a Float64 instead (remove .f suffix)")
+		Const = f8|float|.asint
+	d.NumberConst = Const
+	Return D
+
+
 function TypeOfNumSub (ExprResolver)
 	opt norefcounts
 	|| n = exp.name
-	if (n contains ".")
-		|| d = Typefloat!.TypeNormal.copydecl
-		|| f8 = exp.float
-		if (d.CarraySize == 4) and !side
-			d.NumberConst = f8|float|.asint
-		  else
-			d.NumberConst = f8.asint
-		Return D
+	if n contains "."
+		return TypeOfFloat(exp, false)
 
 	|| Val = exp.int
 	|| d2 = typeint!.typenormal.copydecl
@@ -1621,6 +1630,10 @@ function VecType (|bool| isfloat, |int| count, |SCClass|)
 	return typeint!
 
 
+function Bool.TypeFloat (|scclass|)
+	return (self)(TypeFloat64!, TypeFloat!)
+
+
 function SCClass.NotConst (|scdecl|)
 // da egg didnt make it... :(
 	opt norefcounts
@@ -1948,7 +1961,7 @@ function Tran_ArgArray (|Message| Exp, |SCNode| name_space, |scdecl| decl)
 	if (!thg)
 		// shouldn't come here anyhow. set a breakpoint to fix this!
 		check (exp in @sheb) (exp)
-		return nil 
+		return nil
 
 	|| rel = exp.NiceParent
 	rel.expect(@rel)

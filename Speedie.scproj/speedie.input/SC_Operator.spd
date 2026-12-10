@@ -568,10 +568,10 @@ function message.TryImproveShiftConstants (|scdecl| LC, |scdecl| RC, |int|)
 		(ty2 is unknownconst)
 	  else
 		ty2.ExportPosition = nk
-		.become(@num, nk|int64|.render)
-		.clear
+		.becomeClear(@num, nk|int64|.render)
 	return customops.RecheckType
-		
+
+
 // what about more complex things? like (1) << (2)
 // or (1+1) << (3) ?
 // just report an error in my ASMifier

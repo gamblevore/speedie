@@ -821,8 +821,7 @@ function Tran_FuncTable (|Message| msg, |bool|) // tran_Dispatch
 		
 		items.name = "dispatch"
 		items.type = @arr
-		msg.clear
-		msg.type = @decl
+		msg.BecomeClear(@decl)
 		msg <~ @emb
 		msg <~ NewEqRel( @thg + name, items )
 	
@@ -851,7 +850,7 @@ function Tran_FuncTable (|Message| msg, |bool|) // tran_Dispatch
 			i.expect(@item)
 			if (item_Value == item_name)
 				i.expect(@nil)
-		  
+		
 
 		|Message|	ARel = nil
 		|string|	NewName

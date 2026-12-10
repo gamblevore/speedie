@@ -207,7 +207,7 @@ class SCDecl (SCObject) {
 			|| bits = .bestfloat(ot)
 			|| Big = (bits > 32)
 			|| FF = (big)(datatypecode.double.floatness, datatypecode.float.floatness)
-			|| dest = (big)(TypeFloat64!, TypeFloat!)
+			|| dest = big.TypeFloat
 			if s.floatness != FF
 				left.CastToClass(dest)
 			if t.floatness != FF

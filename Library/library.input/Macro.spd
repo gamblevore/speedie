@@ -103,9 +103,7 @@ extend message
 	function BecomeMacro (|Macro| M, |message?| orig = nil,  |array? of message| prms=nil)
 		opt norefcounts
 		|| s = m.source
-			.clear
-			.type = s.type
-			.name = s.name
+			.BecomeClear(s.type, s.name)
 			.appendmacro(m, orig, prms)
 	
 
@@ -124,5 +122,4 @@ extend message
 		m.Source.MacroCopy(orig, self, prms, self)
 		for r in prms
 			check (r is MacroMade)  (r, "Unused param to macro")
-
 

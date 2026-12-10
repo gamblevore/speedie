@@ -45,7 +45,7 @@ function Message.MsgOwningFunc (|SCFunction|)
 
 function message.CommentOut // ignorenode ()  makeignored ()
 	.ASMType = ASMType.kIgnore
-	.type = @Sheb
+	.type = @sheb
 	.clear
 
 
@@ -609,4 +609,6 @@ function message.Returns (|bool|)
 	opt norefcounts
 	return (.blocks is return) or (.last istmp "return")
 	
+
+
 

@@ -356,7 +356,7 @@ extend assembler
 			if Field >= 0
 				|| post_nop_oldi = .regs.Setters[Reg]|uint| max 1
 				Alterer.PrevOutput[field] = post_nop_oldi
-			
+		
 		target debug
 			if !Reg and !n and oldi								// shouldn't happen
 			if "".trap and reg == -1

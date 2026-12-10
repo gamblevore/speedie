@@ -1423,15 +1423,34 @@ extern "C" JB_StringC** JB_Str__FindGlobals(const char** src, uint64* Hash) {
 		fs <~ .CStructName
 
 
+	function C_RenderFloat (|message| self, |faststringcpp| fs, |scdecl| D)
+		opt norefcounts
+		|| Num = d.ExportPosition|int64|
+		
+		if !num
+			fs <~ "0.0"
+			return
+		
+		if d.type.ClsSize_ == 4
+			fs <~ "(std::bit_cast<float>("
+			fs <~ num
+		  else
+			fs <~ "(std::bit_cast<double>("
+			fs <~ num
+			fs <~ "ull"
+		fs <~ ")) /*"
+		fs <~ .name
+		fs <~ " */"
+		
+		
 	function C_RenderNum (fpMsgExportCpp)
 		opt norefcounts
 		|| d = .FastDecl
-		|| Num = d.ExportPosition|int64|
+		if .parent contains "pitest"
 		if d.IsFloat
-			// no point converting it ourselves...
-			fs <~ .name
-			fs <~ 'f'
-		  elseif num
+			return c_renderfloat(self, fs, d)
+
+		|| Num = d.ExportPosition|int64|
 			fs <~ num
 		  else
 			fs <~ .name

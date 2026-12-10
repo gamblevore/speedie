@@ -177,7 +177,7 @@ extend float
 	
 	function Gaussian (|float| v, |float|)
 		|| exp = self*self / v
-		|| factor = math.e pow -exp
+		|| factor = math.e|float| pow -exp
 		|| mul = π|float| * v
 		|| sq = mul.Sqrt
 		return factor / sq

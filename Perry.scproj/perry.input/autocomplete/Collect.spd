@@ -108,7 +108,7 @@ function PerryIDE.FeedbackInit (|SpdProcess| C, |bool| CanDebug=false,  |SpdProc
 	p <~ "--check"
 	
 	SpdLibAlreadyInUse = SpdLibAlreadyInUse
-	target debug and !perryexec// and xcode
+	target debug and perryexec// and xcode
 		if CanDebug and !SpdLibAlreadyInUse
 			SpdLibAlreadyInUse = true
 			if !.UsingSpdLib
