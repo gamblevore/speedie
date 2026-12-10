@@ -1428,7 +1428,7 @@ extern "C" JB_StringC** JB_Str__FindGlobals(const char** src, uint64* Hash) {
 		|| Num = d.ExportPosition|int64|
 		
 		if !num
-			fs <~ "0.0"
+			fs.AppendFloat(0,0)
 			return
 		
 		if d.type.ClsSize_ == 4
@@ -1446,7 +1446,6 @@ extern "C" JB_StringC** JB_Str__FindGlobals(const char** src, uint64* Hash) {
 	function C_RenderNum (fpMsgExportCpp)
 		opt norefcounts
 		|| d = .FastDecl
-		if .parent contains "pitest"
 		if d.IsFloat
 			return c_renderfloat(self, fs, d)
 

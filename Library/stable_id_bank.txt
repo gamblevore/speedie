@@ -478,7 +478,6 @@ GUI_Text_GotFocus
 GUI_Text_Insert
 GUI_Text_InsertAutoComplete
 GUI_Text_InsertText
-GUI_Text_IsActivelyDebugging
 GUI_Text_IsModified
 GUI_Text_JeeboxMode
 GUI_Text_JeeboxModeSet
@@ -1037,6 +1036,7 @@ JB_MsgPos_Destructor
 JB_Msg_Ancestor
 JB_Msg_AppendMacro
 JB_Msg_AppendNum
+JB_Msg_BecomeClear
 JB_Msg_BecomeCopy
 JB_Msg_BecomeMacro
 JB_Msg_BecomeMsg

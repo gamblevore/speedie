@@ -1501,9 +1501,9 @@ extern Message* SC__Macros_MainArgDefault;
 extern Message* SC__Macros_MainArgArray;
 extern Message* SC__Macros_MainArgNone;
 extern Message* SC__Macros_DylibModule;
-#define kJB__Math_E (2.7182818284590452353602874713526f)
-#define kJB__Math_iTau (0.15915494309f)
-#define kJB__Math_Phi (1.61803398875f)
+#define kJB__Math_E ((std::bit_cast<float>(1076754516)) /*2.7182818284590452353602874713526 */)
+#define kJB__Math_iTau ((std::bit_cast<float>(1042479491)) /*0.15915494309 */)
+#define kJB__Math_Phi ((std::bit_cast<float>(1070537661)) /*1.61803398875 */)
 extern Dictionary* SC__Options_BannedClasses;
 extern JB_String* SC__Options_exe_path;
 extern JB_String* SC__Options_output_path;
@@ -4261,6 +4261,8 @@ SCDecl* SC_TypeOfExprNeeded(Message* Exp, SCNode* Name_space);
 
 SCObject* SC_TypeOfExprSub(Message* Exp, SCNode* Name_space, Message* Side);
 
+SCDecl* SC_TypeOfFloat(Message* Exp, bool Big);
+
 SCObject* SC_TypeOfFunc(Message* Exp, SCNode* Name_space, Message* Side);
 
 SCObject* SC_TypeOfFuncPointer(Message* Exp, SCNode* Name_space, Message* Side);
@@ -4341,6 +4343,8 @@ JB_String* JB_bool_Render(bool Self);
 void JB_bool_Append(bool Self, FastString* Fs_in);
 
 JB_String* JB_bool_Render0(bool Self);
+
+SCClass* SC_bool_TypeFloat(bool Self);
 
 
 
@@ -7204,6 +7208,8 @@ void SC_Cpp__C_RenderDcl(Message* Self, FastStringCpp* Fs);
 
 void SC_Cpp__C_RenderDot(Message* Self, FastStringCpp* Fs);
 
+void SC_Cpp__C_RenderFloat(Message* Self, FastStringCpp* Fs, SCDecl* D);
+
 void SC_Cpp__C_RenderFnc(Message* Self, FastStringCpp* Fs);
 
 void SC_Cpp__C_RenderItem(Message* Self, FastStringCpp* Fs);
@@ -8329,6 +8335,8 @@ void SC_Msg_BecomeWithOpp(Message* Self, SCOperator* Op);
 void SC_Msg_BecomeWithFunc(Message* Self, SCFunction* Func);
 
 void SC_Msg_BecomeAppend(Message* Self, JB_String* S);
+
+void JB_Msg_BecomeClear(Message* Self, Syntax Syx, JB_String* Name);
 
 void JB_Msg_BecomeCopy(Message* Self, Message* Src);
 

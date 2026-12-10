@@ -466,7 +466,7 @@ function TypeOfFloat (|message| exp, |bool| Big, |scdecl|)
 	if big
 		Const = f8.asint
 	  else
-		check (f8.abs <= float.max|float64|)   ("Use a Float64 instead (remove .f suffix)")
+		check (f8.abs <= float.max|float64|)   ("Use a float64 instead (add d suffix)")
 		Const = f8|float|.asint
 	d.NumberConst = Const
 	Return D

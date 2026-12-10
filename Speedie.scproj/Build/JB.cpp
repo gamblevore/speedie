@@ -27,7 +27,7 @@
 
 extern "C" {
 
-extern JB_StringC* JB_LUB[2376];
+extern JB_StringC* JB_LUB[2380];
 
 extern Object_Behaviour JB_Object_FuncTable_;
 
@@ -330,10 +330,9 @@ SCDecl* SC_Comp__AddGlobalConst(JB_String* Name, SCClass* C, uint /*NilState*/ D
 
 void SC_Comp__AddGlobalConstFloat(JB_String* Name, SCClass* C, int64 Value) {
 	SCDecl* D = SC_Comp__AddGlobalConst(Name, C, kSC__NilState_Real);
-	JB_Incr(D);
-	JB_SetRef(D->IsLookupOnly, JB_Syx_PlusNum(kJB_SyxNum, Value));
+	JB_String* Str = JB_dbl_Render(JB_int64_AsFloat(Value), 17, nil);
+	JB_SetRef(D->IsLookupOnly, JB_Syx_OperatorPlus(kJB_SyxNum, Str));
 	(SC_Decl_NumberConstSet(D, Value));
-	JB_Decr(D);
 }
 
 void SC_Comp__AddGlobalConstNum(JB_String* Name, SCClass* C, int64 Value) {
@@ -2584,7 +2583,7 @@ bool SC_Comp__TimeTest(Date Elapsed) {
 	bool CanInstall = true;
 	JB_Flow__Disable();
 	if ((SC__Options_SelfReplacement) and (((JB_Str_Equals(SC__Options_Variant, JB_LUB[1305], true))) and (JB_Platform__Release()))) {
-		int ReliableTime = ((int)(64.0f * (1024.0f * 2.5f)));
+		int ReliableTime = ((int)((std::bit_cast<float>(1115684864)) /*64.0 */ * ((std::bit_cast<float>(1149239296)) /*1024.0 */ * (std::bit_cast<float>(1075838976)) /*2.5 */)));
 		CanInstall = (Elapsed < ReliableTime);
 		if ((!CanInstall)) {
 			JB_Str_Fail(JB_LUB[1104]);
@@ -3533,7 +3532,7 @@ int SC_FB__Init_() {
 		(JB_Dict_ValueSet(_tmPf0, JB_LUB[1639], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_FB__AppOptions_clean)))));
 		(JB_Dict_ValueSet(_tmPf0, JB_LUB[1839], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_FB__AppOptions_help)))));
 		JB_SetRef(SC__FB_AppOptions, _tmPf0);
-		//dispatch;
+		//;
 	}
 	;
 	return 0;
@@ -5048,7 +5047,7 @@ void SC_AC__PerryTalk(SpdProcess* Perry) {
 	SC_AC__ParserRestore();
 	{
 		while (JB_Ind_SyntaxCast((PicoCanGet(Perry->Pico)))) {
-			Message* Cmd = JB_Proc_Get(Perry, 10.0f);
+			Message* Cmd = JB_Proc_Get(Perry, (std::bit_cast<float>(1092616192)) /*10.0 */);
 			JB_Incr(Cmd);
 			if (!Cmd) {
 				JB_EarlyDecr(Cmd);
@@ -6735,7 +6734,7 @@ Message* JB_Tk__ErrorAlwaysAdd(JB_String* S, Ind Start) {
 	JB_SetRef(Err->Name, S);
 	JB_String* D = JB_Tk__GetData();
 	JB_Incr(D);
-	if (JB_Str_IsBinary(D, 512.0f)) {
+	if (JB_Str_IsBinary(D, (std::bit_cast<float>(1140850688)) /*512.0 */)) {
 		JB_SetRef(Err->Name, JB_Str_OperatorPlus(Err->Name, JB_LUB[160]));
 	}
 	 else {
@@ -11709,7 +11708,7 @@ void SC_VM_Builder__VMLine(Message* Line, FastString* Vm) {
 int JB_SP_AppInitSub_() {
 	//cpp_name;
 	//;
-	//dispatch;
+	//;
 	SC_fn_asm_table[1] = (&SC_ASMType__Argument);
 	SC_fn_asm_table[40] = (&SC_ASMType__Argument);
 	SC_fn_asm_table[4] = (&SC_ASMType__Decl);
@@ -11757,7 +11756,7 @@ int JB_SP_AppInitSub_() {
 	(JB_Dict_ValueSet(SC_CppRefTable, JB_LUB[1705], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_CppRefTable_disowns)))));
 	(JB_Dict_ValueSet(SC_CppRefTable, JB_LUB[1709], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_CppRefTable_disturbs)))));
 	(JB_Dict_ValueSet(SC_CppRefTable, JB_LUB[2038], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_Func__Tran_CppRefs)))));
-	//dispatch;
+	//;
 	//;
 	//;
 	//;
@@ -11818,7 +11817,7 @@ int JB_SP_AppInitSub_() {
 	(JB_Dict_ValueSet(SC_FuncPreReader, JB_LUB[1695], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_FuncPreReader_description)))));
 	(JB_Dict_ValueSet(SC_FuncPreReader, JB_LUB[2175], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_SCObject__StatelessFn)))));
 	(JB_Dict_ValueSet(SC_FuncPreReader, JB_LUB[2174], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_SCObject__StatelessFn)))));
-	//dispatch;
+	//;
 	JB_SetRef(SC_FuncLinkageTable, (JB_Dict_Constructor(nil)));
 	(JB_Dict_ValueSet(SC_FuncLinkageTable, JB_LUB[1675], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_FuncLinkageTable_cpp_wrapper)))));
 	(JB_Dict_ValueSet(SC_FuncLinkageTable, JB_LUB[1673], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_FuncLinkageTable_cpp_part)))));
@@ -11826,7 +11825,7 @@ int JB_SP_AppInitSub_() {
 	(JB_Dict_ValueSet(SC_FuncLinkageTable, JB_LUB[2283], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_FuncLinkageTable_visible)))));
 	(JB_Dict_ValueSet(SC_FuncLinkageTable, JB_LUB[1850], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_FuncLinkageTable_ignore)))));
 	(JB_Dict_ValueSet(SC_FuncLinkageTable, JB_LUB[1945], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_FuncLinkageTable_maxasm)))));
-	//dispatch;
+	//;
 	JB_SetRef(SC_ClassOrModuleLinkage, (JB_Dict_Constructor(nil)));
 	(JB_Dict_ValueSet(SC_ClassOrModuleLinkage, JB_LUB[1675], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_ClassOrModuleLinkage_cpp_wrapper)))));
 	(JB_Dict_ValueSet(SC_ClassOrModuleLinkage, JB_LUB[1673], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_ClassOrModuleLinkage_cpp_part)))));
@@ -11844,7 +11843,7 @@ int JB_SP_AppInitSub_() {
 	(JB_Dict_ValueSet(SC_ClassOrModuleLinkage, JB_LUB[2174], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_SCObject__Stateless)))));
 	(JB_Dict_ValueSet(SC_ClassOrModuleLinkage, JB_LUB[1684], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_ClassOrModuleLinkage_datatype)))));
 	(JB_Dict_ValueSet(SC_ClassOrModuleLinkage, JB_LUB[2004], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_ClassOrModuleLinkage_numeric)))));
-	//dispatch;
+	//;
 	JB_SetRef(SC_RootCollectTable, (JB_Dict_Constructor(nil)));
 	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1816], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_Func__NewFunc)))));
 	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1563], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_Func__NewFunc)))));
@@ -11882,7 +11881,7 @@ int JB_SP_AppInitSub_() {
 	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1673], JB_Wrap_ConstructorVoidPtr(nil, ((void*)((&SC_Base__LoadCppPart))))));
 	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[1657], JB_Wrap_ConstructorVoidPtr(nil, ((void*)((&SC_Mod__ConstantCollector))))));
 	(JB_Dict_ValueSet(SC_RootCollectTable, JB_LUB[2194], JB_Wrap_ConstructorVoidPtr(nil, ((void*)((&SC_Mod__ConstantCollector))))));
-	//dispatch;
+	//;
 	JB_SetRef(SC_ClsCollectTable, (JB_Dict_Constructor(nil)));
 	(JB_Dict_ValueSet(SC_ClsCollectTable, JB_LUB[1658], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_Func__NewConstructor)))));
 	(JB_Dict_ValueSet(SC_ClsCollectTable, JB_LUB[1697], JB_Wrap_ConstructorVoidPtr(nil, ((void*)(&SC_Func__NewDestructor)))));
@@ -11926,11 +11925,11 @@ int JB_SP_AppInitSub_() {
 	(JB_Dict_ValueSet(SC_ClsCollectTable, JB_LUB[1961], JB_Wrap_ConstructorVoidPtr(nil, ((void*)((&SC_DontRemove))))));
 	(JB_Dict_ValueSet(SC_ClsCollectTable, JB_LUB[1657], JB_Wrap_ConstructorVoidPtr(nil, ((void*)((&SC_Mod__ConstantCollector))))));
 	(JB_Dict_ValueSet(SC_ClsCollectTable, JB_LUB[2194], JB_Wrap_ConstructorVoidPtr(nil, ((void*)((&SC_Mod__ConstantCollector))))));
-	//dispatch;
+	//;
 	//;
 	JB_SetRef(SC_fs_tmp_num, JB_FS_Constructor(nil));
 	//;
-	//dispatch;
+	//;
 	SC_ExprFuncs[37] = ((&SC_TypeOfRel));
 	SC_ExprFuncs[38] = ((&SC_TypeOfERel));
 	SC_ExprFuncs[26] = ((&SC_TypeOfBRel));
@@ -14526,6 +14525,23 @@ SCObject* SC_TypeOfExprSub(Message* Exp, SCNode* Name_space, Message* Side) {
 	return nil;
 }
 
+SCDecl* SC_TypeOfFloat(Message* Exp, bool Big) {
+	SCDecl* D = SC_Decl_CopyDecl(SC_bool_TypeFloat(Big)->TypeNormal, false);
+	Float64 F8 = JB_Msg_Float(Exp);
+	int64 Const = 0;
+	if (Big) {
+		Const = JB_dbl_AsInt(F8);
+	}
+	 else {
+		if (fabs(F8) > ((Float64)JB_f__max())) {
+			JB_Str_Fail(JB_LUB[1915]);
+		}
+		Const = JB_f_AsInt(((float)F8));
+	}
+	(SC_Decl_NumberConstSet(D, Const));
+	return D;
+}
+
 SCObject* SC_TypeOfFunc(Message* Exp, SCNode* Name_space, Message* Side) {
 	SCObject* Fn = SC_TypeOfFuncSub(Exp, Name_space, Side);
 	if (!Fn) {
@@ -14796,15 +14812,7 @@ SCObject* SC_TypeOfNum(Message* Exp, SCNode* Name_space, Message* Side) {
 SCObject* SC_TypeOfNumSub(Message* Exp, SCNode* Name_space, Message* Side) {
 	JB_String* N = Exp->Name;
 	if (JB_Str_ContainsString(N, JB_LUB[392])) {
-		SCDecl* D = SC_Decl_CopyDecl(SC_Typefloat->TypeNormal, false);
-		Float64 F8 = JB_Msg_Float(Exp);
-		if ((SC_Decl_CArraySize(D, 1) == 4) and (!Side)) {
-			(SC_Decl_NumberConstSet(D, JB_f_AsInt(((float)F8))));
-		}
-		 else {
-			(SC_Decl_NumberConstSet(D, JB_dbl_AsInt(F8)));
-		}
-		return D;
+		return SC_TypeOfFloat(Exp, false);
 	}
 	int64 Val = JB_Msg_Int(Exp, 0);
 	SCDecl* D2 = SC_Decl_CopyDecl(SC_TypeInt->TypeNormal, false);
@@ -15268,10 +15276,12 @@ SCObject* SC_TypeOfThgSub(Message* Exp, SCNode* Name_space, Message* Side, bool 
 		}
 	}
 	 else if (JB_Object_FastIsa(R, &SCDeclData)) {
-		SC_Decl_MarkAsUsed(((SCDecl*)R), Side, nil);
 		JB_Object* O = ((SCDecl*)R)->IsLookupOnly;
+		SC_Decl_MarkAsUsed(((SCDecl*)R), Side, nil);
 		if (JB_Object_Isa(O, &MessageData)) {
-			SC_Msg_SafeReplaceWith(Exp, JB_Msg_Copy(((Message*)O), Exp));
+			O = JB_Msg_Copy(((Message*)O), Exp);
+			SC_Msg_SafeReplaceWith(Exp, ((Message*)O));
+			JB_SetRef(((Message*)O)->Obj, R);
 		}
 	}
 	return R;
@@ -15313,13 +15323,12 @@ SCObject* SC_TypeOfType(Message* Exp, SCNode* Name_space, Message* Side) {
 
 SCObject* SC_TypeOfUnit(Message* Exp, SCNode* Name_space, Message* Side) {
 	Message* It = ((Message*)JB_List_First(Exp));
-	if (JB_Msg_SyntaxEquals(Exp, JB_LUB[1915], false)) {
-		JB_Msg_BecomeStr(Exp, kJB_SyxBra, JB_LUB[0]);
-		It->Type = kJB_SyxNum;
-		return SC_TypeOfNum(It, Name_space, Exp);
+	JB_String* Unit = Exp->Name;
+	if (JB_Str_Equals(Unit, JB_LUB[1681], false)) {
+		JB_Msg_BecomeClear(Exp, kJB_SyxNum, It->Name);
+		return SC_TypeOfFloat(Exp, true);
 	}
 	SCClass* Type = SC_TypeInt;
-	JB_String* Unit = Exp->Name;
 	Float64 Mul = ((Float64)JB_Str_SuffixSize(Unit));
 	if (Mul) {
 		0;
@@ -15329,35 +15338,35 @@ SCObject* SC_TypeOfUnit(Message* Exp, SCNode* Name_space, Message* Side) {
 	}
 	 else {
 		Type = SC_TypeDuration;
-		Float64 S4 = ((Float64)(64.0f * 1024.0f));
+		Float64 S4 = ((Float64)(std::bit_cast<float>(1199570944)) /*65536.0 */);
 		if (JB_Str_Equals(Unit, JB_LUB[2126], false)) {
 			Mul = S4;
 		}
 		 else if (JB_Str_Equals(Unit, JB_LUB[1963], false)) {
-			Mul = ((Float64)64.0f);
+			Mul = ((Float64)(std::bit_cast<float>(1115684864)) /*64.0 */);
 		}
 		 else if (JB_Str_Equals(Unit, JB_LUB[2129], false)) {
-			Mul = (4614256656552045848);
+			Mul = ((std::bit_cast<double>(4614256656552045848ull)) /*3.14159265358979311 */);
 			Type = SC_TypeFloat64;
 		}
 		 else if (JB_Str_Equals(Unit, JB_LUB[2130], false)) {
-			Mul = (4618760256179416344);
+			Mul = ((std::bit_cast<double>(4618760256179416344ull)) /*6.28318530717958623 */);
 			Type = SC_TypeFloat64;
 		}
 		 else if (SC_Msg_UnitMatch(Exp, JB_LUB[1687], JB_LUB[1686])) {
-			Mul = (((Float64)86400.0f) * S4);
+			Mul = (((Float64)(std::bit_cast<float>(1202241536)) /*86400.0 */) * S4);
 		}
 		 else if (SC_Msg_UnitMatch(Exp, JB_LUB[2324], JB_LUB[2323])) {
-			Mul = (((Float64)604800.0f) * S4);
+			Mul = (((Float64)(std::bit_cast<float>(1226024960)) /*604800.0 */) * S4);
 		}
 		 else if (SC_Msg_UnitMatch(Exp, JB_LUB[2345], JB_LUB[2344])) {
-			Mul = (((Float64)31536000.0f) * S4);
+			Mul = (((Float64)(std::bit_cast<float>(1274059200)) /*31536000.0 */) * S4);
 		}
 		 else if (SC_Msg_UnitMatch(Exp, JB_LUB[1953], JB_LUB[1951])) {
-			Mul = (((Float64)60.0f) * S4);
+			Mul = (((Float64)(std::bit_cast<float>(1114636288)) /*60.0 */) * S4);
 		}
 		 else if (SC_Msg_UnitMatch(Exp, JB_LUB[1846], JB_LUB[1845])) {
-			Mul = (((Float64)3600.0f) * S4);
+			Mul = (((Float64)(std::bit_cast<float>(1163984896)) /*3600.0 */) * S4);
 		}
 		 else {
 			if (true) {
@@ -15367,7 +15376,7 @@ SCObject* SC_TypeOfUnit(Message* Exp, SCNode* Name_space, Message* Side) {
 	}
 	Float64 Val = JB_Msg_Float(It);
 	if (!Mul) {
-		Val = (((Float64)1.0f) / Val);
+		Val = (((Float64)(std::bit_cast<float>(1065353216)) /*1.0 */) / Val);
 		Type = SC_Typefloat;
 	}
 	 else {
@@ -15387,7 +15396,7 @@ SCObject* SC_TypeOfUnit(Message* Exp, SCNode* Name_space, Message* Side) {
 	}
 	 else if (CanFloat) {
 		JB_SetRef(Str, JB_dbl_Render(Val, 24, nil));
-		Float64 Big = ((Float64)(16.0f * (1024.0f * 1024.0f)));
+		Float64 Big = ((Float64)((std::bit_cast<float>(1098907648)) /*16.0 */ * ((std::bit_cast<float>(1149239296)) /*1024.0 */ * (std::bit_cast<float>(1149239296)) /*1024.0 */)));
 		if ((Val >= Big) or (Val < (-Big))) {
 			JB_SetRef(D->Type, SC_TypeFloat64);
 			X = JB_dbl_AsInt(Val);
@@ -15411,9 +15420,8 @@ SCObject* SC_TypeOfUnit(Message* Exp, SCNode* Name_space, Message* Side) {
 	if (JB_Msg_SyntaxEquals(It, Str, false)) {
 		JB_SetRef(Str, It->Name);
 	}
-	JB_Msg_BecomeStr(Exp, kJB_SyxNum, Str);
+	JB_Msg_BecomeClear(Exp, kJB_SyxNum, Str);
 	JB_Decr(Str);
-	JB_Tree_Clear(Exp);
 	JB_SafeDecr(D);
 	return D;
 }
@@ -15647,6 +15655,10 @@ JB_String* JB_bool_Render0(bool Self) {
 	return ((JB_StringC*)JB_Ternary((Self), JB_LUB[2224], JB_LUB[1756]));
 }
 
+SCClass* SC_bool_TypeFloat(bool Self) {
+	return ((SCClass*)JB_Ternary((Self), SC_TypeFloat64, SC_Typefloat));
+}
+
 
 bool JB_byte_Failed2(uint /*byte*/ Self) {
 	bool Rz = false;
@@ -15755,7 +15767,7 @@ float JB_f_ClampWithF(float Self, float H) {
 
 float JB_f_Cos(float Self) {
 	//visible;
-	return __cospif(Self * 2.0f);
+	return __cospif(Self * (std::bit_cast<float>(1073741824)) /*2.0 */);
 }
 
 float JB_f_Fract(float Self) {
@@ -15775,7 +15787,7 @@ float JB_f_FloatMix(float Self, float A, float B) {
 }
 
 float JB_f_Pow(float Self, int N) {
-	float Rz = 0.0f;
+	float Rz = 0.0;
 	//visible;
 	Rz = Self;
 	{
@@ -15791,13 +15803,13 @@ float JB_f_Pow(float Self, int N) {
 
 float JB_f_SmoothStep(float Self, float Low, float High) {
 	//visible;
-	float T = JB_f_ClampWithF(((Self - Low) / (High - Low)), 1.0f);
-	return T * (T * (3.0f - (2.0f * T)));
+	float T = JB_f_ClampWithF(((Self - Low) / (High - Low)), (std::bit_cast<float>(1065353216)) /*1.0 */);
+	return T * (T * ((std::bit_cast<float>(1077936128)) /*3.0 */ - ((std::bit_cast<float>(1073741824)) /*2.0 */ * T)));
 }
 
 float JB_f_Tan(float Self) {
 	//visible;
-	return __tanpif(Self * 2.0f);
+	return __tanpif(Self * (std::bit_cast<float>(1073741824)) /*2.0 */);
 }
 
 float JB_f_Uncos(float Self) {
@@ -15811,11 +15823,11 @@ float JB_f_Unsin(float Self) {
 }
 
 float JB_f_UnTan(float Self, float Y) {
-	float Rz = 0.0f;
+	float Rz = 0.0;
 	//visible;
 	Rz = atan2f(Self, Y);
 	Rz = (Rz * (-kJB__Math_iTau));
-	if (Rz < 0.0f) {
+	if (Rz < 0.0) {
 		(++Rz);
 	}
 	return Rz;
@@ -16666,14 +16678,14 @@ float SC_Reg_F32(ASMReg Self) {
 	if (SC_Reg_Reg(Self)) {
 		return SC_FAT_F32(SC_Reg_NeedFAT(Self));
 	}
-	return 0.0f;
+	return 0.0;
 }
 
 Float64 SC_Reg_F64(ASMReg Self) {
 	if (SC_Reg_Reg(Self)) {
 		return SC_FAT_F64(SC_Reg_NeedFAT(Self));
 	}
-	return 0.0f;
+	return 0.0;
 }
 
 FatASM* SC_Reg_FAT(ASMReg Self) {
@@ -16712,7 +16724,7 @@ Float64 SC_Reg_float(ASMReg Self) {
 		}
 		return ((Float64)SC_FAT_F32(F));
 	}
-	return 0.0f;
+	return 0.0;
 }
 
 ASMReg SC_Reg_HaveAddr(ASMReg Self) {
@@ -19582,7 +19594,7 @@ ASM* SC_ASM_Write__Encode(FatASM* Self, ASM* Curr, ASM* After) {
 
 
 float JB_Duration_Float(JB_Duration Self) {
-	return ((float)(((Float64)Self) / ((Float64)(64.0f * 1024.0f))));
+	return ((float)(((Float64)Self) / ((Float64)((std::bit_cast<float>(1115684864)) /*64.0 */ * (std::bit_cast<float>(1149239296)) /*1024.0 */))));
 }
 
 
@@ -20141,7 +20153,7 @@ int SC_nil__Init_() {
 		//;
 		//;
 		//;
-		//dispatch;
+		//;
 		SC__nil_NilTable[10] = (&SC_nil__Thing);
 		SC__nil_NilTable[31] = (&SC_nil__Bracket);
 		SC__nil_NilTable[3] = (&SC_nil__Type);
@@ -21156,7 +21168,7 @@ ASM* SC_FAT_DoNotEncode(FatASM* Self, ASM* Curr, ASM* After) {
 }
 
 float SC_FAT_F32(FatASM* Self) {
-	float Rz = 0.0f;
+	float Rz = 0.0;
 	uint64* A = (&Self->_Const);
 	Rz = ((float*)A)[0];
 	if (!Rz) {
@@ -21166,7 +21178,7 @@ float SC_FAT_F32(FatASM* Self) {
 }
 
 Float64 SC_FAT_F64(FatASM* Self) {
-	Float64 Rz = 0.0f;
+	Float64 Rz = 0.0;
 	Rz = ((double*)((&Self->_Const)))[0];
 	if (!Rz) {
 		Rz = 0;
@@ -21658,7 +21670,7 @@ void SC_FAT_RendaKnst(FatASM* Self, FastString* Fs, int SoFar) {
 		JB_FS_AppendInt64(Fs, ((int64)SC_FAT_Const(Self)));
 	}
 	 else {
-		Float64 Num = 0.0f;
+		Float64 Num = 0.0;
 		if (JB_TC_ByteCount(Ty) == 4) {
 			Num = ((Float64)SC_FAT_F32(Self));
 		}
@@ -25868,8 +25880,8 @@ ASMReg SC_Pac_QuickFloatDiv(Assembler* Self, Message* Exp, ASMReg Dest, ASMReg L
 	}
 	Float64 V = SC_Reg_float(R);
 	Float64 V2 = fabs(V);
-	if ((V2 == 1.0f) or (V2 == 0.0f)) {
-		if (V2 == 0.0f) {
+	if ((V2 == (std::bit_cast<float>(1065353216)) /*1.0 */) or (V2 == 0.0)) {
+		if (V2 == 0.0) {
 			SC_Msg_DivByZero(Exp);
 		}
 		SC_Pac_NopTempConstWithReg(Self, R);
@@ -25883,11 +25895,11 @@ ASMReg SC_Pac_QuickFloatMul(Assembler* Self, Message* Exp, ASMReg Dest, ASMReg L
 		return 0;
 	}
 	Float64 V = SC_Reg_float(R);
-	if ((V == 1.0f) or ((V == 0.0f) or (V == -1.0f))) {
+	if ((V == (std::bit_cast<float>(1065353216)) /*1.0 */) or ((V == 0.0) or (V == (std::bit_cast<float>(-1082130432)) /*-1.0 */))) {
 		SC_Pac_NopTempConstWithReg(Self, R);
 		return SC_Pac_Quick1Or1Sub(Self, Dest, L, ((int)V), Exp);
 	}
-	if (V == 2.0f) {
+	if (V == (std::bit_cast<float>(1073741824)) /*2.0 */) {
 		SC_Pac_NopTempConstWithReg(Self, R);
 		return SC_Pac_Plus(Self, Exp, Dest, L, L);
 	}
@@ -29295,6 +29307,26 @@ void SC_Cpp__C_RenderDot(Message* Self, FastStringCpp* Fs) {
 	}
 }
 
+void SC_Cpp__C_RenderFloat(Message* Self, FastStringCpp* Fs, SCDecl* D) {
+	int64 Num = ((int64)SC_Decl_ExportPosition(D));
+	if (!Num) {
+		JB_FS_AppendFloat(Fs, 0, 0, false);
+		return;
+	}
+	if (D->Type->ClsSize_ == 4) {
+		JB_FS_AppendString(Fs, JB_LUB[2377]);
+		JB_FS_AppendInt64(Fs, Num);
+	}
+	 else {
+		JB_FS_AppendString(Fs, JB_LUB[2378]);
+		JB_FS_AppendInt64(Fs, Num);
+		JB_FS_AppendString(Fs, JB_LUB[2379]);
+	}
+	JB_FS_AppendString(Fs, JB_LUB[2376]);
+	JB_FS_AppendString(Fs, Self->Name);
+	JB_FS_AppendString(Fs, JB_LUB[166]);
+}
+
 void SC_Cpp__C_RenderFnc(Message* Self, FastStringCpp* Fs) {
 	Message* F = ((Message*)JB_List_First(Self));
 	Message* Ch1 = ((Message*)JB_List_NextSib(F));
@@ -29332,12 +29364,11 @@ void SC_Cpp__C_RenderNothing(Message* Self, FastStringCpp* Fs) {
 
 void SC_Cpp__C_RenderNum(Message* Self, FastStringCpp* Fs) {
 	SCDecl* D = SC_Msg_FastDecl(Self);
-	int64 Num = ((int64)SC_Decl_ExportPosition(D));
 	if (SC_Decl_IsFloat(D)) {
-		JB_FS_AppendString(Fs, Self->Name);
-		JB_FS_AppendByte2(Fs, 'f');
+		return SC_Cpp__C_RenderFloat(Self, Fs, D);
 	}
-	 else if (Num) {
+	int64 Num = ((int64)SC_Decl_ExportPosition(D));
+	if (Num) {
 		JB_FS_AppendInt64(Fs, Num);
 	}
 	 else {
@@ -34775,7 +34806,7 @@ JB_String* JB_Str_RenderSpeed(JB_String* Self, JB_Object* Fs_in, int64 BytesIn, 
 		JB_FreeIfDead(JB_int64_StrSize(BytesOut, Fs));
 		if (BytesIn) {
 			JB_FS_AppendString(Fs, JB_LUB[152]);
-			float Ratio = (((float)(JB_int64_OperatorDiv(BytesOut, BytesIn))) * 100.0f);
+			float Ratio = (((float)(JB_int64_OperatorDiv(BytesOut, BytesIn))) * (std::bit_cast<float>(1120403456)) /*100.0 */);
 			JB_FS_AppendFloat(Fs, Ratio, 1, false);
 			JB_FS_AppendString(Fs, JB_LUB[276]);
 		}
@@ -34784,32 +34815,32 @@ JB_String* JB_Str_RenderSpeed(JB_String* Self, JB_Object* Fs_in, int64 BytesIn, 
 		JB_FS_AppendString(Fs, JB_LUB[213]);
 	}
 	float Seconds = fabsf(JB_Duration_Float(Duration));
-	if (Seconds >= 1.0f) {
+	if (Seconds >= (std::bit_cast<float>(1065353216)) /*1.0 */) {
 		JB_FS_AppendFloat(Fs, Seconds, 2 + (Seconds < ((float)10)), false);
 	}
-	 else if (Seconds >= 0.001f) {
-		JB_FS_AppendFloat(Fs, Seconds * 1000.0f, 2, false);
+	 else if (Seconds >= (std::bit_cast<float>(981668463)) /*0.001 */) {
+		JB_FS_AppendFloat(Fs, Seconds * (std::bit_cast<float>(1148846080)) /*1000.0 */, 2, false);
 		JB_FS_AppendByte(Fs, 'm');
 	}
 	 else {
-		JB_FS_AppendFloat(Fs, Seconds * 1000000.0f, 2, false);
+		JB_FS_AppendFloat(Fs, Seconds * (std::bit_cast<float>(1232348160)) /*1000000.0 */, 2, false);
 		JB_FS_AppendString(Fs, JB_LUB[2276]);
 	}
 	JB_FS_AppendByte2(Fs, 's');
 	if (Seconds and BytesIn) {
-		float Scale = 1048576.0f;
+		float Scale = (std::bit_cast<float>(1233125376)) /*1048576.0 */;
 		uint Unit = 'M';
 		float Rate = ((float)BytesIn) / (Scale * Seconds);
-		if (Rate >= 1024.0f) {
-			Rate = (Rate / 1024.0f);
+		if (Rate >= (std::bit_cast<float>(1149239296)) /*1024.0 */) {
+			Rate = (Rate / (std::bit_cast<float>(1149239296)) /*1024.0 */);
 			Unit = 'G';
 		}
-		 else if (Rate <= 1.0f) {
-			Rate = (Rate * 1024.0f);
+		 else if (Rate <= (std::bit_cast<float>(1065353216)) /*1.0 */) {
+			Rate = (Rate * (std::bit_cast<float>(1149239296)) /*1024.0 */);
 			Unit = 'K';
 		}
 		int Dp = 2;
-		if (Rate <= 0.01f) {
+		if (Rate <= (std::bit_cast<float>(1008981770)) /*0.01 */) {
 			Dp = 5;
 		}
 		JB_FS_AppendString(Fs, JB_LUB[142]);
@@ -36648,9 +36679,7 @@ void JB_Msg_BecomeStr(Message* Self, Syntax Type, JB_String* Name) {
 
 void JB_Msg_BecomeMsg(Message* Self, Message* Src) {
 	//cpp_part;
-	Self->Type = Src->Type;
-	JB_SetRef(Self->Name, Src->Name);
-	JB_Tree_Clear(Self);
+	JB_Msg_BecomeClear(Self, Src->Type, Src->Name);
 	JB_Tree_PrependAll(Self, Src);
 }
 
@@ -36692,19 +36721,21 @@ void SC_Msg_BecomeAppend(Message* Self, JB_String* S) {
 	}
 }
 
-void JB_Msg_BecomeCopy(Message* Self, Message* Src) {
-	Self->Type = Src->Type;
-	JB_SetRef(Self->Name, Src->Name);
+void JB_Msg_BecomeClear(Message* Self, Syntax Syx, JB_String* Name) {
+	Self->Type = Syx;
+	JB_SetRef(Self->Name, Name);
 	JB_Tree_Clear(Self);
+}
+
+void JB_Msg_BecomeCopy(Message* Self, Message* Src) {
+	JB_Msg_BecomeClear(Self, Src->Type, Src->Name);
 	JB_Msg_CopyAllInto(Src, Self);
 }
 
 void JB_Msg_BecomeMacro(Message* Self, Message* M, Message* Orig, Array* Prms) {
 	Message* S = JB_Macro_Source(M);
 	if (S) {
-		JB_Tree_Clear(Self);
-		Self->Type = S->Type;
-		JB_SetRef(Self->Name, S->Name);
+		JB_Msg_BecomeClear(Self, S->Type, S->Name);
 		JB_Msg_AppendMacro(Self, M, Orig, Prms);
 	}
 }
@@ -38436,9 +38467,7 @@ void SC_Msg_DefaultPrmFix(Message* Self, SCDecl* Base) {
 					return;
 				}
 				S = ((Message*)JB_List_Parent(S));
-				S->Type = kJB_SyxThg;
-				JB_SetRef(S->Name, Base->Type->Name);
-				JB_Tree_Clear(S);
+				JB_Msg_BecomeClear(S, kJB_SyxThg, Base->Type->Name);
 			}
 			_Valuef3 = _N_f2;
 		};
@@ -39572,7 +39601,7 @@ Float64 JB_Msg_Float(Message* Self) {
 	if (Self) {
 		return JB_Str_TextDouble(Self->Name, Self, false);
 	}
-	return 0.0f;
+	return 0.0;
 }
 
 FatASM* SC_Msg_FLOG(Message* Self, ASMReg R1, ASMReg R2) {
@@ -44788,8 +44817,7 @@ int SC_Msg_TryImproveShiftConstants(Message* Self, SCDecl* LC, SCDecl* RC) {
 	}
 	 else {
 		(SC_Decl_ExportPositionSet(Ty2, Nk));
-		JB_Msg_BecomeStr(Self, kJB_SyxNum, JB_int64_Render(((int64)Nk), nil));
-		JB_Tree_Clear(Self);
+		JB_Msg_BecomeClear(Self, kJB_SyxNum, JB_int64_Render(((int64)Nk), nil));
 	}
 	return kSC__CustomOps_RecheckType;
 }
@@ -46262,7 +46290,7 @@ SCClass* SC_Decl_Better_Numeric_Sub(SCDecl* Self, SCDecl* Ot, OpMode Op, Message
 		int Bits = SC_Decl_BestFloat(Self, Ot);
 		bool Big = (Bits > 32);
 		int FF = JB_Ternary((Big), JB_TC_Floatness(kJB__TC_Double), JB_TC_Floatness(kJB__TC_Float));
-		SCClass* Dest = ((SCClass*)JB_Ternary((Big), SC_TypeFloat64, SC_Typefloat));
+		SCClass* Dest = SC_bool_TypeFloat(Big);
 		if (JB_TC_Floatness(S) != FF) {
 			SC_Msg_CastToClass(Left, Dest, nil);
 		}
@@ -58716,9 +58744,8 @@ Message* SC_Func__GetFileString(Message* Msg, JB_String* Name) {
 		OK = JB_Str_Exists(Data);
 	}
 	if (OK) {
-		JB_Msg_BecomeStr(Msg, kJB_SyxStr, Data);
+		JB_Msg_BecomeClear(Msg, kJB_SyxStr, Data);
 		(SC__Imp_Recent = JB_int64_OperatorMax(SC__Imp_Recent, JB_File_Modified(F)));
-		JB_Tree_Clear(Msg);
 		SC_Func__ObjectifyString(Msg);
 		JB_EarlyDecr(F);
 		JB_EarlyDecr(Data);
@@ -58800,7 +58827,7 @@ int SC_Func__Init_() {
 		(JB_Dict_ValueSet(_tmPf0, JB_LUB[2112], JB_Wrap_ConstructorVoidPtr(nil, ((void*)((&SC_Func__Tran_Return))))));
 		(JB_Dict_ValueSet(_tmPf0, JB_LUB[2105], JB_Wrap_ConstructorVoidPtr(nil, ((void*)((&SC_Tran_Rejoin))))));
 		JB_SetRef(SC__Func_TemporalStatements, _tmPf0);
-		//dispatch;
+		//;
 		//;
 	}
 	;
@@ -60160,8 +60187,7 @@ bool SC_Func__Tran_FuncTable(Message* Msg) {
 		}
 		JB_SetRef(Items->Name, JB_LUB[1706]);
 		Items->Type = kJB_SyxArr;
-		JB_Tree_Clear(Msg);
-		Msg->Type = kJB_SyxDecl;
+		JB_Msg_BecomeClear(Msg, kJB_SyxDecl, JB_LUB[0]);
 		JB_Msg_AppendSyx(Msg, kJB_SyxEmb, JB_LUB[0]);
 		Message* _tmPf7 = JB_Syx_OperatorPlus(kJB_SyxThg, Name);
 		JB_Incr(_tmPf7);
@@ -61960,4 +61986,4 @@ SortComparison SC_Mod__Sorter(SCModule* Self, SCModule* B) {
 
 }
 
-// -110460761382994913 2897101738296631690
+// -449240351295538516 3596400751170266445
