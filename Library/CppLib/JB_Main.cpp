@@ -7,7 +7,7 @@
 
 #include <stdio.h>
 
-#define API extern "C" // ??
+#define  API  extern "C"
 
 API int JB_SP_Run (const char** Args, int Mode);
 API int main (int count, const char** Args) {
