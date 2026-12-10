@@ -267,13 +267,13 @@ struct PicoBuff {
 	std::atomic_uint	Tail;
 	std::atomic_uint	Head;
 	int					Size;
-	int					Pipe;
+	int					BuffPipe;
 	void*				ThreadArgs;
 	int					ThreadMode;
 	std::atomic_short	RefCount;
 	char				Data[0];             ;;;/*_*/;;;
 
-	static PicoBuff* New (int bits, const char* name, PicoComms* O, int pipe) { // 🕷️vv🕷️
+	static PicoBuff* New (int bits, const char* name, PicoComms* O, int pipe=-1) { // 🕷️vv🕷️
 		PicoBuff* Rz = nullptr; 
 		do {
 			if ((Rz = (PicoBuff*)calloc((1<<bits)+sizeof(PicoBuff), 1))) break;
@@ -281,7 +281,7 @@ struct PicoBuff {
 			bits--; 
 		} while (true);
 		Rz->Tail = 0; Rz->Head = 0; Rz->ThreadArgs = 0; Rz->ThreadMode = 0;
-		Rz->RefCount = 1; Rz->Pipe = pipe;
+		Rz->RefCount = 1; Rz->BuffPipe = pipe;
 		Rz->Size = 1<<bits; Rz->Name = name;
 		return Rz;
 	}
@@ -311,8 +311,12 @@ struct PicoBuff {
 	}
 	
 	static void Decr (PicoBuff* self) {
-		if (self and --(self->RefCount) == 0)
+		if (self and --(self->RefCount) == 0) {
+			int P = self->BuffPipe;
+			self->BuffPipe = -1;
+			if (P >= 0) close(P);
 			free(self);
+		}
 	}
 		
 	PicoMessage AskUsed () {
@@ -428,34 +432,38 @@ struct PicoComms : PicoConfig {
 	}
 
 	/// **Class Initialisation Helpers**
-	bool MiniPipe (int Pipe[2], int Mode, int Std) {
-		if (Mode >= 1)
-			return true;
-
+	bool MiniPipe (int Pipe[2]) {
 		if (pipe(Pipe))
 			return failed();
 		unblock(Pipe[0]);
 		return true;
 	}
 	
-	void* ChildClosePipes (int* Capture, int Std_FileNo) {
+	int SafeDup (int A, int B) {
+		while (dup2(A, B) == -1) {
+			int err = errno;
+			if (err != EINTR and err != EBUSY) {	
+				failed(err);
+				return err;
+			}
+		}
+		return 0;
+	}
+	
+	void StdReplace (int Std_FileNo, int* Capture) {
 		int WR = Capture[1];
 		if (WR >= 0) {
-			while (dup2(WR, Std_FileNo) == -1) {
-				int err = errno;
-				if (err != EINTR and err != EBUSY)	
-					return failed();
-			}
+			SafeDup(WR, Std_FileNo);
 			close(WR);
 			close(Capture[0]);
 		}
-		return nullptr;
+		return;
 	}
 	
 
 	/// **Initialisation**
-	int SimpleExec (const char* DebugName, bool NoMsgs, int NoStdOut, int NoStdErr, const char** argv) {
-		int PID = StartExec(DebugName, NoMsgs, NoStdOut, NoStdErr);
+	int SimpleExec (const char* DebugName, bool NoMsgs, int StdOutMode, int StdErrMode, const char** argv) {
+		int PID = StartExec(DebugName, NoMsgs, StdOutMode, StdErrMode);
 		if (PID)
 			return PID;
 		// CHILD
@@ -464,11 +472,13 @@ struct PicoComms : PicoConfig {
 		exit(errno); // execvp can fail!
 	}
 	
-	int StartExec (const char* Name, bool NoMsgs, int NoStdOut, int NoStdErr) {
-		int Out[2] = {-1, -1};  int Err[2] = {-1, -1};
-		if ( (!MiniPipe(Out, NoStdOut, STDOUT_FILENO))
-		  or (!MiniPipe(Err, NoStdErr, STDERR_FILENO)  and  GiveUp(Out) < 0))
+	int StartExec (const char* Name, bool NoMsgs, int StdOutMode, int StdErrMode) {
+		int Out[2] = {-1, -1};
+		if (StdOutMode == 0 and !MiniPipe(Out))
 			return -errno;
+		int Err[2] = {-1, -1};
+		if (StdErrMode == 0 and !MiniPipe(Err))
+			return GiveUp(Out);
 
 		ChildID = 0;
 		PIDStatus = -2;
@@ -479,27 +489,31 @@ struct PicoComms : PicoConfig {
 		IsParent = child;
 		if (!IsParent) {
 			ExecFlags |= PicoExecForked;
-			if (NoStdOut == 1) 
+			if (StdOutMode == 1) 
 				sclose(STDOUT_FILENO);
-			if (NoStdErr == 1) 
+			if (StdErrMode == 1) 
 				sclose(STDERR_FILENO);
 			pico_thread_count = 0;
-			ChildClosePipes(Out, STDOUT_FILENO);
-			ChildClosePipes(Err, STDERR_FILENO);
+			StdReplace(STDOUT_FILENO, Out);
+			StdReplace(STDERR_FILENO, Err);
 			return 0;
 		}
 		
 		PartClosed &= 15;
 		pico_init(0);
 		
-		if (!NoStdOut) {
+	/// 0) Captures piped data and saves it in our `PicoComms`.
+	/// 1) Closes the pipe. We don't get it. No one gets it. It just disappears.
+	/// 2) PassThru of piped data. If the child prints to `stdout`, it appears as our `stdout`. (Done via pipe setup. We don't touch the data.)
+
+		if (StdOutMode == 0) {
 			close(Out[1]);
 			StdOut = PicoBuff::New(18, "StdOut", this, Out[0]);
 			if (StdOut)
 				PartClosed &=~ 4;
 		}
 		
-		if (!NoStdErr) {
+		if (StdErrMode == 0) {
 			close(Err[1]);
 			StdErr = PicoBuff::New(16, "StdErr", this, Err[0]);
 			if (StdErr)
@@ -821,9 +835,9 @@ struct PicoComms : PicoConfig {
 			if (!PreData) pre_grab();
 		}
 		if (!(PartClosed&4))
-			read_part(StdOut, StdOut->Pipe, 4);
+			read_part(StdOut, StdOut->BuffPipe, 4);
 		if (!(PartClosed&8))
-			read_part(StdErr, StdErr->Pipe, 8);
+			read_part(StdErr, StdErr->BuffPipe, 8);
 		ReadLock.leave();
 	}
 
@@ -915,9 +929,9 @@ struct PicoComms : PicoConfig {
 	}
 	
 	bool alloc_msg_buffs () {
-		if (!Sending and !(Sending = PicoBuff::New(Bits, "Send", this, -1)))
+		if (!Sending and !(Sending = PicoBuff::New(Bits, "Send", this)))
 			return failed(ENOBUFS);
-		if (!Reading and !(Reading = PicoBuff::New(Bits, "Read", this, -1)))
+		if (!Reading and !(Reading = PicoBuff::New(Bits, "Read", this)))
 			return failed(ENOBUFS);
 		PartClosed &= ~3; // Open up sending and reading. Say they are "not closed".
 		PartClosed &= 15; // Make it not 255 anymore.
@@ -933,11 +947,7 @@ struct PicoComms : PicoConfig {
 	}
 	
 	bool add_msg_buffs (int Sock) {
-		if (int S = Socket; S > 0) { // currently open still.
-			Socket = -1;
-			close(S);
-			pico_open_sockets--;
-		}
+		close_socket_for_real();
 		unblock(Sock);
 		Socket = Sock;
 		pico_open_sockets++;
@@ -1070,11 +1080,12 @@ struct PicoComms : PicoConfig {
 	}
 	
 	int sclose (int FD) {
+		// Block anything accidentally reusing StdErr/StdOut (from open), despite it being closed.
 		int Null = PicoDevNull;
 		if (Null < -1)
 			PicoDevNull = Null = open("/dev/null", O_WRONLY);
 		if (Null >= 0)
-			return dup2(Null, FD);
+			return SafeDup(Null, FD);
 		SayEvent("Unable to open /dev/null"); // ARGH!
 		return close(FD);
 	}
@@ -1287,7 +1298,7 @@ extern "C" int PicoStartFork (PicoComms* M, const char* Name=nullptr) _pico_code
 )
 
 
-extern "C" int PicoExec (PicoComms* M, const char* DebugName, const char** argv, bool NoMsgs=false, int NoStdOut=2, int NoStdErr=2) _pico_code_ (
+extern "C" int PicoExec (PicoComms* M, const char* DebugName, const char** argv, bool NoMsgs=false, int StdOutMode=2, int StdErrMode=2) _pico_code_ (
 /// Will `exec` a new subprocess. Returns a child PID on success, otherwise returns `-errno`.
 /// The `PicoComms` passed can get `stderr`, `stdout` and `PicoMsg` connected.
 /// Thats up to 3 pipes that *can* be made. Each can be disabled.
@@ -1296,7 +1307,7 @@ extern "C" int PicoExec (PicoComms* M, const char* DebugName, const char** argv,
 	/// 1) Closes the pipe. We don't get it. No one gets it. It just disappears.
 	/// 2) PassThru of piped data. If the child prints to `stdout`, it appears as our `stdout`. (Done via pipe setup. We don't touch the data.)
 /// `NoMsgs` is similar, except that its either 1 or 0. Passthru is not available. 
-	return M->SimpleExec(DebugName, NoMsgs, NoStdOut, NoStdErr, argv);
+	return M->SimpleExec(DebugName, NoMsgs, StdOutMode, StdErrMode, argv);
 )
 
 
@@ -1307,9 +1318,9 @@ extern "C" int PicoShellExec (PicoComms* M, const char* DebugName, const char** 
 )
 
 
-extern "C" int PicoPartialExec (PicoComms* M, const char* DebugName, bool NoMsgs=false, int NoStdOut=1, int NoStdErr=1) _pico_code_ (
+extern "C" int PicoPartialExec (PicoComms* M, const char* DebugName, bool NoMsgs=false, int StdOutMode=1, int StdErrMode=1) _pico_code_ (
 /// Similar to `PicoSimpleExec()`, but doesn't call `exec()` after `fork()`. This allows your child process to do final setup before you call `exec()` yourself. 
-	return M->StartExec(DebugName, NoMsgs, NoStdOut, NoStdErr);
+	return M->StartExec(DebugName, NoMsgs, StdOutMode, StdErrMode);
 ) ;;;/*_*/;;; // 🕷️_🕷️	
 
 

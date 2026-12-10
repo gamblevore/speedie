@@ -2,7 +2,8 @@
 
 							/// Get perry ASMing ///
 
-* too many files open on multi-run! leaking files. how?
+* π/tau broken in C++ compile!
+* too many files open on multi-run! leaking 4 pipes on exec. oof?
 * jmpi fail in compilertest.spd
 * post_install break on wrong line? near compile_example
 * Entering a constructor that does not exist (auto-generated) should stay at the same line of code.
