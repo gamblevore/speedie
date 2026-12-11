@@ -26,7 +26,8 @@ main
 	(Objs)
 	ByteCountTest(DataTypeCode.uint16, DataTypeCode.f64)
 	app.TestSyntax
-	.DeepCrash(5)
+	if 0.33[]
+		.DeepCrash(5)
 
 
 
@@ -153,7 +154,7 @@ class RPGHero // for a tile-based board game
 	|int|		Action
 
 	constructor (|string| name)
-		.OnGround = true
+/		.OnGround = true
 		.IsDucking = false
 		.name = name
 	

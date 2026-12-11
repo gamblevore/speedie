@@ -34,8 +34,6 @@ Additions:
 		* audio.play will create a new obj (copied!), and audio.start will play the existing
 		* also has useful things like a vec4 position, time fadeout, etc.
 			* (isn't it better to get the position off vobject? less forgetting to update)
-
-	* module: || H = libxml2.new! // this would get inited much later in the app. i wonder if we can fix this?
 	* string vargs
 	* passing properties as params, SHOULD NOT assume its safe... Refcount optimiser should decide this.
 	* nicer lookups: fn x (|int| n), .x(max) --> .x(int.max) // assuming max doesn't exist locally.

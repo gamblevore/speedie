@@ -4,30 +4,25 @@
 
 * jmpi fail in compilertest.spd
 * return in arraytest at wrong place
+	* app.TestSyntax too
+* double-click line should select line, not white-space going all over the wierd place.
 
 * asmreg.New. Should we always keep ALL the consts? Really? its nice for debugging, but...
 	* 1s*604800 not asm displaying properly (value is ok though)
 	* name SC_Reg__NewWithIntUint16 displays wrong
-		
 
 * Get Speedie ASMing in: (Mac ARM, Winx86 via linux, linux x86)
 	* We want single run flow-log system. Runs both, compares output
 
-
-								// ASM later
-
-* Step through destructor without it fretting
 * Display libglobs
 
 
 				// Someone paying for productive work wants these done after //
 
-* double-click line should select line, not white-space going all over the wierd place.
+* stepping in code should reshow curr active line in ASM (for debug)
 * Jumping to different positions in same file should remember last... (like from clicking multiple items in find)
 * Undo still thinks its changed when its not, and we undid ALL changes!
 * Perhaps case-sensitivity bitching is... unnecessary. Or could be optional.
-* Running/closing tetris should have anims like hypercard? zoom open? IDK? even FFX had zoom anims.
-
 
 ...
 
@@ -41,4 +36,3 @@
 	* no need to do .tempme all over the place
 	* use normal registers, not t31, rely on very good use of regs (Right?)
 		* still get closed after as they temps
-
