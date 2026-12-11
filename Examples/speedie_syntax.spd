@@ -21,8 +21,6 @@ main
 	for i in 10
 		Objs[i] = "abc" + i
 	|| z = list[0]
-
-	
 	
 	ByteCountTest(DataTypeCode.byte, DataTypeCode.float)
 	(Objs)

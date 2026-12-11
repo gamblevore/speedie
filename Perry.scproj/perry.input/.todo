@@ -3,6 +3,7 @@
 							/// Get perry ASMing ///
 
 * jmpi fail in compilertest.spd
+* return in arraytest at wrong place
 
 * asmreg.New. Should we always keep ALL the consts? Really? its nice for debugging, but...
 	* 1s*604800 not asm displaying properly (value is ok though)
