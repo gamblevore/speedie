@@ -168,6 +168,19 @@ function RC_IgnoreReturn (|scfunction| self, |Message| msg)
 	parser.using.position = -1
 
 
+function message.ScanBackForRealPos (|message|)
+//		So what we want is, to use, the previous code, that has a real non-inserted position.
+
+	opt norefcounts
+	|| curr = self
+	while
+		if curr isnt Inserted
+			return curr
+		curr = curr.FlatPrev
+		if Curr == nil or @arg
+			return self
+		
+	
 function RefDecr (|Message| msg, |Message| place, |int| Basis, |bool| IsReturn)
 	// a = nil   ->   JB_decr(a),  a = nil
 	opt norefcounts
@@ -179,10 +192,9 @@ function RefDecr (|Message| msg, |Message| place, |int| Basis, |bool| IsReturn)
 	|| ToUse = place
 	if place == @arg
 		Touse = ToUse.FlatLast
+	touse = ToUse.ScanBackForRealPos
 	using ToUse
-	if place == @arg
-		parser.using.position = touse.FrenchSpyReturn
-		
+	
 	|message| what
 	if basis & kBasisCArray
 		what = DecrMulti( msg.parent!.asdecl!, msg.copy )

@@ -2,13 +2,13 @@
 
 extend SCFunction
 	function FatFirst (|&fatasm|)
-		return Assembler.sh.TotalStart + .µstart
+		return Assembler.sh.TotalStart + .µStart
 	
 	
 	function ASMBake (|!&ASM| Where,  |!&asm| After,  |?&uint| Positions,  |!&asm|)
 		opt norefcounts
 		rz = where
-		assembler.sh.FuncStart_ = .fatfirst - 1			// For debug
+		assembler.sh.FuncStart_ = .fatfirst - 1				// For debug
 		
 		|byte| HasLabel
 		|uint| PrevFatMap
@@ -165,4 +165,11 @@ function jbin.BakeFuncName (|SCFunction| fn)
 	.add(@tmp, fs, true)
 	super <~ '\0'
 	
+
+//function message.BreakSearch (|message|)
+//	opt norefcounts
+//	for s.flat in self
+//		if s is BreakPoint
+//			printline s
+//			return s
 

@@ -12,7 +12,6 @@ module debugger
 	|{FileWithData}|		FileMap
 	|string|				CodeToSrcStr
 	|string|				SrcToCodeStr
-	|string|				InbuiltBreaks
 	|&cakestack?|			StackTrap
 	|faststring|			VariablePrinter
 	|faststring|			ErrorPrinter
@@ -68,11 +67,11 @@ module debugger
 			B++
 	
 	
-	function ActivateInbuiltBreaks
+	function ActivateInbuiltBreaks (|string| breaks)
 		|| L = .DbgLength
 		|| CakeBreak = cake.ActiveBreaks!
-		|| P = .InbuiltBreaks.Addr|&uint|
-		|int| n = .InbuiltBreaks.Length >> 2
+		|| P = breaks.Addr|&uint|
+		|int| n = breaks.Length >> 2
 		for i in n
 			|| Code = P[i]
 			if Code < L
@@ -208,7 +207,13 @@ module debugger
 
 	function uint.BreakSet (|uint| Active, |uint|)
 		|| Keep = (-1|uint|) >> 2
+
+//		if Active << 30 // does this ever happen? We could remove the line below.
+						// perhaps Active contains both the top 2 and low 2 bits?
+						// so some can be kept, and others set.
+						// lets assume that was it.
 		keep |= Active << 30
+		
 		self &= Keep
 		self |= (Active>>30)<<30
 		return self
@@ -298,6 +303,7 @@ module debugger
 											// fix later
 ///			LibGlobs.LoadXVars(nil, .PackGlobs)
 	
+	
 	function LoadSub (|message| PackInfo, |bool|)
 		opt norefcounts
 
@@ -305,15 +311,14 @@ module debugger
 		
 		.LoadFiles(PackInfo["files"].value.decompress)
 		.SrcToCodeStr = PackInfo["breakmap"].Value
-		.InbuiltBreaks = PackInfo["breakpoint"].Value
 		.CodeToSrcStr = PackInfo["pos"].Value
 		|| DbgLength = .CodeToSrcStr.Length >> 2
 
 		|| L2 = SpdTable.CodeLength
-		expect (L2 == dbgLength)				("Map-length is: " + dbgLength) + (" but code-length is: " + L2)
+		expect (L2 == DbgLength)				("Map-length is: " + DbgLength) + (" but code-length is: " + L2)
 		expect (L2 < 1MB)						("Oversized source-map: " + L2)
 		
-		.ActivateInbuiltBreaks
+		.ActivateInbuiltBreaks(PackInfo["breakpoint"].Value)
 		return .LoadFuncVars
 
 	

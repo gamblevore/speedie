@@ -344,13 +344,17 @@ function AllocBearStruct (|int| Dir, |message| Exp, |asmreg| Dest, |int| Size, |
 	return fat * dest
 
 	
-function Decl (fn_asm) // DeclareSub declare 
+function Decl (fn_asm) // DeclareSub declare
 	opt norefcounts
 	
 	|| ty = exp.fastdecl
 	.DeclReset(ty)
 	|| Start = .curr
-	|| Declared = DeclSub(self, exp, dest, ty, exp.last!)
+	target debug
+		|| DeclTrap = ++ASMTrapper, if DeclTrap == -1
+	|| Rel = BreakReclaim(self, Exp.last!) // some auto-created decls didn't get the break set on itself but on the value
+
+	|| Declared = DeclSub(self, exp, dest, ty, rel)
 	return .MarkVarOpen(exp, Declared, ty, Start)
 
 	
@@ -407,7 +411,21 @@ function StatExpr (fn_asm)
 	rz = .CloseVars(v, exp, rz)
 
 
-function ArgumentSub (|assembler| self=assembler.sh, |message| exp, |asmreg| Mask=asmreg.exit,  |AsmReg|)
+function BreakReclaim (|assembler| self, |message| exp, |message|)
+	opt norefcounts
+	for ch.fast in exp
+		TryBreak(self, ch)
+	return exp
+
+
+function TryBreak (|assembler| self, |message!| exp)
+	|| b = assembler.Breakable
+	if exp is BreakPoint
+		b |= assembler.BreakPoint
+	.BreakRequest |= b
+
+	
+function ArgumentSub (|assembler| self, |message| exp, |asmreg| Mask=asmreg.exit,  |AsmReg|)
 	// merge into argument?
 	opt NoRefCounts
 	|| ch = exp.first
@@ -417,9 +435,7 @@ function ArgumentSub (|assembler| self=assembler.sh, |message| exp, |asmreg| Mas
 	|regfile| Restore = .Regs	// adapt nilchecker to check if arg COULD return? If not... dont save.
 
 	while !.EntireInlineFailed
-		.BreakRequest |= assembler.Breakable
-		if (ch is BreakPoint)
-			.Breakrequest |= assembler.BreakPoint
+		TryBreak(self, ch)
 		if ch.type == @decl
 			rz = decl(self, ch, nil)
 		  else
@@ -427,7 +443,6 @@ function ArgumentSub (|assembler| self=assembler.sh, |message| exp, |asmreg| Mas
 				rz = curr
 		ch++
 		loop ch and rz isnt exit
-	
 	
 	if !Mask
 		.RegDebugInfo = 0		// Leave all debug info open, but still dealloc structs

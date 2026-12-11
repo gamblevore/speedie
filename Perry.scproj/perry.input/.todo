@@ -4,8 +4,8 @@
 
 * jmpi fail in compilertest.spd
 * post_install break on wrong line? near compile_example
+	* crashing oofs it up. with the line num?????
 * Entering a constructor that does not exist (auto-generated) should stay at the same line of code.
-	* ret on branchtest.spd/VirtualTest() bad pos.
 
 * asmreg.New. Should we always keep ALL the consts? Really? its nice for debugging, but...
 	* 1s*604800 not asm displaying properly (value is ok though)
@@ -25,11 +25,10 @@
 				// Someone paying for productive work wants these done after //
 
 * double-click line should select line, not white-space going all over the wierd place.
-* Running/closing tetris should have anims like hypercard? zoom open? IDK? even FFX had zoom anims.
 * Jumping to different positions in same file should remember last... (like from clicking multiple items in find)
 * Undo still thinks its changed when its not, and we undid ALL changes!
-* Tabbing to create function params does not work if its at the last line
 * Perhaps case-sensitivity bitching is... unnecessary. Or could be optional.
+* Running/closing tetris should have anims like hypercard? zoom open? IDK? even FFX had zoom anims.
 
 
 ...

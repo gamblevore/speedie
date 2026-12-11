@@ -632,6 +632,7 @@ POS 5
 		o1 = alloc(o2) // 1 less instruction... gtabs suck anyway.
 
 /**/ RFUN  (RefSetApart)							// freeifdead, safedecr, incr
+		// p1 = freeifdead, p2 = safedecr, p3 = save, p4 = incr
 		Code = SetRefApart(vm, r, Op, Code)
 
 /**/ RFST  (RefSet1)								// RefCount reg --> reg

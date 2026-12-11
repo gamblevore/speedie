@@ -29,7 +29,6 @@ struct FatASM
 	
 	setter Msg (|message|)
 		opt norefcounts
-		if (value == @arg) and !(self isa asm.halt)
 		if value == @prm
 			|| p = value.parent
 				value = p
