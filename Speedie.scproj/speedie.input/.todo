@@ -1,21 +1,16 @@
 
 
 Bugs:
-	* Some way to add properties to objects.
 	* for f2 in .FileList
 		if f2.Position < 0
-			continue_With f2.FlatAfter // doesn't like this? why.
+			continue_With f2.FlatAfter	// doesn't like this? why.
 	* &uint... allow &int in c++ gen
 	* vector constants
-	* render float.fn {code} // won't compile
+	* render float.fn					// won't compile
 	* carray iterators don't work properly on: byte[10][4]
 		* limit carrays to 2D. 3D is garbage even in C++.
-	* |carray[1][1]| x, x = nil // c++ can't compile this! Use accesstomemcpy which already calls JB_memzero!
+	* |carray[1][1]| x, x = nil			// c++ can't compile this! Use accesstomemcpy which already calls JB_memzero!
 	* fatasm.SyntaxExpect does not report errors nicely!
-
-Safety:
-	* Carrays should have length checks
-		* function InitVar (|uint@Regfile.Setters| i) // Now i MUST always be < than –count regfile.setters
 
 
 class-changes:
@@ -31,6 +26,9 @@ class-changes:
 
 
 Additions:
+	* Carrays should have length checks
+		* function InitVar (|uint@Regfile.Setters| i) // Now i MUST always be < than –count regfile.setters
+	* Some way to add properties to objects.
 	* audio should have one class, "Audio" that has a refcounted struct* used by a audiothread
 		* this contains all the info and functions.
 		* audio.play will create a new obj (copied!), and audio.start will play the existing
