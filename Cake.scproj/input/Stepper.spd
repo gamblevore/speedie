@@ -33,9 +33,9 @@ function RunAction (perryresponse)
 
 
 function StepOneAction (PerryResponse)
-	debugger.RestoreBreaks
+	debugger.SetAllBreaks
 	.SetBreakLevel(cakevm.kBreakAlways)
-	return StepAction.GoRun
+	return StepAction.stepin ||| StepAction.GoRun
 
 
 function StepInAction (PerryResponse)

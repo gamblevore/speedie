@@ -99,7 +99,7 @@ function app.mkdir (|string| Path, |errorint|)
 
 function app.compile_example (|string| name, |errorint|)
 	"Compiling ${name}.cpp"	
-	|| BuildFol = "Build/".file
+/	|| BuildFol = "Build/".file
 	.mkdir(BuildFol)
 	|| Built = BuildFol[name]
 	|| cflags = "-std=gnu++20 -lstdc++ -L/usr/local/lib/ -I /usr/local/include -I $spd/Library/CppLib -w -Os -D TARGET_UNIX=1 -g -ljeebox"
