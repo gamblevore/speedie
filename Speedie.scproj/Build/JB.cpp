@@ -8965,12 +8965,10 @@ void SC_Refs__RefDecr(Message* Msg, Message* Place, int Basis, bool IsReturn) {
 	if (JB_Msg_EqualsSyx(Place, kJB_SyxArg)) {
 		ToUse = ((Message*)JB_Tree_FlatLast(ToUse));
 	}
+	ToUse = SC_Msg_ScanBackForRealPos(ToUse);
 	//using;
 	MessagePosition _usingf0 = ((MessagePosition){});
 	JB_Msg_SyntaxUsing(ToUse, (&_usingf0));
-	if (JB_Msg_EqualsSyx(Place, kJB_SyxArg)) {
-		JB__Tk_Using.Position = SC_Msg_FrenchSpyReturn(ToUse, 0);
-	}
 	Message* What = nil;
 	if (Basis & kSC__Refs_kBasisCArray) {
 		What = SC_Refs__DecrMulti(SC_Msg_AsDecl(((Message*)JB_List_Parent(Msg))), JB_Msg_Copy(Msg, nil));
@@ -17046,10 +17044,7 @@ ASMReg SC_ASMType__ArgumentSub(Assembler* Self, Message* Exp, ASMReg Mask) {
 	uint64 V = SC_Pac_OpenVars(Self);
 	RegFile Restore = Self->Regs;
 	while ((!Self->EntireInlineFailed)) {
-		Self->BreakRequest = (Self->BreakRequest | kSC__Pac_Breakable);
-		if (JB_Msg_SyntaxIs(Ch, kJB__MessageFlags_BreakPoint)) {
-			Self->BreakRequest = (Self->BreakRequest | kSC__Pac_BreakPoint);
-		}
+		SC_ASMType__TryBreak(Self, Ch);
 		if (Ch->Type == kJB_SyxDecl) {
 			Rz = SC_ASMType__Decl(Self, Ch, nil);
 		}
@@ -17166,6 +17161,19 @@ ASMReg SC_ASMType__BoolNot(Assembler* Self, Message* Exp, ASMReg Dest) {
 	return SC_Reg_NegaFix(SC_Pac_Exists(Self, Exp, DN, Src), Dest);
 }
 
+Message* SC_ASMType__BreakReclaim(Assembler* Self, Message* Exp) {
+	{
+		Message* Ch = ((Message*)JB_List_First(Exp));
+		while (Ch) {
+			SC_ASMType__TryBreak(Self, Ch);
+			Ch = ((Message*)JB_List_NextSib(Ch));
+		};
+		;
+	}
+	;
+	return Exp;
+}
+
 ASMReg SC_ASMType__BRel(Assembler* Self, Message* Exp, ASMReg Dest) {
 	JB_String* S = Exp->Name;
 	uint N = JB_Str_First(S);
@@ -17255,7 +17263,8 @@ ASMReg SC_ASMType__Decl(Assembler* Self, Message* Exp, ASMReg Dest) {
 	SCDecl* Ty = SC_Msg_FastDecl(Exp);
 	SC_Pac_DeclReset(Self, Ty);
 	FatASM* Start = SC_Pac_Curr(Self);
-	ASMReg Declared = SC_ASMType__DeclSub(Self, Exp, Dest, Ty, ((Message*)JB_List_Last(Exp)));
+	Message* Rel = SC_ASMType__BreakReclaim(Self, ((Message*)JB_List_Last(Exp)));
+	ASMReg Declared = SC_ASMType__DeclSub(Self, Exp, Dest, Ty, Rel);
 	return SC_Pac_MarkVarOpen(Self, Exp, Declared, Ty, Start);
 }
 
@@ -17736,6 +17745,14 @@ ASMReg SC_ASMType__ThgSub(Assembler* Self, Message* Exp, ASMReg Dest) {
 		SC_Pac_ASMReach(Self, Fn);
 	}
 	return SC_ASMType__DoGlobal(Self, Dest, Exp, D);
+}
+
+void SC_ASMType__TryBreak(Assembler* Self, Message* Exp) {
+	int B = kSC__Pac_Breakable;
+	if (JB_Msg_SyntaxIs(Exp, kJB__MessageFlags_BreakPoint)) {
+		B = (B | kSC__Pac_BreakPoint);
+	}
+	Self->BreakRequest = (Self->BreakRequest | B);
 }
 
 ASMReg SC_ASMType__TypeCast(Assembler* Self, Message* Exp, ASMReg Dest) {
@@ -21465,8 +21482,6 @@ FatASM* SC_FAT_Move(FatASM* Self, int Dir) {
 }
 
 void SC_FAT_MsgSet(FatASM* Self, Message* Value) {
-	if (((JB_Msg_EqualsSyx(Value, kJB_SyxArg))) and (!(SC_FAT_OperatorIsa(Self, kSC__ASM_HALT)))) {
-	}
 	if (JB_Msg_EqualsSyx(Value, kJB_SyxPrm)) {
 		Message* P = ((Message*)JB_List_Parent(Value));
 		if (P) {
@@ -26813,10 +26828,10 @@ void SC_Pac_TryTail(Assembler* Self, FatASM* FNC) {
 	if ((Ret->BreakInfo & kSC__Pac_BreakPoint)) {
 		return;
 	}
-	if (SC__Comp_MainFunc == Self->Root_Fn) {
+	if (!((SC__Comp_MainFunc != Self->Root_Fn) and (SC__Comp_MainFunc != SC__AC_OrigFn))) {
 		return;
 	}
-	if (SC__Comp_MainFunc == SC__AC_OrigFn) {
+	if (Ret->BasicBlock != FNC->BasicBlock) {
 		return;
 	}
 	int Rr = SC_FAT_RegOnly(Ret, 0);
@@ -35339,6 +35354,14 @@ JB_List* JB_Tree_FlatLast(JB_List* Self) {
 	return Self;
 }
 
+JB_List* JB_Tree_FlatPrev(JB_List* Self) {
+	JB_List* P = JB_List_PrevSib(Self);
+	if (P) {
+		return JB_Tree_FlatLast(P);
+	}
+	return JB_List_Parent(Self);
+}
+
 bool JB_Tree_HasOneChild(JB_List* Self) {
 	return JB_List_HasChildCount(Self, 1);
 }
@@ -43651,6 +43674,19 @@ void SC_Msg_SafeRemove(Message* Self, Syntax T) {
 void SC_Msg_SafeReplaceWith(Message* Self, Message* Incoming) {
 	SC_Msg_SafeRemove(Self, kJB_SyxBra);
 	JB_Tree_SyntaxAppend(Self, Incoming);
+}
+
+Message* SC_Msg_ScanBackForRealPos(Message* Self) {
+	Message* Curr = Self;
+	while (true) {
+		if (!JB_Msg_SyntaxIs(Curr, kJB__MessageFlags_Inserted)) {
+			return Curr;
+		}
+		Curr = ((Message*)JB_Tree_FlatPrev(Curr));
+		if ((Curr == nil) or (JB_Msg_EqualsSyx(Curr, kJB_SyxArg))) {
+			return Self;
+		}
+	};
 }
 
 SCArg* SC_Msg_SCArg(Message* Self, SCNode* P, Message* Avoid) {
@@ -61986,4 +62022,4 @@ SortComparison SC_Mod__Sorter(SCModule* Self, SCModule* B) {
 
 }
 
-// -449240351295538516 3596400751170266445
+// -1260647509633359834 3596400751170266445

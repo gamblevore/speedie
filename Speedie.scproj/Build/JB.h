@@ -4899,6 +4899,8 @@ ASMReg SC_ASMType__ASMFunction(Assembler* Self, Message* Exp, ASMReg Dest);
 
 ASMReg SC_ASMType__BoolNot(Assembler* Self, Message* Exp, ASMReg Dest);
 
+Message* SC_ASMType__BreakReclaim(Assembler* Self, Message* Exp);
+
 ASMReg SC_ASMType__BRel(Assembler* Self, Message* Exp, ASMReg Dest);
 
 ASMReg SC_ASMType__Char(Assembler* Self, Message* Exp, ASMReg Dest);
@@ -4964,6 +4966,8 @@ ASMReg SC_ASMType__Thg(Assembler* Self, Message* Exp, ASMReg Dest);
 ASMReg SC_ASMType__ThgReference(Assembler* Self, Message* Exp, ASMReg Dest, SCDecl* D);
 
 ASMReg SC_ASMType__ThgSub(Assembler* Self, Message* Exp, ASMReg Dest);
+
+void SC_ASMType__TryBreak(Assembler* Self, Message* Exp);
 
 ASMReg SC_ASMType__TypeCast(Assembler* Self, Message* Exp, ASMReg Dest);
 
@@ -8092,6 +8096,8 @@ int JB_Tree_Count(JB_List* Self);
 
 JB_List* JB_Tree_FlatLast(JB_List* Self);
 
+JB_List* JB_Tree_FlatPrev(JB_List* Self);
+
 bool JB_Tree_HasOneChild(JB_List* Self);
 
 bool JB_Tree_IsFirst(JB_List* Self);
@@ -9227,6 +9233,8 @@ void SC_Msg_Safe(Message* Self, FastString* Fs);
 void SC_Msg_SafeRemove(Message* Self, Syntax T);
 
 void SC_Msg_SafeReplaceWith(Message* Self, Message* Incoming);
+
+Message* SC_Msg_ScanBackForRealPos(Message* Self);
 
 SCArg* SC_Msg_SCArg(Message* Self, SCNode* P, Message* Avoid);
 
