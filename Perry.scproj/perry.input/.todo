@@ -3,8 +3,6 @@
 							/// Get perry ASMing ///
 
 * jmpi fail in compilertest.spd
-* post_install break on wrong line? near compile_example
-	* crashing oofs it up. with the line num?????
 * Entering a constructor that does not exist (auto-generated) should stay at the same line of code.
 
 * asmreg.New. Should we always keep ALL the consts? Really? its nice for debugging, but...

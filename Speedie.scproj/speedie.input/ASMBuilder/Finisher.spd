@@ -95,10 +95,8 @@ function assembler.TryTail (|fatasm| FNC)
 
 	require !(ret.BreakInfo & breakpoint)					// we want to be able to debug!
 	
-	require compiler.MainFunc != .Root_Fn					// tail in main is kind of a btch...
-															// the program closes and we have no idea why.
-	require compiler.MainFunc != interact.OrigFn			// autocomplete also
-	
+	require compiler.MainFunc != .Root_Fn and interact.OrigFn	// tail in main is a btch... app can exit "surprisingly"
+	require ret.BasicBlock == fnc.BasicBlock
 	
 	|| rr = ret.regonly
 	|| ReturnType = .Root_Fn.ReturnType
