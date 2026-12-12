@@ -665,7 +665,7 @@ struct FatASM
 	function JumpNegate
 		|| m = .op
 		if m == asm.jmpi or asm.jmpf
-			.prms[2] xor= 1
+			.prms[3] xor= 1
 		  else
 			.op = m xor 1
 	
