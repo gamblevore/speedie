@@ -15,6 +15,10 @@
 	+++ Classes with dynamics, get a default entity, empty and unsettable. Replaced on first set. No nil pointers!
 	
 	+++ I'm not entirely convinced this will make anything faster or take less memory, however. The key/offset system adds overhead. There are other storage approaches (global hash/tables). But none of them seem ideal. I can't see how any can be faster than a fatstruct. Only for very restricted simulation-engines, but anything more flexible... not really.
+	
+	+++ Keys *could* get sorted, assuming rare addition, it will speed things up hugely for many dynamics.
+	
+	+++ Assume much more reads than writes, so... copying to a bigger block makes more sense than chaining.
 
 
 
@@ -24,12 +28,12 @@
 				|GUIPasteEvent|			OnPaste
 				|GUICopyEvent|			OnCopy
 				|string|				SecretHiddenData = ""
-	//		|&DynProperties|			_Entity 	// Created automatically
+	//		|&DynProperties|			_Entity 		// Created automatically
 					
 		struct DynProperties
 			|uint16|			PropertyCount
 			|uint16|			DataLength
-			|DynPropertyMap[]|	Map					// (a struct of u16 offset+key)
+			|DynPropertyMap[]|	Map						// (a struct of u16 offset+key)
 	
 
 		class AAA (guicontrol)
