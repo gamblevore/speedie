@@ -25,9 +25,9 @@ main
 	ByteCountTest(DataTypeCode.byte, DataTypeCode.float)
 	(Objs)
 	ByteCountTest(DataTypeCode.uint16, DataTypeCode.f64)
-	app.TestSyntax
-	if 0.33[]
-		.DeepCrash(5)
+/	app.TestSyntax
+//	if 0.33[]
+//		.DeepCrash(5)
 
 
 
@@ -118,7 +118,7 @@ function ObjRenderTest
 	R <~ R						// put an array into itself
 	printline r					// seems to survive!
 
-	|| proc = UnixProcess("abc")
+/	|| proc = UnixProcess("abc")
 	printline proc
 	(r)
 	(g)
@@ -154,7 +154,7 @@ class RPGHero // for a tile-based board game
 	|int|		Action
 
 	constructor (|string| name)
-/		.OnGround = true
+		.OnGround = true
 		.IsDucking = false
 		.name = name
 	

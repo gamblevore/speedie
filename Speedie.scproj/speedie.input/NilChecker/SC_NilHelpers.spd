@@ -90,9 +90,11 @@ function LastInBlock (|SCBlockage| Reason)
 			  else
 				test.Blocks = Reason
 	
-	if (reason == scblockage.quit) and (self == @func) and scfunction.currfunc!.returntype
-		|| ret = arg.AddReturn				// make cleaner c++
-		ret <~ ret.CreateNil
+	if (reason == scblockage.quit) and (self == @func)
+		|| fn = SCFunction.CurrFunc!
+		if fn.returntype
+			|| ret = arg.AddReturn(fn.filenum)				// make cleaner c++
+			ret <~ ret.CreateNil
 }
 
 

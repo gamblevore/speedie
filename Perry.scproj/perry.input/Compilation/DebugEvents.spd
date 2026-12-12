@@ -509,26 +509,34 @@ function textview.IsActivelyDebugging (|ind|)
 			if a ~= .FilePath
 				return a.Position
 
+
+function message.ASMActive (|string| file, |int| i,   |bool|)
+	opt norefcounts
+	if (.obj as string) ~= file
+		return .first.int >= i
+	
+	
 function PerryIde.ActivateASM
 	opt norefcounts
 	|| e = .editme
 	|| file = e.FilePath
-	|| i = e.IsActivelyDebugging
-	if i < 0
-		i = e.SelectedLine.Position
+	|| debugging = e.IsActivelyDebugging
+	|| i = debugging ?? e.SelectedLine.Position
 	
 	|| AV = .ASMView
+	av.Touch
 	|| OK = true
 	for s in AV.ListSource
-		|| This = false
-		if OK and (s.obj as string) ~= file
-			if (s.first.int >= i)
-				This = true
-				OK = false
-		(s is active) = this
+		if OK and s.ASMActive(file, i)
+			(s is active)
+			if av and debugging
+				av.Show(s)
+				av = nil
+			OK = false
+		  else
+			(s isnt active)
 		if !s.name
 			OK = true
-	av.Touch
 				
 	
 	

@@ -116,7 +116,7 @@ function WhileSub (|message| exp,   |asmreg|)
 	.Branch(exp.first!, loop_test, true)
 		
 	require !.EntireInlineFailed
-	target debug: if "bratest".trap
+
 	|| Known = loop_test.Constness.negate							// loops are weird :]
 	if Known.knownfalse
 		if loop_test.length
@@ -274,7 +274,7 @@ function Branch (|message| Cond,  |fatrange| Range,  |bool| Neg = false,  |asmre
 	|| BranchStart = .curr
 	
 	|| mode = asmreg.CondRequest.negate(neg)
-	target debug: if "BraTest".trap
+//	target debug: if "".trap
 //	if neg
 //		rz = ASMType.boolnot(self, cond, mode)
 //	  else

@@ -272,7 +272,7 @@ function @ASMType.InlinedReturn (|assembler| self, |message| exp, |asmreg| dest,
 	
 	dest |= extras							// it can get lost... sadly.	
 	if .state.TailInlineable
-		.ClearAllStructs(exp)
+		.ClearAllStructs(exp.srcloc)
 		dest = ReturnOpt(self, dest)
 		(dest is AlreadyReturned)
 	

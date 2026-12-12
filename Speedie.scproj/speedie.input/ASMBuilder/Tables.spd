@@ -191,7 +191,7 @@ function Return (fn_asm)
 	if dest is AlreadyReturned
 		return dest
 		
-	.ClearAllStructs(exp)
+	.ClearAllStructs(exp.srcloc)
 
 	dest = ReturnOpt(self, dest)
 	
@@ -337,9 +337,10 @@ function ThgReference (|assembler| self, |message| exp, |AsmReg| Dest, |scdecl| 
 	return .write(dest, exp, reff, nil, nil) * dest
 
 
-function AllocBearStruct (|int| Dir, |message| Exp, |asmreg| Dest, |int| Size, |asmreg|)
+function AllocBearStruct (|int| Dir, |uint| SrcLoc,  |asmreg| Dest, |int| Size, |asmreg|)
 	size = (size+15)>>4
-	|| fat = exp.ALLO(dest, size*dir)
+	|| fat = nil|Message|.ALLO(dest, size*dir)
+	fat.SrcLoc = SrcLoc
 	fat.incr // makes sense it is always reffed
 	return fat * dest
 
@@ -368,7 +369,7 @@ function DeclSub (|assembler| self, |message| exp, |AsmReg| Dest, |scdecl| Ty, |
 		
 	.RegDebugInfo |= 1<<dest.reg
 	if ty.IsBareStruct or ty.IsCarray
-		return AllocBearStruct(1, exp, dest, ty.SizeOfQuery)
+		return AllocBearStruct(1, exp.srcloc, dest, ty.SizeOfQuery)
 	
 	rel = rel.last!
 	rz = .µInto(rel, dest)

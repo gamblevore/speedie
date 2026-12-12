@@ -530,7 +530,7 @@ function SCFunction.AddConstructorReturn2
 			|| prms = type.parent!
 			prms.asmtype = asmtype.krefcount
 
-		args.AddReturn(true) <~ (@thg, "self")
+		args.AddReturn(.filenum, true) <~ (@thg, "self")
 	
 	  else
 		|| ret = .args.first

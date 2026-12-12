@@ -195,6 +195,12 @@ function string.UnicodeSafeName (|faststring| fs_in=nil, |string|)
 	return fs.GetResult(fs_in)
 
 
+function scobject.FileNum (|uint|)
+	opt norefcounts
+	|| f = .file
+		return f.FileNum
+
+
 function scfunction.Unfinished (|bool|)
 	opt norefcounts	
 	|| f = .file

@@ -1619,7 +1619,6 @@ function Tran_Once (TranFunc)
 	tran_if(fn, node, name_space)
 
 
-
 function message.Blocks (|SCBlockage|)
 	if self
 		return .TAG & SCBlockage.Bits

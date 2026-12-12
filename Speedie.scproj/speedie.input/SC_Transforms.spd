@@ -446,7 +446,7 @@ function Tran_ResultFinish (|SCFunction| fn, |message| r_z, |SCNode| name_space,
 
 	|| last = arg.FlatLast
 	using last
-	|| ret = arg.AddReturn
+	|| ret = arg.AddReturn(fn.filenum)
 	if used
 		ret.msg(@thg, "rz")
 	  else

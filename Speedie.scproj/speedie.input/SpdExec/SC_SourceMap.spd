@@ -5,7 +5,7 @@ function Message.SrcLoc (|uint|)
 	|| P = .Position
 	// 11-bits for the file num, 21-bits for the position
 	// 2K files and 2MB per-file max
-	// File Num goes at the top, to make it more significant
+	// File num goes at the top, to make it more significant
 
 	|| FileNum = .tag|uint|>>5
 	return (FileNum << 21) ||| (P&(21~bits))
@@ -21,10 +21,8 @@ function fatasm.BakeBreak (|uint| SrcMap, |uint| Break)
 
 
 datatype SortableLocation (uint64)
-// we only use 32-bits of this. Another 32 are for
-// making it possible to sort using SpdSort
-// The appender above is a red-herring. We are just appending two things at once :)
-
+// this could down to 32-bit now that we use qsort()?
+// BakeBreak() above is a red-herring. We are just appending two things at once :)
 	syntax expect (|string?| error=nil)
 		opt norefcounts
 		|| fs = FastString()

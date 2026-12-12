@@ -3,8 +3,6 @@
 							/// Get perry ASMing ///
 
 * jmpi fail in compilertest.spd
-* return in arraytest at wrong place
-	* app.TestSyntax too
 * double-click line should select line, not white-space going all over the wierd place.
 
 * asmreg.New. Should we always keep ALL the consts? Really? its nice for debugging, but...
@@ -19,7 +17,6 @@
 
 				// Someone paying for productive work wants these done after //
 
-* stepping in code should reshow curr active line in ASM (for debug)
 * Jumping to different positions in same file should remember last... (like from clicking multiple items in find)
 * Undo still thinks its changed when its not, and we undid ALL changes!
 * Perhaps case-sensitivity bitching is... unnecessary. Or could be optional.

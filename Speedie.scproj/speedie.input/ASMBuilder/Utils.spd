@@ -123,17 +123,17 @@ function Assembler.CloseVars (|uint64| Orig,  |message| exp = nil,  |asmreg| Ret
 
 
 
-function Assembler.ClearAllStructs (|message!| exp,  |bool|)
+function Assembler.ClearAllStructs (|uint| SrcLoc,  |bool|)
 	for i in 32
 		|| fat = .Register(i)
-			.ClearStruct(exp, fat, i)
+			.ClearStruct(SrcLoc, fat, i)
 
 
-function Assembler.ClearStruct (|message?| exp,  |fatasm| fat,  |int| v,  |bool|)
+function Assembler.ClearStruct (|uint| SrcLoc,  |fatasm| fat,  |int| v,  |bool|)
 	opt norefcounts
-	if  exp  and  fat isa asm.allo						/// DEALLOCATE STRUCTS ///
+	if  fat isa asm.allo						/// DEALLOCATE STRUCTS ///
 		|| vreg = asmreg(v)
-		ASMType.AllocBearStruct(-1, exp.FlatLast, vreg, fat.RegOnly(1)<<4)
+		ASMType.AllocBearStruct(-1, SrcLoc, vreg, fat.RegOnly(1)<<4)
 		.ClearRegister(v)
 	return true
 
@@ -165,11 +165,11 @@ function Assembler.CloseOneVar (|message?| exp,  |uint| Missing,  |bool|)
 	
 	target debug
 		.declarations[v] = nil
-	|| fat = .register(v)
-		// why do I do this?		// Clearstruct also does nothing if exp==nil
-		if exp
+
+	if exp
+		|| fat = .register(v)
 			.ClearRegister(v)
-		return .ClearStruct(exp, fat, v)
+			return .ClearStruct(exp.srcloc, fat, v)
 
 	return true
 
