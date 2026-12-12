@@ -733,12 +733,7 @@ struct Assembler (AssemblerWipe)
 
 	function Guard (|&fatasm|)
 		opt norefcounts
-		|| ret = .Root_Fn.sourcearg
-		|| l = ret.last
-			ret = l
-		if ret.position < 0
-			ret.position = 0 // skip error detection
-		|| halt = ret.halt
+		|| halt = .Root_Fn.Source.halt
 		halt.BasicBlock = -1
 		halt.Const = 123456789 
 		return halt

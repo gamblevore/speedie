@@ -520,11 +520,6 @@ function message.TagFile (|uint|)
 
 function message.InvisibleReturn (|int| file, |ind|) // naturally!
 	opt norefcounts
-	|| text = ""
-	if file
-		|| f = SCImport.AllFiles[file]
-			text = f.FData
-		
 	|| Last = .FlatLast
 	|| after = last.After
 	while (after <= 0) or (last.TagFile != file)
@@ -533,10 +528,11 @@ function message.InvisibleReturn (|int| file, |ind|) // naturally!
 			return -1
 		after = last.after
 
-	|| position = text.find(charset.Line, after)
-		return position + 1
-	return after
-	// aka "the french spy"
+	|| f = SCImport.AllFiles[file]	// aka "the french spy"
+		|| text = f.FData
+		|| l = text.find(charset.Line, after)
+			return l + 1
+	return after + 1 // assume it ended with a line, 
 	
 	
 function message.AddReturn (|int| file, |bool| NoSet=false, |message|)
