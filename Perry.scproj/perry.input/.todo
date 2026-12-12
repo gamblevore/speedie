@@ -2,7 +2,6 @@
 
 							/// Get perry ASMing ///
 
-* jmpi fail in compilertest.spd
 * double-click line should select line, not white-space going all over the wierd place.
 
 * asmreg.New. Should we always keep ALL the consts? Really? its nice for debugging, but...
