@@ -1288,7 +1288,6 @@ JB_Str_BackToApp
 JB_Str_BadUTF8
 JB_Str_Before
 JB_Str_BeforeLastByte
-JB_Str_ByteCount
 JB_Str_ByteValue
 JB_Str_ByteValue2
 JB_Str_CRC
@@ -1709,7 +1708,6 @@ JB_vec2_Dot
 JB_vec2_Floor
 JB_vec2_Fract
 JB_vec2_IFloor
-JB_vec2_Length
 JB_vec2_LengthSq
 JB_vec2_Log2
 JB_vec2_Normal
@@ -1717,6 +1715,7 @@ JB_vec2_OperatorCMul
 JB_vec2_OperatorMax
 JB_vec2_OperatorMin
 JB_vec2_OperatorPow
+JB_vec2_OperatorX
 JB_vec2_Reflect
 JB_vec2_Render
 JB_vec2_RotateAroundX

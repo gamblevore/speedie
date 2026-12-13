@@ -3,6 +3,9 @@
 							/// Get perry ASMing ///
 
 * double-click line should select line, not white-space going all over the wierd place.
+* cant pause after run from button.
+* deleting a file-root should remove the root from the list
+* should be able to add ints to vectors, if we can do it to floats.
 
 * asmreg.New. Should we always keep ALL the consts? Really? its nice for debugging, but...
 	* 1s*604800 not asm displaying properly (value is ok though)

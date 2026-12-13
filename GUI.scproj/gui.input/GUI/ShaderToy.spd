@@ -1,6 +1,14 @@
 
 
 prototype ShaderToyFunc (|ShaderToy| self,  |vec2| Resolution,  |vec2| Pos,  |vec2| Coord,  |vec4|)
+	description "
+ShaderToy:	A window that is auto-created for you.
+Resolution: The window-size.
+Pos:		The position in the window
+Coord:		X ranges from -0.5 to +0.5 (so the range is 1 unit.)
+			Y scales equally, so it might reach from -0.3 to +0.3, assuming your screen is wider than high.
+
+"
 	linkage: cpp_Part ToyFn
 	syntax cast (|ErrorInt|)
 		cpp_name GUI_Toy_SilentRun

@@ -20,7 +20,7 @@ roots	// Extra roots for the IDE to display. This doesn't affect compilation.
 	|| DebugArgs = `args {
 	// "arg1", "arg2" // uncomment to activate
 }
-pwd '.'
+cwd '.'
 env
 	key="value"
 `

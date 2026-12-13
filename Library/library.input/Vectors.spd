@@ -338,7 +338,7 @@ datatype vec3
 	operator x (|vec3| V, |vec3|)
 		cpp_part Cross
 		description "Cross Product: Gives something at right angles. IDK its just maths dont ask me." 
-		return self|vec4|.OperatorCross(v|vec4|)|vec3|
+		return self|vec4|.OperatorX(v|vec4|)|vec3|
 
 	render
 		opt norefcounts
@@ -682,7 +682,7 @@ datatype vec2
 	inline Width (|float|)
 		return .x2 - .x1
 	
-	function Length (|float|)
+	inline Length (|float|)
 		return .LengthSq.sqrt
 
 	function Fract (|vec2|)
@@ -693,18 +693,14 @@ datatype vec2
 
 	function SinCos (|vec4|)
 		return (.x.sincos, .y.sincos)
-		
+	
 	function Sin (|vec2|)
 		return (.x.sin, .y.sin)
 
 	function Cos (|vec2|)
 		return (.x.cos, .y.cos)
 
-	inline SinBad (|vec2|)
-		return (self * math.iTau).sin
-
-	inline CosBad (|vec2|)
-		return (self * math.iTau).cos
+	
 
 	syntax Compare (|float| Other, |int|)
 		|| L = .LengthSq
@@ -713,6 +709,20 @@ datatype vec2
 			return 1
 		if (L < other)
 			return -1
+	
+
+	inline SinBad (|vec2|)
+		return (self * math.iTau).sin
+
+	inline CosBad (|vec2|)
+		return (self * math.iTau).cos
+
+	operator X (|vec2| B, |vec3|)
+		description "Cross Product"
+		rz.x = B.x - .x
+		rz.y = .y - B.y
+		rz.z = (.x * B.y) - (B.x * .y)
+		
 	
 	module
 		inline New (|vec2|)
@@ -725,6 +735,7 @@ datatype vec2
 			cpp_part New2
 			numeric
 			return (a, b)
+
 
 
 datatype mat2 (vec4)

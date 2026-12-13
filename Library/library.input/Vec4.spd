@@ -112,7 +112,7 @@ datatype vec4
 		trin (22, DOT)	// dot
 		cpp_wrapper JB_vec4_Dot
 
-	operator Cross (|vec4| other, |vec4|) // move this to vec3?
+	operator x (|vec4| other, |vec4|) // move this to vec3?
 		trin (23, CRS)	// cross
 		cpp_wrapper JB_vec4_Cross
 
