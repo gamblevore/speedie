@@ -13,6 +13,7 @@
 
 # General Features #
 * Modern object-oriented language, slightly more expressive than Python.
+* Statically typed. Plus a lot more safety features.
 * Runs faster than idiomatic C++
 * Cross-platform. Create shell tools and GUI apps
 * Message-passing-interface lets your multiple-processes talk
