@@ -231,8 +231,9 @@ class Window (GUIControl)
 			if o.__TypedString__(input)
 				return true
 		if Input.LengthUTF8 == 1
-			if .__KeyDown__(input.codepoint(false), 0)
-				return true
+			|| key = input.codepoint
+				if .__KeyDown__(key, 0)
+					return true
 		beep
 	
 	libinternal DoListViewNext (|bool| fwd, |bool|)

@@ -57,8 +57,6 @@ datatype Codepoint (int)
 			cpp_wrapper JB_u8p_Read
 		
 	
-function string.ByteCountUTF8 (|int| N, |int|)
-	description "Returns the number of bytes used by a string for N codepoints"
-	cpp_wrapper JB_Str_ByteCount	
+
 				
 

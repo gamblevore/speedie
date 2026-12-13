@@ -48,7 +48,7 @@ extend PerryIDE
 			return ClickedHistory(.gonext)
 		
 		if key.IsAccept
-			return .ResumeRunning(0)
+			return .RunResume(0)
 		
 		if key is f
 			if .MassSearchField.hasfocus

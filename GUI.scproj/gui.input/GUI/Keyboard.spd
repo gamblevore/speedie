@@ -332,7 +332,7 @@ extend_module keys
 		TAB = '\t'
 		SPACE = ' '
 		EXCLAIM = '!'
-		DQUOTE = '"'
+		QUOTE = '"'
 		HASH = '#'
 		PERCENT = '%'
 		DOLLAR = '$'

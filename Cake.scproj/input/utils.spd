@@ -1,0 +1,6 @@
+
+
+
+libinternal string.ByteCountUTF8 (|int| N, |int|)
+	description "Returns the number of bytes used by a string for N codepoints"
+	cpp_wrapper JB_Str_ByteCount	

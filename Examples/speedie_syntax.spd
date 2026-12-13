@@ -169,12 +169,14 @@ class RPGHero // for a tile-based board game
 			fs <~ "onground, "
 		if .YSpeed > 0
 			fs <~ "jumping"
+		if .Action == 10
+			fs <~ " (to steal)"
 		fs <~ ")"
 	
 
 role RPGVillain	(RPGHero)
 	function Steal
-		.action = 10
+/		.action = 10
 
 
 || ShowMe = doaction_Duck
@@ -236,7 +238,6 @@ function app.DeepCrash (|int| n)
 		.Crashing
 	  else
 		.DeepCrash(n-1)
-//	"deep: $n"
 
 
 function app.Crashing
