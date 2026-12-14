@@ -612,12 +612,7 @@ datatype float
 		while --x >= 0
 			self *= 0.5
 		return self
-	
-	function vec2.operatorby (|float| step, |FloatRange|)
-		rz.From = .x
-		rz.To = .y
-		rz.step = step
-	
+		
 	operator to (|float| To, |floatrange|)
 		rz.from = self
 		rz.to = to

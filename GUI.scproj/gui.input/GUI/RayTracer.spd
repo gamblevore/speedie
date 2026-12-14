@@ -200,7 +200,7 @@ class RayTracer
 		opt min 3
 		|| P = .Camera, p.w = 1.0
 		|| hit = (sp.Shape)(sp, self, P)
-		if hit.y or hit.x >= float.max // analytical shape.
+		if hit.y or hit.x >= float.max				// analytical shape.
 			hit.z = 0
 			return hit
 		
@@ -208,7 +208,7 @@ class RayTracer
 		for .RayAccuracy
 			P = .Camera + ._camdir*d,  P.w = 1.0	// Scaling factor
 			Hit = (sp.Shape)(sp, self, P)
-			d += (hit.x + 4096th)					// surely this should be max?
+			d += hit.x + 4096th
 			if  hit.y  or  hit.x <= 1024th
 				hit.z = hit.x
 				hit.x = d
@@ -281,7 +281,7 @@ class RayTracer
 
 	
 	function @raytracer.DistanceSorter (SorterComparer of vobject)
-		return b._MinDist  <  ._MinDist // biggest dist first. We also store in reverse. So we store nearest first.
+		return b._MinDist  <  ._MinDist
 		
 		
 	libinternal PlayQuidditch (|int| Stride)
@@ -290,13 +290,13 @@ class RayTracer
 		for s in .Shapes
 			.FindCameraDist(s, .MaxViewDist)
 
-		.Shapes.Sort(DistanceSorter)
+		.Shapes.Sort(DistanceSorter) // want the nearest first
 		
 		|| id = 1
 		for s in .shapes
-			if .InPlanes(s)   // Todo: if shape covers cell, mark cell as covered
+			if .InPlanes(s)							// Todo: if shape covers cell, mark cell as covered
 				if id >= 256
-					id = 1 
+					id = 1
 				s._DrawID = id++
 				
 				.Quadditch(.rootnode, s)

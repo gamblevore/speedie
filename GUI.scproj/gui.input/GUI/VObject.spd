@@ -3,11 +3,13 @@
 
 
 class VObject (list)
-	|vec3|			Pos				// .w = graphical aura size
-	|vec3|			Radius			// .w = rounding
-	|vec3|			Velocity		// .w = vibration, for struck objects
-	|vec4|			Color			// image pixel?
-	|float|			Health
+	|vec3|			Velocity		// .w = vibration			// keep!
+
+	|vec4|			Color			// image pixel?				// easy to replace.
+	|vec3|			Pos				// .w = aura size			// could be replaced with 64-bit cell-position
+	|vec3|			Radius			// .w = rounding			// could be replaced with something similar
+
+	|float|			Health										// probably comes out
 	|int|			ID
 	|DistanceFunction| Shape
 
@@ -16,7 +18,7 @@ class VObject (list)
 	|byte|			_DrawID
 	|float|			_MaxDist
 	|float|			_MinDist
-	|?VObject--|	_CellNext
+	|?VObject--|	_CellNext									// should be removed! use the cell!
 	
 	visible true
 	
@@ -127,12 +129,16 @@ datatype VObjectInfo (uint)
 		Dead			// to remove
 
 
-inline ivec4.Screen (|ivec4|)
+autogen ivec4.Screen (|ivec4|)
+	inlined
 	return .Vec4.Screen
 
 
-function vec4.Screen (|ivec4|)
-	|| p = (self + VObject.Drawmovement.xyxy) * VObject.DrawScale
+autogen vec4.VObjectScreen (|vec4|)
+	return (self + VObject.Drawmovement.xyxy) * VObject.DrawScale	
+
+autogen vec4.Screen (|ivec4|)
+	|| p = .vobjectscreen
 	|| w = p.Width
 	|| h = p.Height
 	p = p.floor

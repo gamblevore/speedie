@@ -121,7 +121,7 @@ class CubeShape (Shape)
 		|| p0 = (orig - r) * idir
 		|| p1 = (orig + r) * idir
 		
-		rz = (P0 min P1).max
-		|| tmax = (P0 max P1).min
+		rz = (P0 min P1).maxitem
+		|| tmax = (P0 max P1).minitem
 		
 		require tmax >= rz
