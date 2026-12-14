@@ -9,9 +9,8 @@ class VObject (list)
 	|vec3|			Pos				// .w = aura size			// could be replaced with 64-bit cell-position
 	|vec3|			Radius			// .w = rounding			// could be replaced with something similar
 
-	|float|			Health										// probably comes out
-	|int|			ID
 	|DistanceFunction| Shape
+	|int|			ID
 
 	visible false
 	// ray acceleration
@@ -29,7 +28,7 @@ class VObject (list)
 		.Shape = shape
 		.Radius = rad
 		.Color = color
-		.Health = 256
+//		.Health = 256
 		.id = ++ObjID
 	
 	inline BigR (|float|)
@@ -97,14 +96,7 @@ class VObject (list)
 	module
 		function Box (|vec2| Pos,  |vec2| Size,  |vec4| Color=colors.white, |vobject|)
 			rz = VObject((pos, 0.0), vec3(size,1.0), &VShapes.Box, color)
-		libinternal NewParticle (|vobject|)
-			visible
-			// This will us let ALL drawn objects be vobjects, even particles
-			// we could pre-allocate 1000 or something, or just allocate on demand and keep them.
-			// then reset per-frame. Then we can send all vobjects to the GPU.
-			return ._Particles.Next
-		
-		|[vobject]|	_Particles
+
 		|float|			DrawScale
 		|vec2|			DrawMovement
 		|int|			ObjID

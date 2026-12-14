@@ -6,16 +6,16 @@ main
 
 
 function MainImage ( ShaderToyFunc )
-	|| T = gui.Loop(30s)
+	|| T = gui.Loop(-30s)
 	|| A = (T+0).SinCos * 0.2
 	|| B = (T+3th).SinCos * 0.2
 	|| C = (T+3th*2).SinCos * 0.2
 	
 	|| Tri = Triangle(a x b,  b x c,  c x a,  (coord, -1.0))
 	|| tr = tri.MaxItem
-	tr += ((Coord.Rotation-T*0.9)*-144).sin*tr.RangeConvert(-0.01, 0)*1440th
+	tr += ((Coord.Rotation-T*0.9)*-144).sin*tr.RangeConvert(-0.01, 0)*1440th // add fuzzyness
 	if tr > -0.01 and tr < 0
-		|| Pulse = (math.e pow (gui.loop(3s).sin+1)*0.5) min 1.0
+		|| Pulse = (math.e pow ((gui.loop(1s)).sin+1)*0.5) min 1.0
 		|| s = tr.Feather(-0.01, 0, 0.002)*Pulse
 		return s * (tri*-30.0, 0)
 

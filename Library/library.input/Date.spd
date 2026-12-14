@@ -77,7 +77,10 @@ Unix time does not have leap-seconds, so one day is always 86400 seconds."
 	function Loop (|duration| Length, |float|)
 		description "Returns a number between 0 and 1. This number increases linearly, then resets"
 		opt min 3
-		return (self mod Length)|float| / Length|float|
+		|| a = length.abs
+		rz = (self mod a)|float| / a|float|
+		if Length < 0
+			rz = 1.0-rz
 
 	iterator
 		|| StartDate = date.now()

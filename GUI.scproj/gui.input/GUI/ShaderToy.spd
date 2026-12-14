@@ -11,6 +11,7 @@ Coord:		X ranges from -0.5 to +0.5 (so the range is 1 unit.)
 "
 	linkage: cpp_Part ToyFn
 	syntax cast (|ErrorInt|)
+		inlined
 		cpp_name GUI_Toy_SilentRun
 		opt norefcounts
 		|| win = ShaderToy(self)
@@ -18,6 +19,7 @@ Coord:		X ranges from -0.5 to +0.5 (so the range is 1 unit.)
 
 
 class FPSView (GuiControl)
+	linkage: embedded
 	|date|			LastDraw
 	|date|			LastFPSChange
 
@@ -45,8 +47,8 @@ class ShaderToy (window)
 
 	constructor (|ShaderToyFunc| fn)
 		.Shader = fn
+		.cam = nil
 		.GNormal.clear // black background
-	
 		
 	behaviour Drawbackground
 		opt norefcounts

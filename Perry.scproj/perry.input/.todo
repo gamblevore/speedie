@@ -2,14 +2,17 @@
 
 							/// Get perry ASMing ///
 
+* run-args still buggered (flips out sometimes especially after running)
+* doesnt start colored
 * abcDefg // control arrow keyboard movement not great
 * still getting keyboard bug on run program in perry then quit program
-* SAving and getting an error shouldn't jump to the error
-* First line in editme shouldn't jump into func params
+* Saving and getting an error shouldn't jump to the error
 * double-click line should select line, not white-space going all over the wierd place.
 * cant pause after run from button.
 * deleting a file-root should remove the root from the list
 * should be able to add ints to vectors, if we can do it to floats.
+* setting vec3 (ShaderToy.constructor .cam) only writes 8 bytes
+* -30s becomes gtab?
 
 * asmreg.New. Should we always keep ALL the consts? Really? its nice for debugging, but...
 	* 1s*604800 not asm displaying properly (value is ok though)

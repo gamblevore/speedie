@@ -178,8 +178,8 @@ function ivec2.Text (|int| n, |string|)
 function float.SyntaxAccess (|bool|)
 	return random.float < self
 
-function float.SyntaxCall (|float|)		// can this even be accessed anymore? seems no?
-	return random.float * self	// 1.0() doesnt work anymore? neither 1.0[]
+function float.SyntaxCall (|float|)
+	return random.float * self
 
 function float64.SyntaxCall (|float64|)
 	return random.float64 * self

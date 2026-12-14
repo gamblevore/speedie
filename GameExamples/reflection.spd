@@ -6,25 +6,34 @@ main
 
 // block nudge... for vibration on hit
 
+class FatObj (vobject)
+	|float| Health
+	constructor (|vec2| Pos,  |vec2| Size,  |vec4| Color=colors.white, |DistanceFunction| shape=&VShapes.Box)
+		super.constructor((pos, 0.0), vec3(size,1.0), shape, color)
+		.health = 256
+	constructor (|vec3| pos, |vec3| Radius, |DistanceFunction| shape=&VShapes.Box)
+		super.constructor(pos, radius, shape, colors.white)
+		.health = 256
+
 
 
 class Breakout (Window)
 	|fpsview|			FPS
-	|[vobject]|			Blocks
-	|vobject|			Bar
-	|[vobject]|			Balls
-	|[vobject]|			Explosions
+	|[fatobj]|			Blocks
+	|fatobj|			Bar
+	|[fatobj]|			Balls
+	|[fatobj]|			Explosions
 	|float|				BallSpeed
 	|int|				Hits
-	|[vobject]|			Spirals
+	|[fatobj]|			Spirals
 
 	constructor
-		.bar = vobject.Box(nil, nil)
+		.bar = fatobj.new(vec2(), vec2())
 		.fps = fpsview(self)
 		.reset
 
-	function AddBalls (|vec2| P, |vobject|)
-		Rz = vobject.Box(P, (16th,  16th))
+	function AddBalls (|vec2| P, |fatobj|)
+		Rz = fatobj.new(P, (16th,  16th))
 		rz.Velocity = vec3(0, -.ballspeed, 0)
 		.balls <~ rz
 
@@ -43,12 +52,12 @@ class Breakout (Window)
 			|| y2 = -1.0 + y*3th
 			for x in 10.0
 				|| pos = (2.0+x*(16.0/9.0), 9.0+y*0.5)
-				|| bl = vobject.Box(pos,  (0.75, 0.2)*1.0)
+				|| bl = fatobj.new(pos,  (0.75, 0.2)*1.0)
 				bl.Health = 1.0 + y
 				.Blocks <~ bl
 	
 	
-	function BounceBar (|vobject| bar, |vobject| B,  |bool|)
+	function BounceBar (|fatobj| bar, |fatobj| B,  |bool|)
 		|| Hit = bar.OverlapsBlock(B)
 		require hit.Exists
 		|| v = b.Velocity
@@ -61,7 +70,7 @@ class Breakout (Window)
 		return true
 
 
-	function Bounds (|vobject| b)
+	function Bounds (|fatobj| b)
 		|| bvx = b.Velocity.x
 		if bvx < 0
 			if b.left <= 0
@@ -82,11 +91,11 @@ class Breakout (Window)
 		return .BallSpeed
 	
 		
-	function HitOne (|vobject| bl, |vec4| R, |vobject| ball, |bool|)
+	function HitOne (|fatobj| bl, |vec4| R, |fatobj| ball, |bool|)
 		|| R2 = bl.OverlapsRect(R)
 		require r2.exists
 		|| Cn = r2.Center
-		.spirals <~ vobject.Box(cn, vec2(6), bl.Color)
+		.spirals <~ fatobj.new(cn, vec2(6), bl.Color)
 		
 		if r2.Height > r2.Width
 			ball.Velocity.x = -ball.Velocity.x
@@ -107,7 +116,7 @@ class Breakout (Window)
 					b2.towards(old.pos, .BallSpeed)
 					b2.Velocity = -b2.Velocity
 			  elseif pu <= 5
-				|| b2 = vobject.Box(ball.pos.xy, vec2(1+(pu-3))*0.3)
+				|| b2 = fatobj.new(ball.pos.xy, vec2(1+(pu-3))*0.3)
 				b2.Color = colors.Red // 
 				.Explosions <~ b2
 			  elseif pu <= 7
@@ -127,7 +136,7 @@ class Breakout (Window)
 			return 1+random.float(n)|int|
 
 
-	function DoHits (|vobject| ball)
+	function DoHits (|fatobj| ball)
 		|| R = ball.Box2D
 		for (bl.backwards in .Blocks) (i)
 			if .HitOne(bl, r, ball)
@@ -211,7 +220,7 @@ class Breakout (Window)
 		.BallDraw(where, .explosions)
 	
 	
-	function BallDraw (|image| where, |[vobject]| List)
+	function BallDraw (|image| where, |[fatobj]| List)
 		for b in list
 			|| bx = b.Box2d.vobjectscreen ± -4.0
 			|| sh = bx.Width*4th
