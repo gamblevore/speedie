@@ -719,9 +719,10 @@ datatype vec2
 
 	operator X (|vec2| B, |vec3|)
 		description "Cross Product"
-		rz.x = B.x - .x
-		rz.y = .y - B.y
-		rz.z = (.x * B.y) - (B.x * .y)
+		rz.x = B.y - .y
+		rz.y = .x - B.x
+		rz.z = .y * B.x - .x * B.y
+
 		
 	
 	module

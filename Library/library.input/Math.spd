@@ -252,15 +252,17 @@ function float.Mix (|vec2| A, |vec2| B, |vec2|)
 
 
 
-function float.RangeConvert (|float| lfrom, |float| hfrom, |float| lto, |float| hto, |float| )
+function float.RangeConvert (|float| lfrom, |float| hfrom, |float| lto, |float| hto, |float|)
 	|| range = hfrom - lfrom
 	// if its lfrom, return lto
 	// if its hfrom, return hto
 	|| inbetweenfromness = (self - lfrom) / range
 	return lto + (inbetweenfromness * (hto - lto))
 
-function float.RangeConvertClamped (|float| lfrom, |float| hfrom, |float| lto, |float| hto, |float| )
-	self = .RangeConvert(lfrom, lto, hfrom, hto)
+function float.RangeConvertClamped (|float| lfrom, |float| hfrom, |float| lto, |float| hto, |float|)
+	self = .RangeConvert(lfrom, hfrom, lto, hto)
+	if lto > hto
+		swap (lto) (hto)
 	return .clamp(lto, hto)
 
 function math.RangeConvert (|float| low_from, |float| high_from, |float| low_to, |float| high_to, |FloatRangeConverter|)
