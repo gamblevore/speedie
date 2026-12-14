@@ -269,10 +269,10 @@ datatype vec3
 		inlined
 		return self|vec4|.Operatormin(vec4(s))|vec3|
 	
-	function Max (|float|)
+	function MaxItem (|float|)
 		return .x max .y max .z
 
-	function Min (|float|)
+	function MinItem (|float|)
 		return .x min .y min .z
 		
 	operator Sign (|vec3| C, |vec3|)

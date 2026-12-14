@@ -2,6 +2,10 @@
 
 							/// Get perry ASMing ///
 
+* abcDefg // control arrow keyboard movement not great
+* still getting keyboard bug on run program in perry then quit program
+* SAving and getting an error shouldn't jump to the error
+* First line in editme shouldn't jump into func params
 * double-click line should select line, not white-space going all over the wierd place.
 * cant pause after run from button.
 * deleting a file-root should remove the root from the list

@@ -252,28 +252,37 @@ function float.Mix (|vec2| A, |vec2| B, |vec2|)
 
 
 
-function float.RangeConvert (|float| lfrom, |float| hfrom, |float| lto, |float| hto, |float|)
+function float.RangeConvert (|float| lfrom, |float| hfrom, |float| lto=0, |float| hto=1, |float|)
 	|| range = hfrom - lfrom
 	// if its lfrom, return lto
 	// if its hfrom, return hto
 	|| inbetweenfromness = (self - lfrom) / range
 	return lto + (inbetweenfromness * (hto - lto))
 
-function float.RangeConvertClamped (|float| lfrom, |float| hfrom, |float| lto, |float| hto, |float|)
+
+inline float.RangeConvert (|float| Low, |float| High, |float|)
+	cpp_part RangeConvertFast
+	return (self - Low) / (High - Low)
+
+
+function float.RangeConvertClamped (|float| lfrom, |float| hfrom, |float| lto=0, |float| hto=1, |float|)
 	self = .RangeConvert(lfrom, hfrom, lto, hto)
 	if lto > hto
 		swap (lto) (hto)
 	return .clamp(lto, hto)
 
-function math.RangeConvert (|float| low_from, |float| high_from, |float| low_to, |float| high_to, |FloatRangeConverter|)
+
+function math.RangeConvert (|float| low_from, |float| high_from, |float| low_to=0, |float| high_to=1, |FloatRangeConverter|)
 	description "Converts numbers from one range, to another range. Turns something awkward into something simple" 
 	cpp_part RangeConv4
 	return (-low_from,  1.0 / (high_from - low_from),  low_to,  high_to)|FloatRangeConverter|
+
 
 function math.RangeConvert (|float| low, |float| high, |FloatRangeConverterBasic|)
 	description "Same as math.RangeConvert(low, high, 0, 1)" 
 	cpp_part RangeConv2
 	return (low,  1.0 / (high - low))|FloatRangeConverterBasic|
+
 
 datatype FloatRangeConverter (vec4)
 	function Convert (|float| x, |float|)

@@ -132,6 +132,12 @@ datatype vec4
 		asm vmin(dest, p1, p2)
 		cpp_wrapper JB_vec4_Min
 
+//	function MaxItem (|float|)
+//		return .x max .y max .z max .w
+//
+//	function MinItem (|float|)
+//		return .x min .y min .z min .w		
+
 	function LengthSq (|float|)
 		return self • self
 

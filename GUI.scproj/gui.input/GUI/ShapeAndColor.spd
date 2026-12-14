@@ -234,8 +234,8 @@ module VShapes
 			
 			|| PP = P0 max P1
 			|| PM = P0 min P1
-			|| t1 = PM.max
-			|| t2 = PP.min
+			|| t1 = PM.MaxItem
+			|| t2 = PP.MinItem
 			
 			if t2 >= t1
 				return (t1, t2-t1, 0, 0)

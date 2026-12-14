@@ -31,7 +31,7 @@ class VObject (list)
 		.id = ++ObjID
 	
 	inline BigR (|float|)
-		return .radius.max
+		return .radius.MaxItem
 		
 	function Towards (|vec3| P, |float| Speed)
 		.Velocity = (P - .pos).Normal * Speed
@@ -102,7 +102,7 @@ class VObject (list)
 			// then reset per-frame. Then we can send all vobjects to the GPU.
 			return ._Particles.Next
 		
-		|[vobject]| 	_Particles
+		|[vobject]|	_Particles
 		|float|			DrawScale
 		|vec2|			DrawMovement
 		|int|			ObjID
@@ -127,16 +127,12 @@ datatype VObjectInfo (uint)
 		Dead			// to remove
 
 
-function vec4.VObjectScreen (|vec4|)
-	return (self + VObject.Drawmovement.xyxy) * VObject.DrawScale
-
-
 inline ivec4.Screen (|ivec4|)
 	return .Vec4.Screen
 
 
 function vec4.Screen (|ivec4|)
-	|| p = .VObjectScreen
+	|| p = (self + VObject.Drawmovement.xyxy) * VObject.DrawScale
 	|| w = p.Width
 	|| h = p.Height
 	p = p.floor
