@@ -182,14 +182,11 @@ Languages that do this the wrong way, make string searching impossibly slow, and
 
 ### Function Pointers vs if-else Chains
 
-If you have a large if-else table to decide what code to run... using function pointers instead, is usually a better idea. Assuming your code is basically just a table in the first place, that was expressed via if-else.
+If you have a large if-else table to decide what code to run... using function pointers instead, is usually a better idea.
 
 Use a dictionary instead of a large if/else table on matching strings. You can even store function-pointers in a dictionary. Or use an array if the index is an integer.
 
 If your table is large enough, this can help. (Not if its like only 2 or 3 cases, but more like 10 or more).
-
-Another possibility, is to actually place function pointers **on** the actual object to be processed. Perry uses this, and Speedie's GUI does this a lot too. Makes life a lot easier.
-
 
 
 ### Dictionaries / Arrays etc
