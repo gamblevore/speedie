@@ -96,9 +96,6 @@ GUI_Draw_Size
 GUI_Err_TextColor
 GUI_Err_Useable
 GUI_ErrorSeverity_Color
-GUI_FPSView_Constructor
-GUI_FPSView_Destructor
-GUI_FPSView_Draw
 GUI_FR_AddFile
 GUI_FR_AskDelete
 GUI_FR_Constructor
@@ -518,7 +515,6 @@ GUI_Toy_Constructor
 GUI_Toy_Destructor
 GUI_Toy_Drawbackground
 GUI_Toy_FrameStep
-GUI_Toy_SilentRun
 GUI_Undo_Constructor
 GUI_Undo_Destructor
 GUI_VObject_AdjustPos
@@ -1726,14 +1722,13 @@ JB_vec2_Sin
 JB_vec2_SinCos
 JB_vec2_SyntaxCompare
 JB_vec2_SyntaxEquals
-JB_vec2_operatorby
 JB_vec2_operatormul
 JB_vec3_CompareVec3
 JB_vec3_CosBad
 JB_vec3_Cross
 JB_vec3_Lum
-JB_vec3_Max
-JB_vec3_Min
+JB_vec3_MaxItem
+JB_vec3_MinItem
 JB_vec3_Mul3
 JB_vec3_Normal
 JB_vec3_OperatorMul

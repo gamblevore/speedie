@@ -46,7 +46,7 @@ datatype SystemCursor (uint)
 		|(&SDL_Cursor)[12]| _Cursors
 		|&SDL_Cursor|		_Empty
 				
-		autogen Show (|int| show=-1, |int|)
+		autogen Show (|int| show, |int|)
 			cpp_wrapper SDL_ShowCursor
 			
 		function Create (|&byte| data, |&byte| mask, |int| w, |int| h, |int| hot_x, |int| hot_y, |&SDL_Cursor|)

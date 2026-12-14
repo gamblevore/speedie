@@ -4,7 +4,7 @@ https://youtu.be/f4s1h2YETNY
 import "GUI"
 main
 	gui.init(2)
-	return MainImage
+	return (MainImage).run
 
 
 function palette (|float| t, |vec3|)

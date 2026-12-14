@@ -562,7 +562,7 @@ class TextView (GUIControl)
 	
 	libinternal MoveSel (|int| i, |bool|)
 		opt norefcounts
-		GUI.showcursor(false)
+		gui.CursorShown = false
 
 		|| t = ._TypingPlace
 		|| x = t.x2
@@ -698,7 +698,8 @@ class TextView (GUIControl)
 
 	libinternal MoveSelLine (|int| i, |int| Page, |bool|)
 		opt norefcounts
-		GUI.showcursor(false)
+		GUI.CursorShown = false
+
 		if !page
 			page = (keys.Option)|int|
 			target osx
@@ -771,7 +772,7 @@ class TextView (GUIControl)
 			if oncl and (self isnt editable) and (key.isaccept or key.IsCmm)
 				(oncl)(self)
 				return true			
-		if (key is RGUI or LGUI) and GUI.CursorVisible
+		if (key is RGUI or LGUI) and GUI.CursorShown()
 			.ShowExtraInfo(.mouSEXY)
 			return true
 		
@@ -1427,7 +1428,7 @@ class TextView (GUIControl)
 
 	libinternal Typed (|string| s, |int|)
 		require  self is Editable and Enabled
-		GUI.ShowCursor(false)
+		GUI.CursorShown = false
 		
 		if (s == 1) and .TypedACounterPart(s[])
 			return 2
@@ -1529,7 +1530,7 @@ class TextView (GUIControl)
 		|| d = fwd.dir
 		if !.deletekeysub(d)
 			beep
-		GUI.showcursor(false)
+		GUI.cursorshown = false
 		return true
 
 

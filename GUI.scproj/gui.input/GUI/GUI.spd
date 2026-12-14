@@ -123,7 +123,7 @@ module GUI
 		cpp_wrapper JB_App__DocumentOpened
 		
 
-	libinternal InitDelegates
+	libinternal InitNativeFeatures
 		cpp_Wrapper JB_App__InitStuff
 
 
@@ -189,15 +189,15 @@ module GUI
 	libinternal NukeCursor
 		|| w = .ScreenWindow$
 		SystemCursor.Empty.Use
-		.ShowCursor(false)
+		.cursorshown = false
 						
 
-	inline ShowCursor (|bool| v = true)
-		SystemCursor.Show(v|int|)
+	inline CursorShown (assigns:|bool|)
+		SystemCursor.Show(value|int|)
 
 
-	inline CursorVisible (|bool|)
-		return SystemCursor.Show()
+	inline CursorShown (|bool|)
+		return SystemCursor.Show(-1)
 
 
 	libinternal ScreenRaw (assigns:|ivec4| result, |bool|)
@@ -252,7 +252,7 @@ module GUI
 		target !gui
 			disabled `Put "targets gui" in the app's conf section to use this!`
 
-		|| msg = .runerror
+		|| msg = .RunError
 		if msg!=nil
 			error msg
 			return 1
@@ -453,8 +453,7 @@ module GUI
 		.CheckQuarantine
 		¥.LoadDefaults
 
-		.InitDelegates
-		.ShowCursor(false)
+		.InitNativeFeatures
 		.StartedProperly = true
 
 		return true
@@ -760,7 +759,8 @@ module GUI
 		|| Within = .AnyFrameStepsNeeded()		#require
 
 		|| fps = .SimulationFPS|int|
-		if fps < 10
+		if fps < 10	// no one wants an accurate simulation at 10fps
+					// they are just trying to save energy.
 			fps = 10 + 50*(.Tasks.first!=nil)
 			fps >>= gui.IsBackground
 		
@@ -1265,11 +1265,11 @@ module GUI
 			
 		.CurrMouseXY = xy
 		if !w.SimulationFPS
-			.ShowCursor
-		if .EventCount isa 8
-			|| contrain = w.SimulationFPS > 0
+			.CursorShown = true
+		if (.EventCount isa 8)
+			|| constrain = (w.SimulationFPS > 0) and !.CursorShown
 				.CenterCursor
-			SDL_SetRelativeMouseMode(contrain)			// in case a window comes up or closes
+			SDL_SetRelativeMouseMode(constrain)			// in case a window comes up or closes
 
 		if (.CanDrag >= mousedragging.DragWithin) and (MB is left)
 			w.DoMouseDrag(xy, .CanDrag >= mousedragging.DragBeyond)

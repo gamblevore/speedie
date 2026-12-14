@@ -124,16 +124,17 @@ class Window (GUIControl)
 			(fpsView(self))
 		if !gui.init(scaling)
 			return -1
+
+		if SimulationFPS > 0
+			gui.CenterCursor
+			gui.CursorShown = false
 		
-		gui.CenterCursor
 		.BlockScale ?= 20
 		gui.CalculateWindowSize(self, true, true)
 		if gui.SingleFrameDepth // just make it a normal window
 			return 0
 		
-		rz = gui.run
-		if rz
-			gui.NukeCursor
+		return gui.run
 
 		
 	syntax call (|ConfirmCanceller| Cancel=nil, |object?|)

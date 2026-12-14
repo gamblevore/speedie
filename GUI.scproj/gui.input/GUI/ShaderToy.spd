@@ -10,9 +10,8 @@ Coord:		X ranges from -0.5 to +0.5 (so the range is 1 unit.)
 
 "
 	linkage: cpp_Part ToyFn
-	syntax cast (|ErrorInt|)
+	function Run (|ErrorInt|)
 		inlined
-		cpp_name GUI_Toy_SilentRun
 		opt norefcounts
 		|| win = ShaderToy(self)
 		return win.RunAsMain(60)

@@ -3,6 +3,7 @@
 							/// Get perry ASMing ///
 
 * run-args still buggered (flips out sometimes especially after running)
+	* dont really like the default args
 * doesnt start colored
 * abcDefg // control arrow keyboard movement not great
 * still getting keyboard bug on run program in perry then quit program
@@ -13,6 +14,8 @@
 * should be able to add ints to vectors, if we can do it to floats.
 * setting vec3 (ShaderToy.constructor .cam) only writes 8 bytes
 * -30s becomes gtab?
+* for loop with just "for {a,b,c,d}" goes insane
+* return MainImage.run fails
 
 * asmreg.New. Should we always keep ALL the consts? Really? its nice for debugging, but...
 	* 1s*604800 not asm displaying properly (value is ok though)
