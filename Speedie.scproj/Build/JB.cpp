@@ -17010,9 +17010,10 @@ ASMReg SC_ASMType__AddressOf(Assembler* Self, Message* Exp, ASMReg Dest) {
 	return Rz;
 }
 
-ASMReg SC_ASMType__AllocBearStruct(int Dir, Message* Exp, ASMReg Dest, int Size) {
+ASMReg SC_ASMType__AllocBearStruct(int Dir, uint SrcLoc, ASMReg Dest, int Size) {
 	Size = ((Size + 15) >> 4);
-	FatASM* Fat = SC_Msg_ALLO(Exp, Dest, Size * Dir);
+	FatASM* Fat = SC_Msg_ALLO(((Message*)nil), Dest, Size * Dir);
+	Fat->SrcLoc = SrcLoc;
 	SC_FAT_Incr(Fat);
 	return SC_FAT_AsReg(Fat, Dest);
 }
@@ -17279,7 +17280,7 @@ ASMReg SC_ASMType__DeclSub(Assembler* Self, Message* Exp, ASMReg Dest, SCDecl* T
 	}
 	Self->RegDebugInfo = (Self->RegDebugInfo | (1 << SC_Reg_Reg(Dest)));
 	if (SC_Decl_IsBareStruct(Ty) or SC_Decl_IsCArray(Ty)) {
-		return SC_ASMType__AllocBearStruct(1, Exp, Dest, SC_Decl_SizeOfQuery(Ty));
+		return SC_ASMType__AllocBearStruct(1, SC_Msg_SrcLoc(Exp), Dest, SC_Decl_SizeOfQuery(Ty));
 	}
 	Rel = ((Message*)JB_List_Last(Rel));
 	Rz = SC_Pac_xC2xB5Into(Self, Rel, Dest);
@@ -17524,7 +17525,7 @@ ASMReg SC_ASMType__InlinedReturn(Assembler* Self, Message* Exp, ASMReg Dest) {
 	}
 	Dest = (Dest | Extras);
 	if (SC_Pac_State(Self)->TailInlineable) {
-		SC_Pac_ClearAllStructs(Self, Exp);
+		SC_Pac_ClearAllStructs(Self, SC_Msg_SrcLoc(Exp));
 		Dest = SC_ASMType__ReturnOpt(Self, Dest);
 		Dest = SC_Reg_SyntaxIsSet(Dest, kSC__Reg_AlreadyReturned, true);
 	}
@@ -17569,7 +17570,7 @@ ASMReg SC_ASMType__Return(Assembler* Self, Message* Exp, ASMReg Dest) {
 	if (SC_Reg_SyntaxIs(Dest, kSC__Reg_AlreadyReturned)) {
 		return Dest;
 	}
-	SC_Pac_ClearAllStructs(Self, Exp);
+	SC_Pac_ClearAllStructs(Self, SC_Msg_SrcLoc(Exp));
 	Dest = SC_ASMType__ReturnOpt(Self, Dest);
 	ASMReg SafeDecr = SC_FinalDecrements(Self, Exp, Dest);
 	if (SafeDecr) {
@@ -18373,6 +18374,10 @@ bool SC_FatNopMode_SyntaxIs(uint /*FatNopMode*/ Self, uint /*FatNopMode*/ F) {
 
 
 
+
+int JB_Ind_OperatorBitand(Ind Self, int X) {
+	return ((int)Self) & X;
+}
 
 
 bool JB_Rg_Contains1(IntRange Self, int I) {
@@ -21413,7 +21418,7 @@ void SC_FAT_JumpInputSet(FatASM* Self, int A, int V) {
 void SC_FAT_JumpNegateWith0(FatASM* Self) {
 	uint M = SC_FAT_Op(Self);
 	if ((M == kSC__ASM_JMPI) or (M == kSC__ASM_JMPF)) {
-		Self->Prms[2] = (Self->Prms[2] ^ 1);
+		Self->Prms[3] = (Self->Prms[3] ^ 1);
 	}
 	 else {
 		(SC_FAT_opSet(Self, M ^ 1));
@@ -22617,18 +22622,6 @@ void SC_Pac_AddFuncParams(Assembler* Self, SCFunction* Fn) {
 	};
 }
 
-FatASM* SC_Pac_AddMissingReturn(Assembler* Self) {
-	FatASM* Last = SC_Pac_LastRealWith0(Self);
-	FatASM* S = SC_Pac_FuncStart(Self);
-	if ((Last < S) or ((!SC_FAT_IsFinisherWith0(Last)) or Self->ExpectOneMore)) {
-		SC_Pac_MissingReturn(Self);
-		Last = SC_Pac_LastRealWith0(Self);
-	}
-	if (Last < S) {
-	}
-	return Last;
-}
-
 ASMReg SC_Pac_AddToReg(Assembler* Self, Message* Exp, ASMReg Dest, ASMReg Orig, int64 Amount, ASMReg Stronger) {
 	ASMReg Rz = ((ASMReg)0);
 	uint T = SC_Reg_xC2xB5Type(Orig);
@@ -23449,13 +23442,13 @@ void SC_Pac_CapASM(Assembler* Self) {
 	Fn->xC2xB5SmallerLength = Count;
 }
 
-bool SC_Pac_ClearAllStructs(Assembler* Self, Message* Exp) {
+bool SC_Pac_ClearAllStructs(Assembler* Self, uint SrcLoc) {
 	{
 		int I = 0;
 		while (I < 32) {
 			FatASM* Fat = SC_Pac_Register(Self, I);
 			if (Fat) {
-				SC_Pac_ClearStruct(Self, Exp, Fat, I);
+				SC_Pac_ClearStruct(Self, SrcLoc, Fat, I);
 			}
 			(++I);
 		};
@@ -23464,10 +23457,10 @@ bool SC_Pac_ClearAllStructs(Assembler* Self, Message* Exp) {
 	return false;
 }
 
-bool SC_Pac_ClearStruct(Assembler* Self, Message* Exp, FatASM* Fat, int V) {
-	if (Exp and SC_FAT_OperatorIsa(Fat, kSC__ASM_ALLO)) {
+bool SC_Pac_ClearStruct(Assembler* Self, uint SrcLoc, FatASM* Fat, int V) {
+	if (SC_FAT_OperatorIsa(Fat, kSC__ASM_ALLO)) {
 		ASMReg Vreg = SC_Reg__NewWithIntUint16(V, 0);
-		SC_ASMType__AllocBearStruct(-1, ((Message*)JB_Tree_FlatLast(Exp)), Vreg, SC_FAT_RegOnly(Fat, 1) << 4);
+		SC_ASMType__AllocBearStruct(-1, SrcLoc, Vreg, SC_FAT_RegOnly(Fat, 1) << 4);
 		SC_Pac_ClearRegister(Self, V);
 	}
 	return true;
@@ -23509,12 +23502,12 @@ bool SC_Pac_CloseOneVar(Assembler* Self, Message* Exp, uint Missing) {
 	 else {
 		(SC_Pac_vtempsSet(Self, Result));
 	}
-	FatASM* Fat = SC_Pac_Register(Self, V);
-	if (Fat) {
-		if (Exp) {
+	if (Exp) {
+		FatASM* Fat = SC_Pac_Register(Self, V);
+		if (Fat) {
 			SC_Pac_ClearRegister(Self, V);
+			return SC_Pac_ClearStruct(Self, SC_Msg_SrcLoc(Exp), Fat, V);
 		}
-		return SC_Pac_ClearStruct(Self, Exp, Fat, V);
 	}
 	return true;
 }
@@ -24280,7 +24273,7 @@ FatASM* SC_Pac_FindOutputWithFATInt(Assembler* Self, FatASM* Fat, int Reg) {
 }
 
 void SC_Pac_FinishASM(Assembler* Self) {
-	SC_Pac_AddMissingReturn(Self);
+	SC_Pac_ReturnMe(Self);
 	int Length = 0;
 	FatASM* S = SC_Pac_FuncStart(Self);
 	while (S < SC_Pac_Curr(Self)) {
@@ -24327,7 +24320,7 @@ bool SC_Pac_FinishJump(Assembler* Self, FatASM* Jump) {
 			JB_Object_Fail(nil);
 			return nil;
 		}
-		SC_Pac_MissingReturn(Self);
+		SC_Pac_ReturnMeSub(Self);
 	}
 	ASM M = SC_FAT_Op(Jump);
 	if (M == kSC__ASM_JUMP) {
@@ -24544,15 +24537,7 @@ void SC_Pac_GrabbedRegisters(Assembler* Self, Message* AllPrms, FatASM* Start, F
 }
 
 FatASM* SC_Pac_Guard(Assembler* Self) {
-	Message* Ret = SC_Func_SourceArg(Self->Root_Fn);
-	Message* L = ((Message*)JB_List_Last(Ret));
-	if (L) {
-		Ret = L;
-	}
-	if (Ret->Position < 0) {
-		Ret->Position = 0;
-	}
-	FatASM* Halt = SC_Msg_HALT(Ret, nil);
+	FatASM* Halt = SC_Msg_HALT(Self->Root_Fn->Source, nil);
 	Halt->BasicBlock = -1;
 	(SC_FAT_ConstSet(Halt, 123456789));
 	return Halt;
@@ -25375,15 +25360,6 @@ ASMReg SC_Pac_Minus(Assembler* Self, Message* Exp, ASMReg Dest, ASMReg L, ASMReg
 	}
 	R = SC_Reg_SyntaxIsSet(R, kSC__Reg_Subtract, true);
 	return SC_Reg_OperatorAsnt(SC_Pac_Plus(Self, Exp, Dest, R, L), kSC__Reg_Alternate);
-}
-
-void SC_Pac_MissingReturn(Assembler* Self) {
-	Message* Arg = Self->Root_Fn->Source;
-	SC_Pac_ClearAllStructs(Self, Arg);
-	SC_ASMType__ReturnOpt(Self, nil);
-	FatASM* FatRat = SC_Msg_RET(Arg, nil, nil);
-	FatRat->RefCount = 1;
-	FatRat->BreakInfo = kSC__Pac_Breakable;
 }
 
 ASMReg SC_Pac_Mod(Assembler* Self, Message* Exp, ASMReg Dest, ASMReg L, ASMReg R) {
@@ -26320,6 +26296,29 @@ void SC_Pac_ResetMemory(Assembler* Self) {
 	Self->FuncStart_ = Self->TotalStart;
 }
 
+FatASM* SC_Pac_ReturnMe(Assembler* Self) {
+	FatASM* Last = SC_Pac_LastRealWith0(Self);
+	FatASM* S = SC_Pac_FuncStart(Self);
+	if ((Last < S) or ((!SC_FAT_IsFinisherWith0(Last)) or Self->ExpectOneMore)) {
+		SC_Pac_ReturnMeSub(Self);
+		Last = SC_Pac_LastRealWith0(Self);
+	}
+	if (Last < S) {
+	}
+	return Last;
+}
+
+void SC_Pac_ReturnMeSub(Assembler* Self) {
+	Message* Arg = SC_Func_SourceArg(Self->Root_Fn);
+	uint Loc = SC_Msg_InvisibleSrcLoc(Arg);
+	SC_Pac_ClearAllStructs(Self, Loc);
+	SC_ASMType__ReturnOpt(Self, nil);
+	FatASM* PleaseEnd = SC_Msg_RET(Arg, nil, nil);
+	PleaseEnd->SrcLoc = Loc;
+	PleaseEnd->RefCount = 1;
+	PleaseEnd->BreakInfo = kSC__Pac_Breakable;
+}
+
 void SC_Pac_RevertFAT(Assembler* Self, bool Check, int TrapCount) {
 	InlineState* St = SC_Pac_State(Self);
 	int Amount = ((int)St->BackupAmount);
@@ -26831,9 +26830,6 @@ void SC_Pac_TryTail(Assembler* Self, FatASM* FNC) {
 	if (!((SC__Comp_MainFunc != Self->Root_Fn) and (SC__Comp_MainFunc != SC__AC_OrigFn))) {
 		return;
 	}
-	if (Ret->BasicBlock != FNC->BasicBlock) {
-		return;
-	}
 	int Rr = SC_FAT_RegOnly(Ret, 0);
 	SCDecl* ReturnType = Self->Root_Fn->ReturnType;
 	if (!((!ReturnType) or (SC_FAT_RegOnly(FNC, 0) == Rr))) {
@@ -26847,8 +26843,10 @@ void SC_Pac_TryTail(Assembler* Self, FatASM* FNC) {
 	FNC->PrevOutput[1] = 0;
 	SC_FAT_Incr(FNC);
 	(SC_FAT_SyntaxIsSet(FNC, kSC__Reg_Exit, true));
-	Ret->Prms[0] = nil;
-	SC_Pac_Nop(Self, Ret);
+	if (Ret->BasicBlock == FNC->BasicBlock) {
+		Ret->Prms[0] = nil;
+		SC_Pac_Nop(Self, Ret);
+	}
 	if (0) {
 		SC_Msg_TAIL(((Message*)nil), nil, nil);
 	}
@@ -32667,6 +32665,14 @@ SCFile* SC_SCObject_File(SCObject* Self) {
 	return nil;
 }
 
+uint SC_SCObject_FileNum(SCObject* Self) {
+	SCFile* F = SC_SCObject_File(Self);
+	if (F) {
+		return F->FileNum;
+	}
+	return 0;
+}
+
 bool SC_SCObject_IsVisible(SCObject* Self) {
 	return SC_SCObject_SyntaxIs(Self, kSC__SCObjInfo_Visible);
 }
@@ -36152,11 +36158,14 @@ FatASM* SC_Msg_ADDM(Message* Self, ASMReg R1, ASMReg R2, ASMReg R3, int Sh) {
 	return Rz;
 }
 
-Message* SC_Msg_AddReturn(Message* Self, bool NoSet) {
+Message* SC_Msg_AddReturn(Message* Self, int File, bool NoSet) {
 	//using;
 	MessagePosition _usingf0 = ((MessagePosition){});
 	JB_Msg_SyntaxUsing(Self, (&_usingf0));
-	JB__Tk_Using.Position = SC_Msg_FrenchSpyReturn(Self, 0);
+	Ind I = SC_Msg_InvisibleReturn(Self, File);
+	if (JB_Ind_SyntaxCast(I)) {
+		JB__Tk_Using.Position = I;
+	}
 	Message* Ret = JB_Msg_Msg(Self, kJB_SyxTmp, JB_LUB[2112]);
 	(JB_Msg_SyntaxIsSet(Ret, kJB__MessageFlags_Inserted, true));
 	if (!NoSet) {
@@ -39789,24 +39798,6 @@ FatASM* SC_Msg_FPOW(Message* Self, ASMReg R1, ASMReg R2, ASMReg R3) {
 	return Rz;
 }
 
-int SC_Msg_FrenchSpyReturn(Message* Self, int File) {
-	JB_String* Text = JB_Msg_OriginalParseData(Self);
-	Message* Last = ((Message*)JB_Tree_FlatLast(Self));
-	int After = JB_Msg_After(Last);
-	while ((After <= 0) or (File and (!SC_Msg_InFile(Last, File)))) {
-		Last = ((Message*)JB_List_Parent(Last));
-		if (!Last) {
-			return -1;
-		}
-		After = JB_Msg_After(Last);
-	};
-	Ind Position = JB_Str_FindCharset(Text, kJB__CharSet_Line, After, kJB__int_Max);
-	if (!JB_Ind_SyntaxCast(Position)) {
-		Position = After;
-	}
-	return Position + 1;
-}
-
 FatASM* SC_Msg_FRND(Message* Self, ASMReg R1, ASMReg R2) {
 	FatASM* Rz = nil;
 	//visible;
@@ -40411,10 +40402,6 @@ int JB_Msg_IndentScore(Message* Self) {
 	return Ind;
 }
 
-bool SC_Msg_InFile(Message* Self, int File) {
-	return (Self->Tag >> 5) == File;
-}
-
 bool JB_Msg_InInvisArg(Message* Self) {
 	Message* P = ((Message*)JB_List_Parent(Self));
 	return ((JB_Msg_EqualsSyx(P, kJB_SyxArg))) and (JB_Msg_SyntaxIs(P, kJB__MessageFlags_Style2));
@@ -40685,6 +40672,43 @@ int SC_Msg_IntSmallness(Message* Self, SCDecl* T) {
 		}
 	}
 	return Rz;
+}
+
+Ind SC_Msg_InvisibleReturn(Message* Self, int File) {
+	Message* Last = ((Message*)JB_Tree_FlatLast(Self));
+	int After = JB_Msg_After(Last);
+	while ((After <= 0) or (SC_Msg_TagFile(Last) != File)) {
+		Last = ((Message*)JB_List_Parent(Last));
+		if (!Last) {
+			return -1;
+		}
+		After = JB_Msg_After(Last);
+	};
+	SCFile* F = ((SCFile*)JB_Array_Value(SC__Imp_AllFiles, File));
+	if (F) {
+		JB_String* Text = F->FData;
+		Ind L = JB_Str_FindCharset(Text, kJB__CharSet_Line, After, kJB__int_Max);
+		if (JB_Ind_SyntaxCast(L)) {
+			return L + 1;
+		}
+	}
+	return After + 1;
+}
+
+uint SC_Msg_InvisibleSrcLoc(Message* Self) {
+	uint File = SC_Msg_TagFile(Self);
+	Ind P = SC_Msg_InvisibleReturn(Self, File);
+	if (P < 0) {
+		Message* L = ({
+			Message* _t = ((Message*)((Message*)JB_List_Last(Self)));
+			if (!_t) {
+				_t = Self;
+			}
+			 (_t);
+		});
+		P = L->Position;
+	}
+	return (File << 21) | (JB_Ind_OperatorBitand(P, (((1 << 21) - 1))));
 }
 
 bool SC_Msg_IsAddr(Message* Self) {
@@ -41256,9 +41280,12 @@ void SC_Msg_LastInBlock(Message* Self, SCBlockage Reason) {
 			}
 		};
 	}
-	if ((Reason == kSC__SCBlockage_Quit) and (((JB_Msg_EqualsSyx(Self, kJB_SyxFunc))) and SC_Func__CurrFunc()->ReturnType)) {
-		Message* Ret = SC_Msg_AddReturn(Arg, false);
-		JB_Tree_SyntaxAppend(Ret, SC_Msg_CreateNil(Ret));
+	if ((Reason == kSC__SCBlockage_Quit) and ((JB_Msg_EqualsSyx(Self, kJB_SyxFunc)))) {
+		SCFunction* Fn = SC_Func__CurrFunc();
+		if (Fn->ReturnType) {
+			Message* Ret = SC_Msg_AddReturn(Arg, SC_SCObject_FileNum(Fn), false);
+			JB_Tree_SyntaxAppend(Ret, SC_Msg_CreateNil(Ret));
+		}
 	}
 }
 
@@ -44169,6 +44196,10 @@ void JB_Msg_SyntaxUsing(Message* Self, MessagePosition* Rz) {
 
 void JB_Msg_SyntaxWarn(Message* Self, JB_String* Error) {
 	JB_Rec__NewWarning(Self, Error, nil);
+}
+
+uint SC_Msg_TagFile(Message* Self) {
+	return Self->Tag >> 5;
 }
 
 FatASM* SC_Msg_TAIL(Message* Self, int JUMP, int Prm1) {
@@ -55283,7 +55314,7 @@ void SC_Func_AddConstructorReturn2(SCFunction* Self) {
 			JB_Decr(Prms);
 		}
 		JB_Decr(Type);
-		Message* _tmPf4 = SC_Msg_AddReturn(Args, true);
+		Message* _tmPf4 = SC_Msg_AddReturn(Args, SC_SCObject_FileNum(Self), true);
 		JB_Incr(_tmPf4);
 		JB_Msg_AppendSyx(_tmPf4, kJB_SyxThg, JB_LUB[2144]);
 		JB_Decr(_tmPf4);
@@ -55752,13 +55783,13 @@ ivec3 SC_Func_ASMRange(SCFunction* Self) {
 	int File = 0;
 	Message* Src = Self->Source;
 	if (Src and (!JB_Msg_SyntaxIs(Src, kJB__MessageFlags_Inserted))) {
-		File = (Src->Tag >> 5);
+		File = SC_Msg_TagFile(Src);
 		{
 			Message* S = Src;
 			Message* _afterf1 = ((Message*)JB_List_FlatAfter(Src));
 			while ((S) and (S != _afterf1)) {
 				Message* _N_f2 = ((Message*)JB_List_FlatNext0(S));
-				if (((!JB_Msg_SyntaxIs(S, kJB__MessageFlags_Inserted))) and SC_Msg_InFile(S, File)) {
+				if (((!JB_Msg_SyntaxIs(S, kJB__MessageFlags_Inserted))) and (SC_Msg_TagFile(S) == File)) {
 					IntRange R = JB_Msg_Range(S);
 					(Low = JB_int_OperatorMin(Low, R[0]));
 					(High = JB_int_OperatorMax(High, R[1]));
@@ -55768,9 +55799,9 @@ ivec3 SC_Func_ASMRange(SCFunction* Self) {
 			;
 		}
 		;
-		int After = SC_Msg_FrenchSpyReturn(Src, File);
-		if (After) {
-			(High = JB_int_OperatorMax(High, After));
+		Ind After = SC_Msg_InvisibleReturn(Src, File);
+		if (JB_Ind_SyntaxCast(After)) {
+			(High = JB_int_OperatorMax(High, (After + 1)));
 		}
 	}
 	if (!High) {
@@ -60791,7 +60822,7 @@ void SC_Func__Tran_ResultFinish(SCFunction* Fn, Message* R_z, SCNode* Name_space
 	//using;
 	MessagePosition _usingf0 = ((MessagePosition){});
 	JB_Msg_SyntaxUsing(Last, (&_usingf0));
-	Message* Ret = SC_Msg_AddReturn(Arg, false);
+	Message* Ret = SC_Msg_AddReturn(Arg, SC_SCObject_FileNum(Fn), false);
 	if (Used) {
 		JB_FreeIfDead(JB_Msg_Msg(Ret, kJB_SyxThg, JB_LUB[2125]));
 	}
@@ -62022,4 +62053,4 @@ SortComparison SC_Mod__Sorter(SCModule* Self, SCModule* B) {
 
 }
 
-// -1260647509633359834 3596400751170266445
+// -4419921366770507129 3596400751170266445

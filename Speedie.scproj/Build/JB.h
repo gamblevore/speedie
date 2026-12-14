@@ -4887,7 +4887,7 @@ ASMReg SC_ASMType__Access(Assembler* Self, Message* Exp, ASMReg Dest);
 
 ASMReg SC_ASMType__AddressOf(Assembler* Self, Message* Exp, ASMReg Dest);
 
-ASMReg SC_ASMType__AllocBearStruct(int Dir, Message* Exp, ASMReg Dest, int Size);
+ASMReg SC_ASMType__AllocBearStruct(int Dir, uint SrcLoc, ASMReg Dest, int Size);
 
 ASMReg SC_ASMType__ARel(Assembler* Self, Message* Exp, ASMReg Dest);
 
@@ -5153,6 +5153,8 @@ bool SC_FatNopMode_SyntaxIs(uint /*FatNopMode*/ Self, uint /*FatNopMode*/ F);
 
 
 // Ind
+int JB_Ind_OperatorBitand(Ind Self, int X);
+
 
 
 // IntRange
@@ -6336,8 +6338,6 @@ ASMReg SC_Pac_AddConst(Assembler* Self, int Add, Message* Exp, ASMReg Base);
 
 void SC_Pac_AddFuncParams(Assembler* Self, SCFunction* Fn);
 
-FatASM* SC_Pac_AddMissingReturn(Assembler* Self);
-
 ASMReg SC_Pac_AddToReg(Assembler* Self, Message* Exp, ASMReg Dest, ASMReg Orig, int64 Amount, ASMReg Stronger);
 
 uint SC_Pac_Allocated(Assembler* Self);
@@ -6418,9 +6418,9 @@ bool SC_Pac_CanSafelyInlineReturn(Assembler* Self);
 
 void SC_Pac_CapASM(Assembler* Self);
 
-bool SC_Pac_ClearAllStructs(Assembler* Self, Message* Exp);
+bool SC_Pac_ClearAllStructs(Assembler* Self, uint SrcLoc);
 
-bool SC_Pac_ClearStruct(Assembler* Self, Message* Exp, FatASM* Fat, int V);
+bool SC_Pac_ClearStruct(Assembler* Self, uint SrcLoc, FatASM* Fat, int V);
 
 void SC_Pac_CloseInline(Assembler* Self, InlineState* St);
 
@@ -6636,8 +6636,6 @@ ASMReg SC_Pac_MiniClampOpt(Assembler* Self, Message* Exp, FatASM* Compare);
 
 ASMReg SC_Pac_Minus(Assembler* Self, Message* Exp, ASMReg Dest, ASMReg L, ASMReg R);
 
-void SC_Pac_MissingReturn(Assembler* Self);
-
 ASMReg SC_Pac_Mod(Assembler* Self, Message* Exp, ASMReg Dest, ASMReg L, ASMReg R);
 
 ASMReg SC_Pac_ModFloat(Assembler* Self, Message* Exp, ASMReg Dest, ASMReg L, ASMReg R);
@@ -6763,6 +6761,10 @@ ASMReg SC_Pac_RegisterThg(Assembler* Self, SCDecl* D);
 FatASM* SC_Pac_RequestOp(Assembler* Self, ASM Op, Message* Exp, SortableLocation Map);
 
 void SC_Pac_ResetMemory(Assembler* Self);
+
+FatASM* SC_Pac_ReturnMe(Assembler* Self);
+
+void SC_Pac_ReturnMeSub(Assembler* Self);
 
 void SC_Pac_RevertFAT(Assembler* Self, bool Check, int TrapCount);
 
@@ -7683,6 +7685,8 @@ JB_String* SC_SCObject_Display(SCObject* Self, bool Exact);
 
 SCFile* SC_SCObject_File(SCObject* Self);
 
+uint SC_SCObject_FileNum(SCObject* Self);
+
 bool SC_SCObject_IsVisible(SCObject* Self);
 
 void SC_SCObject_IsVisibleSet(SCObject* Self, bool Value);
@@ -8246,7 +8250,7 @@ FatASM* SC_Msg_ADDK(Message* Self, ASMReg R1, ASMReg R2, int K);
 
 FatASM* SC_Msg_ADDM(Message* Self, ASMReg R1, ASMReg R2, ASMReg R3, int Sh);
 
-Message* SC_Msg_AddReturn(Message* Self, bool NoSet);
+Message* SC_Msg_AddReturn(Message* Self, int File, bool NoSet);
 
 FatASM* SC_Msg_AddShifted(Message* Self, ASMReg Dest, ASMReg L, ASMReg R, int Sh);
 
@@ -8696,8 +8700,6 @@ FatASM* SC_Msg_FNIS(Message* Self, ASMReg R1, ASMReg R2);
 
 FatASM* SC_Msg_FPOW(Message* Self, ASMReg R1, ASMReg R2, ASMReg R3);
 
-int SC_Msg_FrenchSpyReturn(Message* Self, int File);
-
 FatASM* SC_Msg_FRND(Message* Self, ASMReg R1, ASMReg R2);
 
 FatASM* SC_Msg_FSGN(Message* Self, ASMReg R1, ASMReg R2, ASMReg R3);
@@ -8792,8 +8794,6 @@ bool SC_Msg_InDecl(Message* Self);
 
 int JB_Msg_IndentScore(Message* Self);
 
-bool SC_Msg_InFile(Message* Self, int File);
-
 bool JB_Msg_InInvisArg(Message* Self);
 
 bool SC_Msg_InitExpand(Message* Self);
@@ -8815,6 +8815,10 @@ int64 JB_Msg_Int(Message* Self, int StrStart);
 Message* SC_Msg_IntoVariable(Message* Self, SCNode* Name_space);
 
 int SC_Msg_IntSmallness(Message* Self, SCDecl* T);
+
+Ind SC_Msg_InvisibleReturn(Message* Self, int File);
+
+uint SC_Msg_InvisibleSrcLoc(Message* Self);
 
 bool SC_Msg_IsAddr(Message* Self);
 
@@ -9325,6 +9329,8 @@ Message* JB_Msg_SendSyx(Message* Self, Syntax Fn, JB_String* Name);
 void JB_Msg_SyntaxUsing(Message* Self, MessagePosition* Rz);
 
 void JB_Msg_SyntaxWarn(Message* Self, JB_String* Error);
+
+uint SC_Msg_TagFile(Message* Self);
 
 FatASM* SC_Msg_TAIL(Message* Self, int JUMP, int Prm1);
 
