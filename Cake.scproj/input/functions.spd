@@ -3,44 +3,14 @@
 role SpdFunc (message)
 	constructor
 		super.constructor
+		.Position = -1			// Position in the compiled code.
 		.tag = -1
 		.RangeLength = 0
 		.name = "(unused code)"
 		.Type = @tmp
-		.Position = -1			// Position in the compiled code.
 	
 	syntax Expect (|string| err)
 		errorreceiver.newerror(self, .name + ": " + err)
-		
-	function message.CodeToVM
-		opt norefcounts
-		|| Code = .name
-		if .Type == @tmp
-			|| first = self[@nil]$
-			Code = first.name
-
-		|| n = Code.length >> 2
-		.RangeLength = n
-		
-		if (n-1)|uint| >= (16~bits)|uint| // failed
-			|| msg = (n > 0)("ASM oversized", "Empty function")
-			error (Code, msg)
-			return
-
-		|| CodeAddr = code.addr|&asm|
-		target debug
-			|| i = 0
-			while i < n
-				|| Op = CodeAddr[i]
-				ifn Op>>24
-				i += op.Size
-
-		|| dest = cake.BeginCode + .Position
-		memory.Copy(dest, CodeAddr, n << 2)
-		if .Type != @tmp
-			.Type = @tmp
-			.name = "(unnamed)"
-	
 
 	function Run (|?&ivec4|)
 		cake.VM.Registers
@@ -48,10 +18,37 @@ role SpdFunc (message)
 		if code >= 0
 			return cake.VM.Run(Code)
 
-
 	function DebugSuccess (|int| id)
 		SpdTable.LinksOK++
 		printline "${spdtable.LinksOK}: ${SpdTable.CurrFunc!.Name} linked to $.name ($id)"
 
-		
+
+function message.CodeToVM
+	opt norefcounts
+	|| Code = .name
+	if .Type == @tmp
+		|| first = self[@nil]$
+		Code = first.name
+
+	|| n = Code.length >> 2
+	.RangeLength = n
+	
+	if (n-1)|uint| >= (16~bits)|uint| // failed
+		|| msg = (n > 0)("ASM oversized", "Empty function")
+		error (Code, msg)
+		return
+	
+	|| CodeAddr = code.addr|&asm|
+	target debug
+		|| i = 0
+		while i < n
+			|| Op = CodeAddr[i]
+			ifn Op>>24
+			i += op.Size
+
+	|| dest = cake.BeginCode + .Position
+	memory.Copy(dest, CodeAddr, n << 2)
+	if .Type != @tmp
+		.Type = @tmp
+		.name = "(unnamed)"
 
