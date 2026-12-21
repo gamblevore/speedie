@@ -17,13 +17,18 @@ roots	// Extra roots for the IDE to display. This doesn't affect compilation.
 `
 
 
-	|| DebugArgs = `args {
-	// "arg1", "arg2" // uncomment to activate
-}
-cwd '.'
-env
-	key="value"
-compile cpp			// comment out to compile in cake mode
+	|| DebugArgs = `
+/****				Example run file
+	Try comment/uncomment lines, or change as you like.
+****/
+
+// args:    "arg1", "arg2"	// uncomment to pass arguments
+
+cwd '.'						// set current directory
+
+env: key="v1", key2="v2"	// env variables
+
+compile cpp					// comment out to allow debugging with cake
 `
 
 	function EmptyMainFile (|string| name, |string|) // replace with "newprojects" folder
