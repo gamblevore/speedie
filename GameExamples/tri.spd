@@ -1,24 +1,58 @@
 
 import "GUI"
 main
+	gui.init(2)
 	return (MainImage).run
 
 
+|| Speed = 3.0
+
+
 function MainImage ( ShaderToyFunc )
-	|| T = gui.Loop(-30s)
+	if pos == vec2()
+		gui.CursorShown = true // allow me to record video. cant without the mouse.
+		speed += keys.Movement.z*0.2
+	|| T = (gui.Loop(3s).sin pow 3)*0.02 + 0.5
+	|vec3| AB
+	|vec3| BC
+	|vec3| CA
+	TriangleFromTime(AB, BC, CA, T)
+
+	|| ago = gui.DateOpened.ago.Float * Speed
+	|| Pulse = 0.8 pow ago
+	if pulse < 0.125								// 3 steps deep, each mults by 0.5
+		gui.DateOpened += (3.10628372/Speed).date	// ln(0.5) / ln(0.8) // 0.8 comes from (x pow y) above
+
+	coord *= Pulse
+	Pulse = (math.e pow ((gui.loop(1s)).sin+1)*0.5) min 1.0
+
+
+	for i in 7
+		if coord < 0.31
+			|| Tri = Triangle(AB,  BC,  CA,  (coord, -1.0))
+			|| tr = tri.MaxItem
+			|| size = -0.015
+			tr += ((Coord.Rotation-T*0.9)*-144).sin*tr.RangeConvert(size, 0)*1440th // add fuzzyness
+			if tr > size and tr < 0
+				|| s = tr.Feather(size, 0, 0.012)*Pulse
+				if i >= 6: s *= 0.333
+				if i >= 5: s *= 0.333
+				if i >= 4: s *= 0.333		// this looks nicer somehow
+				return s * (tri*-30.0, 0)
+		coord *= 2.0
+
+
+function TriangleFromTime (|$vec3| AB, |$vec3| BC, |$vec3| CA, |float| T)
 	|| A = (T+0).SinCos * 0.31
 	|| B = (T+3th).SinCos * 0.31
 	|| C = (T+3th*2).SinCos * 0.31
-	
-	|| Tri = Triangle(a x b,  b x c,  c x a,  (coord, -1.0))
-	|| tr = tri.MaxItem
-	|| size = -0.02
-	tr += ((Coord.Rotation-T*0.9)*-144).sin*tr.RangeConvert(size, 0)*1440th // add fuzzyness
-	if tr > size and tr < 0
-		|| Pulse = (math.e pow ((gui.loop(1s)).sin+1)*0.5) min 1.0
-		|| s = tr.Feather(size, 0, 0.012)*Pulse
-		gui.CursorShown = true
-		return s * (tri*-30.0, 0)
+	AB = a x b
+	BC = b x c
+	CA = c x a
+
+
+function Triangle (|vec3| AB, |vec3| BC, |vec3| CA, |vec3| C2, |vec3|)
+	return (C2 • AB, C2 • BC, C2 • CA)
 
 
 function float.Feather (|float| L, |float| H, |float| F, |float|)
@@ -26,6 +60,3 @@ function float.Feather (|float| L, |float| H, |float| F, |float|)
 	|| F2 = .RangeConvertClamped(L, L+F)
 	return f2 min f1
 	
-
-function Triangle (|vec3| AB, |vec3| BC, |vec3| CA, |vec3| C2, |vec3|)
-	return (C2 • AB, C2 • BC, C2 • CA)
