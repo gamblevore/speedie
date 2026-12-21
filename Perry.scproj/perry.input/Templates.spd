@@ -23,6 +23,7 @@ roots	// Extra roots for the IDE to display. This doesn't affect compilation.
 cwd '.'
 env
 	key="value"
+compile cpp			// comment out to compile in cake mode
 `
 
 	function EmptyMainFile (|string| name, |string|) // replace with "newprojects" folder
