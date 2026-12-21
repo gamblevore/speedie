@@ -76,10 +76,14 @@ class FileRow (ListViewRow)
 			return
 		|| l = .FilePath
 		if l|string|
-			require keys.shift or "Delete file: ${l.name}?\n\nAt ${l.parent}".confirm
-			if l.MoveToTrash
-				fv.removerow(self)
-			fv.checksize
+			|| action = "Delete"
+			|| Root = self in fv.listsource
+				action = "Untrack"
+
+			if "$action file: ${l.name}?\n\nAt ${l.parent}".confirm
+				if root or l.MoveToTrash
+					fv.removerow(self)
+				fv.checksize
 	
 	
 	libinternal MoveTo (|string| v, |bool|) // rename

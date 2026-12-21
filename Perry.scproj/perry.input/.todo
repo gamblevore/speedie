@@ -10,7 +10,6 @@
 * Saving and getting an error shouldn't jump to the error
 * double-click line should select line, not white-space going all over the wierd place.
 * cant pause after run from button.
-* deleting a file-root should remove the root from the list
 * should be able to add ints to vectors, if we can do it to floats.
 * setting vec3 (ShaderToy.constructor .cam) only writes 8 bytes
 * -30s becomes gtab?
