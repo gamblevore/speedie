@@ -163,7 +163,7 @@ So anything not 0 means "its OK"`
 			m.StopFilter
 		doc.CompareTreesOnSave = doc.JeeboxMode is Jeebox
 		.ListAllFuncs
-		.CheckScrollErrors(0, gui.framestart + 0.25s)		
+		.CheckScrollErrors(0, gui.DateOfFrame + 0.25s)		
 		|| it = .ProjectTab
 			if !.DuringLoad
 				it["edit"] = r.FilePath

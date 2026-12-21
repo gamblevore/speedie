@@ -83,7 +83,7 @@ function PerryIDE.SendFeedbackMsg (|message| msg, |date|)
 	|| fb = (msg ~= "ASM")(.asmfeedback, .AutoCompleteFeedback)
 	require fb
 	
-	|| d = gui.framestart
+	|| d = gui.DateOfFrame
 	|| record = .DateWrap(msg, d)
 	fb <~ record
 	.LogOneComm(msg, "\1C", fb)

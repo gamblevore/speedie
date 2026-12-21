@@ -28,7 +28,7 @@ class FPSView (GuiControl)
 
 	behaviour Draw
 		|| Ago = .LastDraw.guiago
-		.LastDraw = gui.FrameStart
+		.LastDraw = gui.DateOfFrame
 		.LastFPSChange ?= .LastDraw
 		if .LastFPSChange.guiago > 0.5s
 			.text = (1.0/ago.float).Render(1) + "fps"
@@ -53,7 +53,7 @@ class ShaderToy (window)
 		opt norefcounts
 		opt min 3
 		
-		.time = (gui.FrameStart - .CreatedDate).Float
+		.time = (gui.DateOfFrame - .CreatedDate).Float
 		|| size = where.size.vec2
 		|| scale = 1.0/size.xx
 		|| adjust = size*-0.5	

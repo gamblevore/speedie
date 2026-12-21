@@ -4,23 +4,22 @@ module GUI
 	linkage
 		cpp_part App
 
-	|date|						OpenedTime
-	|date|						DrawFinish
-	|date|						FrameStart = 1
-	|date|						FrameLastDelay = 1
-	|date|						BlurBackgroundStart
-	|date|						ForeGroundTime
-	|date|						FastToolTipDate
-	|date|						ChangeSelFlash
+	|date|						DateOpened
+	|date|						DateDrawFinished
+	|date|						DateOfFrame = 1
+	|date|						DateOfForeGround
 
 	|image|						Screen = image("read")
 	|error|						ToolTip = error()
 	
 	|GUIPasteEvent|				AppDocumentOpen
 	|string|					LastSearch
-	|uint|						EventCount
 
 	visible false
+	|duration|					FrameLastDelay = 1
+	|date|						_SelectionFlash
+	|date|						_ToolTipDate
+	|date|						_BlurBackgroundStart
 	|SDL_Event|					Event
 	|[string]|					PendingAlerts
 	|array?|					DrawDrag = nil
@@ -52,6 +51,7 @@ module GUI
 	|byte|						TouchFingersDown
 	|MouseDragging|				CanDrag
 	|byte|						ResizedCounter		// for resize bug fix
+	|byte|						EventCycle			// to run certain operations less often
 	
 	visible true
 	
@@ -142,7 +142,7 @@ module GUI
 	
 	libinternal SelChanged
 		.FlashSelector = true
-		.ChangeSelFlash = 1
+		._SelectionFlash = 1
 
 
 	libinternal ScreenRaw (|ivec4|)
@@ -427,7 +427,7 @@ module GUI
 		return app.name
 	
 	
-	function Init (|float| Scaling=1.0, |bool|) // startup
+	autogen Init (|float| Scaling=1.0, |bool|) // startup
 		opt norefcounts
 		target !gui
 			disabled `Put "targets gui" in the app's conf section to use this!`
@@ -438,8 +438,8 @@ module GUI
 		.GUICheck
 		app.Guimode = true
 		pico.start
-		.OpenedTime = date.now
-		.ForeGroundTime = .OpenedTime
+		.DateOpened = date.now
+		.DateOfForeGround = .DateOpened
 		.CurrMouseXY = ivec2(-1)
 
 		AppMenu.GetAppMenu
@@ -448,7 +448,7 @@ module GUI
 		scaling *= 2.0 - (0.5*.IsHighDPI)
 		.Scaling = scaling
 		.sdl_stoptextinput
-		.FastToolTipDate = 1
+		._ToolTipDate = 1
 		
 		.CheckQuarantine
 		¥.LoadDefaults
@@ -464,16 +464,16 @@ module GUI
 	
 	
 	inline IsBackground (|bool|)
-		return !.ForeGroundTime
+		return !.DateOfForeGround
 	
 	
 	libinternal TrySelectorFlash
-		if !.IsBackground and (GUI.ChangeSelFlash.fired)
-			.FlashSelector = !.FlashSelector
-			.Touch
-			if .ChangeSelFlash == 1
-				.FlashSelector = true
-			GUI.ChangeSelFlash = .FrameStart + 1s
+		require !.IsBackground and ._SelectionFlash.fired
+		.FlashSelector = !.FlashSelector
+		.Touch
+		if ._SelectionFlash == 1
+			.FlashSelector = true
+		._SelectionFlash = .DateOfFrame + 1s
 
 
 	libinternal ClearAlerts
@@ -499,7 +499,7 @@ module GUI
 	
 	libinternal ActualEvents (|GUIActivity|) // frameevents
 		while ((.SingleFrameDepth > 1) or (.QuitReason isnt ExitOrTerminate)) and .Event.Poll
-			.EventCount++
+			.EventCycle++
 			rz |= .HandleOneEvent(.event)
 			.Event.type = 0
 		if .NeedMouseMove
@@ -710,7 +710,7 @@ module GUI
 		|| CanBlur = !app.prefs["noblur"]
 		
 		if !.FrontDialog
-			.BlurBackgroundStart = 0
+			._BlurBackgroundStart = 0
 		
 		.TouchCount = 0
 		.DrawState = 2
@@ -734,9 +734,9 @@ module GUI
 
 
 	libinternal BGBlurAmount (|float|)
-		.BlurBackgroundStart ?= gui.FrameStart
+		._BlurBackgroundStart ?= gui.DateOfFrame
 		|| Scale = 7.0
-		|| ago = .BlurBackgroundStart.guiago.Float
+		|| ago = ._BlurBackgroundStart.guiago.Float
 		rz = ago*Scale*4.0
 		if rz > Scale
 			return scale
@@ -744,7 +744,7 @@ module GUI
 
 
 	libinternal window.AnyFrameStepsNeeded (|ind|)
-		|| Time = gui.FrameStart
+		|| Time = gui.DateOfFrame
 		|| Within = Time & 0xFFFF
 		|| Remain = ._FrameNext|int| - Within
 		if Remain <= 0
@@ -780,7 +780,7 @@ module GUI
 			i -= fps
 		._Framenum = i
 
-		|| ST = gui.FrameStart
+		|| ST = gui.DateOfFrame
 		if (._LastTimeSeen - ST).abs > 0.5s					// Computer paused, or clock changed.  Just do 1 frame.
 			rz = 1
 		._LastTimeSeen = ST
@@ -824,13 +824,13 @@ module GUI
 	function Cycle (|duration| length, |Duration| Adjust=0, |float|)
 		description "Returns a number between 0 and 1. This number cycles back and forth in a sinusoidal fashion."
 		opt inline
-		return (.FrameStart+adjust).cycle(length)
+		return (.DateOfFrame+adjust).cycle(length)
 
 
 	function Loop (|duration| length, |float|)
 		description "Returns a number between 0 and 1. This number increases linearly."
 		opt inline
-		return .FrameStart.loop(length)
+		return .DateOfFrame.loop(length)
 
 	
 	libinternal SingleFrameNested (|bool|)
@@ -847,7 +847,7 @@ module GUI
 
 	libinternal SingleFrameSub (|bool|)
 		opt norefcounts
-		if .ForeGroundTime.GuiAgo < 0.1s // attempt to fix key-stickyness. we still getting this SDL2 bug!
+		if .DateOfForeGround.GuiAgo < 0.1s // attempt to fix key-stickyness. we still getting this SDL2 bug!
 			keys.Reset
 			keys.ResetKeyboard
 		
@@ -876,11 +876,11 @@ module GUI
 		// we could just draw immediately? but then delay the next drawstart?
 		// perhaps 1-frame faster reaction on screen?
 		|| d = date.now
-		|uint64| ago = d - .DrawFinish					// super dooper unsigned clock saver
+		|uint64| ago = d - .DateDrawFinished				// super dooper unsigned clock saver
 		rz = .DrawFrameLength|int64| - ago
-		require rz < 128								// 512th of a second
+		require rz < 128									// 512th of a second
 		.DrawState &= ~2
-		.DrawFinish = d
+		.DateDrawFinished = d
 		.EndFrame(.Raw!)
 
 
@@ -891,7 +891,7 @@ module GUI
 			l = .DrawFrameLength*9
 
 		|| d = date.now
-		.framestart = d		
+		.DateOfFrame = d		
 
 		|uint64| Ago = d - .FrameLastDelay				// Unsigned, in case the clock goes backwards
 		|date| Remain = L - ago
@@ -1114,10 +1114,10 @@ module GUI
 		
 		require !same
 		if back
-			.ForeGroundTime = 0
+			.DateOfForeGround = 0
 		  else
 			SDL_RaiseWindow(.ScreenWindow!) // work around crappy SDL/MacOSX event issues?
-			.ForeGroundTime = gui.FrameStart
+			.DateOfForeGround = gui.DateOfFrame
 
 		beep._OK = 0		
 		.FlashSelector = false
@@ -1266,7 +1266,7 @@ module GUI
 		.CurrMouseXY = xy
 		if !w.SimulationFPS
 			.CursorShown = true
-		if (.EventCount isa 8)
+		if (.EventCycle|int| isa 8)
 			|| constrain = (w.SimulationFPS > 0) and !.CursorShown
 				.CenterCursor
 			SDL_SetRelativeMouseMode(constrain)			// in case a window comes up or closes
@@ -1322,7 +1322,7 @@ module GUI
 	
 	libinternal KeyDownEvent (|&SDL_Event| ev, |window| w, |GUIActivity|)
 		#!keydown!
-		if .ForeGroundTime.GuiAgo < 0.1s
+		if .DateOfForeGround.GuiAgo < 0.1s
 			return GUIActivity.nothing
 		
 		|| kev = ev.keysym
@@ -1353,7 +1353,7 @@ module GUI
 	libinternal Window.GetUserAttention
 		if !.Focus
 			._FlashSelf |= 1
-		._alphafader = gui.FrameStart
+		._alphafader = gui.DateOfFrame
 		beep
 	
 	
@@ -1385,16 +1385,16 @@ module GUI
 	
 	libinternal Window.MouseDownEvent (|int| bn,  |int| clicks,  |ivec2| xy, |bool|)
 		target osx
-			|| Ctrl = keys.ctrl // only osx needs this
+			|| Ctrl = keys.ctrl					// only osx needs this
 		  else
 			|| ctrl = false
-		|guicontrol--| clicked 
-		if (bn == 3) or (Ctrl and bn == 1) 
+		|guicontrol--| clicked
+		if (bn == 3) or (Ctrl and bn == 1)
 			clicked = .ControlOrMenuAt(xy)
 			if clicked
 				clicked.__rightclick__(xy)
 		  else
-			mousebutton.DownAt = gui.FrameStart
+			mousebutton.DownAt = gui.DateOfFrame
 			clicked = .DoMouseDown(xy, clicks)
 		.currmousedown = clicked
 		return clicked
@@ -1421,12 +1421,12 @@ module GUI
 		ifn r isa textview  and  r is editable
 			info = r.Tooltip
 		|| delay = 0.0s
-		if GUI.FastToolTipDate.fired
+		if GUI._ToolTipDate.fired
 			delay = 1.25s
-		|| now = gui.FrameStart
+		|| now = gui.DateOfFrame
 		|| t = .tooltip
 		if t.name and t.when.fired
-			GUI.FastToolTipDate = now + 1s
+			GUI._ToolTipDate = now + 1s
 		t.when = now + delay
 		t.name = info
 

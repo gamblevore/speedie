@@ -147,7 +147,7 @@ class Document (list)
 				if KeepDate
 					NewDate = .filedate
 				  else
-					NewDate = gui.FrameStart	// just clear the subsecond bits
+					NewDate = gui.DateOfFrame	// just clear the subsecond bits
 				f.modified = NewDate
 			.filedate = f.modified				// read it back to be sure its what we think it is.
 			.UpdateSavedState
@@ -232,7 +232,7 @@ class Document (list)
 		|| Lim = document.AskLimit(f)
 		|| Data	= f.readall(lim)						#require
 		
-		.viewdate = gui.FrameStart
+		.viewdate = gui.DateOfFrame
 		.wascompressed = data.IsCompressed
 		if .WasCompressed
 			data = data.decompress

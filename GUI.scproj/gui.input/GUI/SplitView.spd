@@ -252,9 +252,9 @@ class SplitDivider (GuiControl)
 		|| dateout = !.entered
 		if Out != dateout
 			.touch
-			.Entered = (out)(0, gui.FrameStart)
+			.Entered = (out)(0, gui.DateOfFrame)
 		if GUI.MouseButtons is left
-			|| d = gui.FrameStart-0.75s
+			|| d = gui.DateOfFrame-0.75s
 			if .Entered > d
 				.Entered = d
 		return !Out
@@ -271,7 +271,7 @@ class SplitDivider (GuiControl)
 
 
 	libinternal FadeAlpha (|float|)
-		|| now  = gui.FrameStart
+		|| now  = gui.DateOfFrame
 		|| diff = now - .entered
 		|| f = (diff.float - 0.6)*2.0
 		rz = f.clamp

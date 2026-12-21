@@ -701,14 +701,10 @@ datatype vec2
 		return (.x.cos, .y.cos)
 
 	
-
 	syntax Compare (|float| Other, |int|)
 		|| L = .LengthSq
 		other = other * other
-		if (L > other)
-			return 1
-		if (L < other)
-			return -1
+		return (L > other) - (L < other)
 	
 
 	inline SinBad (|vec2|)

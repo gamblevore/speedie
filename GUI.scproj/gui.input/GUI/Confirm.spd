@@ -62,7 +62,7 @@ function @confirmationdialog.Ask (|string| Q,  |string| Title,  |[string]| Answe
 			return -1			// cancel
 		return 0
 
-	w.DelayUntil = gui.FrameStart + 0.5s
+	w.DelayUntil = gui.DateOfFrame + 0.5s
 	with w
 		.text = title
 		.Resize(q)

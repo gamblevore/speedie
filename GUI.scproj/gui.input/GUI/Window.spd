@@ -53,7 +53,7 @@ class Window (GUIControl)
 	libinternal SubConstructor (|ControlRect| Size, |bool| show)
 		._NeedsResize = true
 		.size = Size
-		.createddate = gui.FrameStart
+		.createddate = gui.DateOfFrame
 		if .CreatedDate < 16
 			.CreatedDate = date.now
 		.InlineEditorPlace.Init(self)
@@ -168,7 +168,7 @@ class Window (GUIControl)
 
 	libinternal FinishFocus (|guicontrol| focus)
 		if focus and .parent and focus isnt drawsfocus
-			._alphafader = gui.FrameStart
+			._alphafader = gui.DateOfFrame
 		  else
 			._alphafader = 0
 		
@@ -554,7 +554,7 @@ class Window (GUIControl)
 	libinternal SmartRunTask (|taskgui| P,  |bool| Animated, |bool|)
 		|| s = p.StartTime
 		|| e = s + p.duration
-		|| now = GUI.FrameStart
+		|| now = GUI.DateOfFrame
 		if now >= s
 			if now > e
 				require p isnt finished

@@ -203,7 +203,7 @@ class Button (GUIControl)
 		if !.OnPress
 			return (D!=nil)(mousedragging.DragBeyond, mousedragging.handled)
 		
-		|| n = gui.FrameStart
+		|| n = gui.DateOfFrame
 		if !.DelayTill
 			.DelayTill = n + 0.7s
 		  elseif (D == .clickeditem) and (n >= .DelayTill)
@@ -374,7 +374,7 @@ class Button (GUIControl)
 		sub.TypedString("")
 		expect (sub.ListSource.HasAny) (beep)					// Nothing to search.
 		.OpenMenu(row)
-		// SlideMenuOpen(self, gui.FrameStart, 0.5s)
+		// SlideMenuOpen(self, gui.DateOfFrame, 0.5s)
 		return true
 
 
@@ -403,7 +403,7 @@ class Button (GUIControl)
 
 function Date.GuiAgo (|Duration|)
 	if self
-		return gui.framestart - self
+		return gui.DateOfFrame - self
 
 
 

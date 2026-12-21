@@ -154,7 +154,7 @@ datatype MouseButton (uint)
 		|date|						DownAt
 		inline Durr (|date|)
 			inlined
-			return gui.FrameStart - .DownAt
+			return gui.DateOfFrame - .DownAt
 	
 
 

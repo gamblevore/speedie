@@ -149,7 +149,7 @@ class OpenSaveDialog (Window)
 			return super.typedstring(input)
 		if .KeyDownExpired.Fired
 			.Keyboard = ""
-		.KeyDownExpired = gui.FrameStart + 0.5s
+		.KeyDownExpired = gui.DateOfFrame + 0.5s
 		.Keyboard += input
 		if !.Files.JumpTo(.keyboard)
 			beep

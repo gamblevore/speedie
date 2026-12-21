@@ -34,7 +34,7 @@ module Notifications
 		  elseif ago < 5.0									// stay
 			sz = (width)~left  by  (height)~up back height
 		  elseif !(w contains GUI.mousexy)				// swap-direction
-			w.CreatedDate = gui.FrameStart
+			w.CreatedDate = gui.DateOfFrame
 			w.obj = nil
 				
 		w.Size = sz
@@ -52,7 +52,7 @@ module Notifications
 			  else
 				clipboard.text = T.name
 		w.obj = nil
-		w.CreatedDate = gui.FrameStart
+		w.CreatedDate = gui.DateOfFrame
 	
 	
 	function ClickedAt (|ivec2| XY, |bool|)
@@ -128,7 +128,7 @@ module Notifications
 function error.Useable (|date| ago=8s, |error|)
 	require self and .name
 	if !.when
-		.when = gui.FrameStart
+		.when = gui.DateOfFrame
 		return self
 	if !ago
 		return self

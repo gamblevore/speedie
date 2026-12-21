@@ -726,7 +726,7 @@ class ListView (GUIControl) {
 		._EditDelayed = i
 		listview.delayedittill_ = nil
 		if i
-			listview.delayedittill_ = gui.FrameStart + 0.5s
+			listview.delayedittill_ = gui.DateOfFrame + 0.5s
 
 
 	libinternal TryDelayedEdit

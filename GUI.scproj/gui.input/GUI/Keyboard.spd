@@ -79,7 +79,7 @@ dataType Keys (int)
 	libinternal Limit
 		|| r = .record
 			if r.date
-				r.date = gui.FrameStart
+				r.date = gui.DateOfFrame
 
 	function HeldKey (|duration| durr=0.05s, |bool|)
 		|| r = .Record
@@ -100,7 +100,7 @@ dataType Keys (int)
 		require Plus
 		|| i = .record						#require
 		|| D = i.date						#require
-		|| G = gui.FrameStart
+		|| G = gui.DateOfFrame
 		rz = (((1+G)-D)*plus).float
 		if limit and i.State == guikeyrecordinfo.Stable
 			if rz.length > limit
@@ -239,7 +239,7 @@ dataType Keys (int)
 				return
 				
 			r.key = key
-			r.date = GUI.FrameStart
+			r.date = GUI.DateOfFrame
 			r.state = GUIKeyRecordInfo.ToAdd + (key is escape)		// escape starts as "newly added"
 					
 		

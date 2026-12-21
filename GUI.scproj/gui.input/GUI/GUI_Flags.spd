@@ -84,7 +84,7 @@ struct TimeFader
 		if f == -1
 			return 0
 		GUI.touch
-		|| remain = f - gui.framestart
+		|| remain = f - gui.DateOfFrame
 		if remain <= 0
 			.final = -1
 			return 0
@@ -101,7 +101,7 @@ struct TimeFader
 	function Fire (|float| Seconds, |float| Delay = 0.0,  assigns:|bool|)
 		GUI.touch
 		if value
-			|| next = gui.framestart + (seconds+delay).date
+			|| next = gui.DateOfFrame + (seconds+delay).date
 			if !.final or next < .final
 				.final = next
 				.scale = 1.0 / seconds

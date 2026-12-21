@@ -14,8 +14,8 @@ class ProgressBar (GUIControl)
 		.indefinite = true
 
 	libinternal RandomData (|memory|)
-		if gui.FrameStart >= .NextUpdate
-			.NextUpdate = gui.FrameStart + 1s/16
+		if gui.DateOfFrame >= .NextUpdate
+			.NextUpdate = gui.DateOfFrame + 1s/16
 			GUI.touch
 			random.temporal(RandomBank)
 		return RandomBank

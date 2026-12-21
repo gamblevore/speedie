@@ -293,7 +293,7 @@ function PerryIDE.StartPopupVis (|bool| instant)
 		|| add = 0.5s
 		if  instant or keys.CmdAgo(2s)
 			add = -10s
-		.PopupDateOn = gui.framestart + add
+		.PopupDateOn = gui.DateOfFrame + add
 	.PopupDisplayFadeIn
 
 

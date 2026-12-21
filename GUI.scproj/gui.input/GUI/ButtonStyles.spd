@@ -127,7 +127,7 @@ libinternal ivec4.FollowEdge (|int64| Progress, |ivec2|)
 function image.ActiveEdges (ImageDrawStyleEvent)
 	opt norefcounts
 	
-	|| P = gui.framestart / 600
+	|| P = gui.DateOfFrame / 600
 	|| Edge = ((Rect.Width*2 + rect.Height*2) - 4)|float|
 	|| iLineCount = 1.0/math.phi
 	|| sub = 0.75 / (edge*iLineCount)

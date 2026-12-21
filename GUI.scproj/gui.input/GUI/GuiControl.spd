@@ -255,7 +255,7 @@ class GUIControl (list)
 		opt norefcounts
 		|| scr = .myscroller
 			scr.duration = 0.75s
-			scr.StartTime = gui.FrameStart
+			scr.StartTime = gui.DateOfFrame
 			.addtask(scr)
 		  else
 			|| w = .window$
@@ -543,7 +543,7 @@ class GUIControl (list)
 		opt norefcounts
 		|| w = .window!
 		|| f = w._AlphaFader				#require
-		|| delay = gui.FrameStart - f
+		|| delay = gui.DateOfFrame - f
 		|| remain = 1s - delay
 		if w._FlashSelf & 2
 			remain += 0.5s
@@ -654,7 +654,7 @@ class GUIControl (list)
 			color = (1.0, 1.0, 2.0, 1.0)
 		if !Duration
 			Duration = 1s
-		.ExplodeLine(Duration, gui.framestart, ExplodingLine, Color)
+		.ExplodeLine(Duration, gui.DateOfFrame, ExplodingLine, Color)
 
 	
 	task ExplodeLine (taskgui, |listviewrow| ExplodingLine, |vec4| Color)
@@ -713,7 +713,7 @@ class GUIControl (list)
 // (which sucks anyhow). I guess we can worry about this when we make functional
 // programming or nested subtasks.
 
-	task TaskGUI ( |...!| Upon,  |duration| Duration,  |date| StartTime = gui.framestart )
+	task TaskGUI ( |...!| Upon,  |duration| Duration,  |date| StartTime = gui.DateOfFrame )
 		|float| PrevProgress
 		contains –parentclass			// super cool feature
 		constructor						// upon,  StartTime,  duration are automatically set
@@ -727,7 +727,7 @@ class GUIControl (list)
 					if (s != self) and (s._func == ._func) and (s.upon == .upon)
 						s.remove
 			
-		function TaskProgress (|date| now=gui.framestart, |float|)
+		function TaskProgress (|date| now=gui.DateOfFrame, |float|)
 			|| d = .duration
 				|| Over = ((Now - .StartTime) max 256)|duration|
 				if over < D
