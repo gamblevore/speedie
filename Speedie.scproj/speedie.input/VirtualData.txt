@@ -2,7 +2,9 @@
 					Virtual Data Concept
 
 
-We are going to extend Speedie to allow "entity-like" behaviour, without messing up our system into a weird-mess like they do in C++. Useful for vobjects, which will have just ANY property. May end up with 1000s of classes, no fun to try to do OOP in game-dev. There is tons of overlap. Fatstructs become the only real solution, but not ideal.
+We are going to extend Speedie to allow "entity-like" behaviour, without messing up our system into a weird-mess like they do in C++. Useful for GameObjects, which may get subclasssed 1000x, with tons of overlap.
+
+Fatstructs are a solution, but not ideal. This is the ideal solution!
 	
 
 /*
@@ -43,7 +45,6 @@ We are going to extend Speedie to allow "entity-like" behaviour, without messing
 
 
 So what is the implementation? Basically, a virtual-data table. Much like a virtual-function table. We'll keep the actual table in the object itself (for speed), rather than the class, but it is a compile-time created fixed-table per-class.
-
 
 
 	function Class.ClearKeyDown
