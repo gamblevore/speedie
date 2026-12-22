@@ -46,6 +46,9 @@ dispatch PerryCommands (|perryide| self, |string| s)
 
 	+'bubbles'
 		bubbles().RunAsMain(60)
+	
+	+'tab_to_space'
+		.editme.beep = s.TabsToSpaces
 
 //	+'DebugSwitch'
 //		DebugGUI = !DebugGUI
