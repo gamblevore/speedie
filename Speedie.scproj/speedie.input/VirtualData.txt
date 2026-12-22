@@ -78,15 +78,19 @@ OK, so that works quite nicely. Defaults can be anything, even virtual functions
                 return colors.red // sugar for above
         
         function abc
-            || c = .color
+            || c1 = .color
             || c2 = .color2 // same as .color
 
     -->
 
         function abc        
-            || c = ({
-                || _c = ._VData.Color
-                rejoin (!_c)( .__DefaultColor__,  self|&vec4|[_c|uint64|] )
+            || c1 = ({
+                || _c1 = ._VData.Color
+                rejoin (!_c1)( .__DefaultColor__,  self|&vec4|[_c1|uint64|] )
+            }) // as you can see, both approaches do the same.
+            || c2 = ({
+                || _c2 = ._VData.Color2
+                rejoin (!_c2)( .__DefaultColor2__,  self|&vec4|[_c2|uint64|] )
             })
 
 
