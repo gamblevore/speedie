@@ -44,7 +44,7 @@ Fatstructs are a solution, but not ideal. This is the ideal solution!
                 .OnKeyDown = SomeFunction
 
 
-So what is the implementation? Basically, a virtual-data table. Much like a virtual-function table. We'll keep the actual table in the object itself (for speed), rather than the class, but it is a compile-time created fixed-table per-class.
+So what is the implementation? Basically, a virtual-data table. Much like a virtual-function table. So it is a compile-time created fixed-table, per-class. (For speed: We'll keep a pointer to the table in the object itself, rather than in the class.)
 
 
     function Class.ClearKeyDown
@@ -58,7 +58,7 @@ So what is the implementation? Basically, a virtual-data table. Much like a virt
         {
         || _b = ._VData.OnKeyDown
             || b = self|&GUIKeyEvent|[_b|uint64|]
-            "got it"
+            "ClearingKey"
             self|&GUIKeyEvent|[_b|uint64|] = nil
           else
             ...
