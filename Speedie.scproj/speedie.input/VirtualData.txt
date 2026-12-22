@@ -2,65 +2,99 @@
 					Virtual Data Concept
 
 
-	+++ Allow for "entity" behaviour in Speedie.
+We are going to extend Speedie to allow "entity-like" behaviour, without messing up our system into a weird-mess like they do in C++. Useful for vobjects, which will have just ANY property. May end up with 1000s of classes, no fun to try to do OOP in game-dev. There is tons of overlap. Fatstructs become the only real solution, but not ideal.
 	
-	+++ Useful for tasks. Now task can be a normal object! Not wierd anymore. We can add whatever properties to it we want, and its size is well-known.
-	
-	+++ Useful for vobjects, which will have just ANY property. May end up with 1000s of classes, no fun to try to do OOP in game-dev. There is tons of overlap. Fatstructs become the only real solution, but not ideal.
-	
-	+++ This is just an optimisation feature. The coder decides which properties are dynamic. Theres no way I can make speedie fast for every case. Too many dynamic properties may make it slow to search through. The fastest is always a fatstruct. So just do that if you want maximum speed. Otherwise, you can decide how to slim your class down, by using dynamic properties.
-	
-	+++ If a property is only set in one place, we always know the position of each item set. So we don't even need to create a map, just get/set them directly, but on the entity itself. In fact... we could just makae the entity a private struct, then. (what if they want to add more though. Dissallow?) Either way, it would be good for tasks. They could use an entity-like system.
 
-	+++ Classes with dynamics, get a default entity, empty and unsettable. Replaced on first set. No nil pointers!
-	
-	+++ I'm not entirely convinced this will make anything faster or take less memory, however. The key/offset system adds overhead. There are other storage approaches (global hash/tables). But none of them seem ideal. I can't see how any can be faster than a fatstruct. Only for very restricted simulation-engines, but anything more flexible... not really.
-	
-	+++ Keys *could* get sorted, assuming rare addition, it will speed things up hugely for many dynamics.
-	
-	+++ Assume much more reads than writes, so... copying to a bigger block makes more sense than chaining.
-
-
+/*
+		struct GUIControlVData	// implicitly added.
+			|uint16|			OnKeyDown
+			|uint16|			OnPaste
+			|uint16|			OnCopy
+			|uint16|			SecretHiddenData
+*/
 
 		class GUIControl
-			dynamic
+//			|&GUIControlVData| _VData // Implicitly added
+			virtual
 				|GUIKeyEvent|			OnKeyDown
 				|GUIPasteEvent|			OnPaste
 				|GUICopyEvent|			OnCopy
 				|string|				SecretHiddenData = ""
-	//		|&DynProperties|			_Entity 		// Created automatically
-					
-		struct DynProperties
-			|uint16|			PropertyCount
-			|uint16|			DataLength
-			|DynPropertyMap[]|	Map						// (a struct of u16 offset+key)
-	
-
-		class AAA (guicontrol)
-			dynamic
-				|uint16| X								// These two have different IDs, despite same name.
-		class BBB (guicontrol)
-			dynamic
-				|string| X								// Nicely separated
-								
-	
-		class CCC (GUIControl)
-			constructor
-				.OnKeyDown = SomeFunction				// fills out the entity a little.
 		
 			function UseKeyDown	(|key| K)
 				with b = .onkeydown						// gets the value
 					(b)(self, k)
+					
 				  else
 					return
+
+				require || b2 = .onkeydown				// sugar for above?
+				(b2)(self, k)
+				
 				if .OnPaste								// gets the address
 					"we have the Paste property set"
 				|| c = .SecretHiddenData				// wraps to give "" if not found.
 
 
+		class CCC (GUIControl)
+//			|GUIKeyEvent|			OnKeyDown			// automatically added.
+			constructor
+				.OnKeyDown = SomeFunction				// Sets OnKeyDown AND marks auto-adds to the class def.
 
 
+So what is the implementation? Basically, a virtual-data table. Much like a virtual-function table. We'll keep the actual table in the object itself (for speed), rather than the class, but it is a compile-time created fixed-table per-class.
+
+
+
+	function Class.ClearKeyDown
+		with b = .onkeydown
+			"ClearingKey"
+			.onkeydown = nil
+	
+-->
+
+	function Class.ClearKeyDown
+		{
+		|| _b = ._VData.OnKeyDown
+			|| b = self|&GUIKeyEvent|[_b|uint64|]
+			"got it"
+			self|&GUIKeyEvent|[_b|uint64|] = nil
+		  else
+			...
+		}
+
+
+OK, so that works quite nicely. Defaults can be anything, even virtual functions.
+
+	class whatever
+		virtual
+			|vec4|	Color = .__DefaultColor__
+		virtual DefaultColor
+			return colors.red // can be subclassed.
+
+		virtual
+			|vec4|	Color2
+				return colors.red // sugar for above
 		
+		function abc
+			|| c = .color
+			|| c2 = .color2 // same as .color
+
+	-->
+
+		function abc		
+			|| c = ({
+				|| _c = ._VData.Color
+				rejoin (!_c)( .__DefaultColor__,  self|&vec4|[_c|uint64|] )
+			})
+
+
+Now we have both virtual data and real data... all working together nicely! Excellent.
+
+I don't think it needs to get anymore complicated honestly. Simpler is better, and this is simple.
+
+The only complication I guess is that structs/carrays are returned by address, and you can't set the struct address either, but thats it.
+
 
 
 
