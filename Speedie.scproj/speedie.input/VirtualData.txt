@@ -39,9 +39,9 @@ Fatstructs are a solution, but not ideal. This is the ideal solution!
 
 
         class CCC (GUIControl)
-//          |GUIKeyEvent|           OnKeyDown           // automatically added.
+//          |GUIKeyEvent|           OnKeyDown           // automatically added, because .OnKeyDown was set in a constructor
             constructor
-                .OnKeyDown = SomeFunction               // Sets OnKeyDown AND marks auto-adds to the class def.
+                .OnKeyDown = SomeFunction
 
 
 So what is the implementation? Basically, a virtual-data table. Much like a virtual-function table. We'll keep the actual table in the object itself (for speed), rather than the class, but it is a compile-time created fixed-table per-class.

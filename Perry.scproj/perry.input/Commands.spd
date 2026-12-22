@@ -1,8 +1,8 @@
 
 
 dispatch PerryCommands (|perryide| self, |string| s)
-	+'cr_fix'
-		.editme.beep = s.ReplaceAll("\r\n", "\r").ReplaceAll("\r", "\n")
+	+'fix_line_endings'
+		.editme.beep = s.ReplaceAll("\r\n", "\n").ReplaceAll("\r", "\n")
 	
 	+'crash'
 		opt norefcounts
@@ -13,8 +13,8 @@ dispatch PerryCommands (|perryide| self, |string| s)
 		  else
 			app.crash
 	
-	+'cr_use'
-		.editme.beep = s.ReplaceAll("\n", "\r\n")
+//	+'cr_use' // too confusing and only for testing
+//		.editme.beep = s.ReplaceAll("\n", "\r\n")
 	
 	+'lower'
 		.editme.beep = s.lowercase

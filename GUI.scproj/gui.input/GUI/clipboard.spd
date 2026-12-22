@@ -19,7 +19,7 @@ module Clipboard
 	function Text (|string|)
 		if keys.Shift
 			return ._Clip2
-		return .data.FixLineEndings
+		return .data //.FixLineEndings // why fix them? it can be fixed in perry via fix_line_endings
 	
 	
 	function Text (assigns: |string| s)
@@ -50,29 +50,16 @@ module Clipboard
 		if s
 			.text = s
 			Notifications <~ "Copied: " + s
-
-
-
-function string.FixLineEndings (|string| dest="\n", |String|)
-	|| type = .DetectLineEndings()
-	if type <= 1
-		return self
-	|| repl = self
-	if type & 4
-		repl = .ReplaceAll("\r\n", dest)
-	if type & 2
-		repl = repl.ReplaceAll("\r", dest)
-	return repl
 	
 	
-libinternal string.DetectLineEndings (|int|)
-	for (c in self) (i)
-		if c == 10
-			rz |= 1
-		  elseif c == 13
-			if self[i+1] == 10 // CRLF
-				rz |= 4
-				i++
-			  else
-				rz |= 2
-	
+//libinternal string.DetectLineEndings (|int|)
+//	for (c in self) (i)
+//		if c == 10
+//			rz |= 1
+//		  elseif c == 13
+//			if self[i+1] == 10 // CRLF
+//				rz |= 4
+//				i++
+//			  else
+//				rz |= 2
+//	
