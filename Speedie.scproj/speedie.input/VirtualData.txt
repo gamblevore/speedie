@@ -47,19 +47,19 @@ Fatstructs are a solution, but not ideal. This is the ideal solution!
 So what is the implementation? Basically, a virtual-data table. Much like a virtual-function table. So it is a compile-time created fixed-table, per-class. (For speed: We'll keep a pointer to the table in the object itself, rather than in the class.)
 
 
-    function Class.ClearKeyDown
+    function MyClass.ClearKeyDown
         with b = .onkeydown
             "ClearingKey"
             .onkeydown = nil
     
 -->
 
-    function Class.ClearKeyDown
+    function MyClass.ClearKeyDown
         {
         || _b = ._VData.OnKeyDown
-            || b = self|&GUIKeyEvent|[_b|uint64|]
+            || b = self|&GUIKeyEvent|[_b]
             "ClearingKey"
-            self|&GUIKeyEvent|[_b|uint64|] = nil
+            self|&GUIKeyEvent|[_b] = nil
           else
             ...
         }
@@ -86,11 +86,11 @@ OK, so that works quite nicely. Defaults can be anything, even virtual functions
         function abc        
             || c1 = ({
                 || _c1 = ._VData.Color
-                rejoin (!_c1)( .__DefaultColor__,  self|&vec4|[_c1|uint64|] )
+                rejoin (!_c1)( .__DefaultColor__,  self|&vec4|[_c1] )
             }) // as you can see, both approaches do the same.
             || c2 = ({
                 || _c2 = ._VData.Color2
-                rejoin (!_c2)( .__DefaultColor2__,  self|&vec4|[_c2|uint64|] )
+                rejoin (!_c2)( .__DefaultColor2__,  self|&vec4|[_c2] )
             })
 
 

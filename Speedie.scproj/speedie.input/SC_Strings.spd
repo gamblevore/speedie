@@ -80,8 +80,8 @@ function ObjectifyString (|Message| func)
 	prm <~ func.name[0]
 	func.name = "byte"
 */
-		
-	
+
+
 
 
 function GetFileString (|Message| msg, |string| name, |message|)
@@ -110,7 +110,7 @@ function Tran_Strings (|Message| start, |SCFunction| fn)
 	// once collectdecls is re-written to happen per decl
 	// instead of per arg, we can remove this!
 	opt norefcounts
-	for msg.flat in start		
+	for msg.flat in start
 		|| f = msg.type
 		if (f == @Str)
 			using msg
