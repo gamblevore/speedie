@@ -19,10 +19,9 @@
 
 
 
-function string.OperatorGlobs (|string?| txt, |bool|)
+libinternal string.OperatorGlobs (|string?| txt, |bool|)
 	nil checker
 	require self and txt
-	description "Don't use this on a full-file path, but on path components"
 	|&byte| text_backup
 	|&byte| wild_backup
 	|| text = txt.addr
