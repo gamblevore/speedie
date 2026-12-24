@@ -98,7 +98,15 @@ Speedie tries to encourage you into good habits. Such as using a `render` functi
 
 Here, "render" was called in two ways. One accepted a buffer, and the other returned a string. This saves you from writing your string functions twice.
 
-A lot of Speedie string functions are written as render functions, but I decided why should I be the only one to benefit from the superior way of doing things. So I bestowed that benefit on you, too.
+A lot of Speedie string functions are written as render functions, but I decided why should I be the only one to benefit from the superior way of doing things. So I bestowed that benefit on you, too. Like this:
+
+    class myclass
+        |date| Time
+        render // comes with default "|faststring| fs" var
+            fs <~ "hello, the time is "
+            fs.AppendDate(.time)
+
+Now myclass.render can either return "hello, the time is...", or append it into another faststring buffer. Depending on how it is called.
 
 
 
