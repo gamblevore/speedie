@@ -23,6 +23,7 @@ So pick a dislike or hate:
 * Your scripting lang becomes undebuggable on large code-bases
 * Your C++ code is a nightmare to look at, and without major effort is crashy as hell
 * Your Rust code is [painful to write](Comparisons.md)
+* Your lang lacks pointer safety features like Rust's
 * You feel there must be something [better than exceptions and Go's ugly error returns](Errors.md)
 * You are disgusted by LLVM's bloat, you refuse to install LLVM just to use a language
 * You can't stand your [IDE's bloat / bugs / slowness](Perry.md). (Xcode, VSCode, IntelliJ, etc) and hate setup.
@@ -33,6 +34,15 @@ So pick a dislike or hate:
 Speedie literally solves **all** of these.
 
 For more reading on slowness issues, look at my [speed test](Speed.md). _(Speedie was faster than C++, and Goose too.)_ For safety/crashing issues, look at my _[safety features](Safety.md)_.
+
+
+## More Rare Replacements
+
+Speedie replaces other things too. XML DTD and binary file-formats.
+
+* You need a custom binary format, you find ProtocolBuffers super bloated and confusing, and know that RIFF-like formats are bad. And you want your data to have both a binary version for speed, AND a textual version (for debug). [Use jbin](jbin.md)!
+* You hate dealing with DTDs / Schemas because they do not fully validate, and are awkward to read and write, and its just another language you need to learn and remember. [Use jeebox](Jeebox.md)! and just... validate it with a speedie script. You can write very small compact validation code, near to the size of a DTD, sometimes smaller. And it will run faster. I have [some examples](../Examples/xml_dtd/) showing how to replace XML with Speedie.
+
 
 
 
