@@ -124,22 +124,19 @@ function DebugArgsGotFocus (guiaction)
 
 
 function textview.InitDebugArgs
-	|| i = .ide
-	if i.ProjectIsCode
-		|| D = .Document
-		if !D
-			|| f = i.DebugArgsFile
-			D = Document(f)
-			.LoadDocument(D, true)
-		D.JeeboxMode = DocumentJeeboxMode.Expect
-		// we want to read this from the actual file.
-	
-		if !.text
-			|| conf = i.FindConfFile
-				|| s = conf.ReadFrom.file.parse
-				|| args = s["conf"]["perry_args"]
-					.text = args.name
-			.text ?= templates.DebugArgs
+	|perryide--| i = .ide
+	require i.ProjectIsCode
+	if !.Document
+		|| f = i.DebugArgsFile
+		.LoadDocument(Document(f, DocumentJeeboxMode.Expect), true)
+	// we want to read this from the actual file.
+
+	if !.text
+		|| conf = i.FindConfFile
+			|| s = conf.ReadFrom.file.parse
+			|| args = s["conf"]["perry_args"]
+				.text = args.name
+		.text ?= templates.DebugArgs
 		
 
 function fnStillRunning (fnConfirmCanceller)

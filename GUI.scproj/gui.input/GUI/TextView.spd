@@ -1822,17 +1822,13 @@ class TextView (GUIControl)
 		|| Remain = .DrawPreparedTextSub(where, false)
 		|| Old = ._RemainingHeight
 		._RemainingHeight = Remain
-		if !._CanSeeAllLines and Remain > Old and Old > 0 // lets try to decrease that remaining height!
+		if !._CanSeeAllLines  and  Remain > Old  and  Old > 0 // lets try to decrease that remaining height!
 			|| NO = old / .LineHeight
 			|| NR = Remain / .LineHeight
 			|| Diff = NO - NR
 			if Diff < 0
 				._RemainingHeight += Diff * .LineHeight
-				.scrollstart = .ScrollStart.MoveCapped(Diff)
-// were losing some remain somehow. not sure why. IDK maths?
-//				|| OldLoss = Old - (NO * .lineheight)
-//				|| NewLoss = Remain - (NR * .lineheight)
-//				._RemainingHeight += NewLoss - OldLoss
+				.scrollstart() = .ScrollStart.MoveCapped(Diff)
 					
 		return .DrawPreparedTextSub(where, true)
 			

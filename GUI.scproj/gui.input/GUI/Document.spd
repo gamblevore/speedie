@@ -24,18 +24,17 @@ class Document (list)
 	|date|					ViewDate
 	|intrange|				TypingPlace
 	|[GuiControl]|			Viewers // we should have an array that does NOT own the items
-	|CachedPath|			Ref		// because the control already always owns the document.
+	|CachedPath|			Ref		// Because the control already always owns the document.
 	
 	
-	constructor (|string| path, |int| Undos)
+	constructor (|string| path, |int| Undos, |DocumentJeeboxMode| JB=DocumentJeeboxMode.Prefer)
 		.maxundos	= Undos
 		.FilePath	= path
 		.ref		= CachedPath(path, document.Cache_, self)
-//		.Viewers	= DocumentViewer(nil)
-//		.JeeboxMode = DocumentJeeboxMode.Prefer // Actually no. then todo/txt files get linenumbers
-												// Its a known file-type, so it should be set explicitly.
-		if path isa "spd" or "box" or "xml" or "jb"
-			.jeeboxmode = DocumentJeeboxMode.Expect
+		if jb is Prefer
+			if path isa "spd" or "box" or "xml" or "jb"
+				JB = DocumentJeeboxMode.Expect
+		.JeeboxMode = JB
 
 	
 	destructor
@@ -311,6 +310,7 @@ datatype DocumentJeeboxMode (byte)
 		Expect
 		_Colorise = Expect+Prefer
 		Jeebox
+		
 	
 	syntax is (|DocumentJeeboxMode| m, |bool|)
 		inlined

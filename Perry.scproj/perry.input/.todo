@@ -3,7 +3,6 @@
 							/// Get perry ASMing ///
 
 * run-args still buggered (flips out sometimes especially after running)
-	* doesnt start colored
 * abcDefg // control arrow keyboard movement not great
 * still getting keyboard bug on run program in perry then quit program
 * Saving and getting an error shouldn't jump to the error
