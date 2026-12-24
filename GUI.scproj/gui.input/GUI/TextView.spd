@@ -82,7 +82,7 @@ class TextView (GUIControl)
 		opt norefcounts
 		|| v = ._viewing
 		if !v and self is editable
-			v = document("")		
+			v = document("", DocumentJeeboxMode.Prefer)
 			._Viewing = v
 			// circular ref... could cause leaks.
 			// probably not if the window destructor works properly? 
@@ -1945,7 +1945,7 @@ class TextView (GUIControl)
 	
 	setter ScrollStart (|TextViewJumpMode| mode=TextViewJumpMode.nothing, assigns:|TextViewLine!| d)
 		opt norefcounts
-
+		
 		if mode isnt InternalSet // WrapText uses this.
 			if mode is SlowScroll
 				d = d.SlowMove(.ScrollStart, 2)

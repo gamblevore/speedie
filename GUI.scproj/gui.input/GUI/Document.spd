@@ -27,14 +27,14 @@ class Document (list)
 	|CachedPath|			Ref		// Because the control already always owns the document.
 	
 	
-	constructor (|string| path, |int| Undos, |DocumentJeeboxMode| JB=DocumentJeeboxMode.Prefer)
+	constructor (|string| path, |int| Undos, |DocumentJeeboxMode| Mode)
+		if Mode is Prefer
+			if path isa "spd" or "box" or "xml" or "jb"
+				Mode = DocumentJeeboxMode.Expect
+		.JeeboxMode = Mode
 		.maxundos	= Undos
 		.FilePath	= path
 		.ref		= CachedPath(path, document.Cache_, self)
-		if jb is Prefer
-			if path isa "spd" or "box" or "xml" or "jb"
-				JB = DocumentJeeboxMode.Expect
-		.JeeboxMode = JB
 
 	
 	destructor
@@ -287,11 +287,11 @@ class Document (list)
 	module
 		|{cachedpath}| Cache_ = dictionary()
 		
-		function New (|string| path, |document|)
+		function New (|string| path, |DocumentJeeboxMode| Mode, |document|)
 			cpp_part NewShared
 			if path
 				rz = .Cache_.DocumentCached(path)
-			rz ?= document(path, 1000)
+			rz ?= document(path, 1000, Mode)
 		
 		libinternal AskLimit (|file| f, |int|)
 			|| n = f.size
