@@ -400,7 +400,7 @@ extend TextView
 		// but I want to get this working, first!
 		if self isa textview
 			if undo
-				.Undo_(u, m!)
+				.Undo_(m!)
 			  else
 				|| P = next!.point
 				.inserttext(next!.inserted, P)
@@ -409,7 +409,7 @@ extend TextView
 	
 
 	
-	libinternal Undo_ (|document| D, |documentreverser| m)
+	libinternal Undo_ (|documentreverser| m)
 		// abcdef<123>gh		//	"123"	(6,6)	""
 		// abcdef123gh
 		opt norefcounts
@@ -418,8 +418,6 @@ extend TextView
 			|| x = m.Point.x
 			|| P = (x, x + m.inserted.length)
 			.InsertText(t, p)
-		  else
-/			d.cleardoc // huh?						
 	
 	
 	libinternal UpdateToDocument (|document| D, |DocumentAction| Reason)
