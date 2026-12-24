@@ -1826,7 +1826,7 @@
 "getresult"
 "getter"
 "glob"
-"globbing"
+"ull"
 "gobj"
 "grab"
 "gtab"
@@ -2376,4 +2376,3 @@
 ")) /*"
 "(std::bit_cast<float>("
 "(std::bit_cast<double>("
-"ull"

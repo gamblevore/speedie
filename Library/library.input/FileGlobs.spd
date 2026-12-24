@@ -5,21 +5,13 @@
 
 
 /*
-	There are two separate possible use cases. And they want to work differently:
-		* We want to test a file-path against many globs. Use globbed_by.
-		* A shell-script received a list of unexpanded globs (or perhaps loaded from a conf-file)
-
-	The main difference is that for a shell, passing: abc, abc, abc... should collect "abc" 3x
-	For example running a subprocess 3x.
-	
-	In addition, the paths are already inputpaths that want to be expanded.
-	
-	Whereas testing an already existing list, doesn't need expanding.
+	* We can test one (or more) globs against a file-path
+	* We can also expand a glob, by accessing the file-system itself
 */
 
 
 
-libinternal string.OperatorGlobs (|string?| txt, |bool|)
+function string.OperatorGlobs (|string?| txt, |bool|)
 	nil checker
 	require self and txt
 	|&byte| text_backup
@@ -54,16 +46,12 @@ libinternal string.OperatorGlobs (|string?| txt, |bool|)
 	return wild == wildEnd
 
 
-function string.OperatorGlobbed_By (|[string]| globs, |bool|)
+function array.OperatorGlobs (|[string]| self, |string| txt, |ind|)
 	opt norefcounts
-	for g in globs
-		if g globs self
-			return true
-
-
-function string.GlobExpand (|[file]|)
-	description "Returns a list of files, that match the glob passed. Can accept multiple lines of globs."
-	return .split.GlobExpand
+	cpp_part Glob2
+	for (g in self) (i)
+		if g globs txt
+			return i
 
 
 function array.GlobExpand (|[string]| self, |[file]|)
@@ -81,21 +69,19 @@ function array.GlobExpand (|[string]| self, |[file]|)
 libinternal file.FileGlobSub (|[string]| GlobParts, |[file]| result, |int| pi)
 	|string--| p = GlobParts[pi++]$
 	
-	|| Star = (p contains '*')
-	|| Names = (Star)(.list, nil)
+	|| Names = (p contains '*')(.list, nil)
 	|| n = 0
 	while
 		|string--| str = p
 		if names!=nil
-			str = names[n++]
+			str = names[n++] // could use array.OperatorGlobs instead? it returns a position...
 			loop str!=nil
 			ifn p globs str
 				continue
 
-		|| f = .child(str)
-		if names==nil
-			f.MustExist("globbing")
-		if f.exists
+		|| ch = super.child(str)
+		if ch.fileexists
+			|| f = ch.file
 			if GlobParts > pi
 				f.FileGlobSub(GlobParts, result, pi)
 			  else

@@ -425,7 +425,6 @@ GUI_Str_Ask_Named
 GUI_Str_Bounds
 GUI_Str_Confirm
 GUI_Str_ConfirmOrCancel
-GUI_Str_FixLineEndings
 GUI_Str_LoadQOI
 GUI_Str_TextLineCount
 GUI_Str_TypeContains
@@ -705,6 +704,7 @@ JB_Array_Copy
 JB_Array_Destructor
 JB_Array_FastRemove
 JB_Array_Find
+JB_Array_Glob2
 JB_Array_GlobExpand
 JB_Array_Insert
 JB_Array_Last
@@ -1315,7 +1315,6 @@ JB_Str_FindCharset
 JB_Str_FindExt
 JB_Str_First
 JB_Str_GetComponent
-JB_Str_GlobExpand
 JB_Str_HasName
 JB_Str_HexIntegerSection
 JB_Str_InByte
@@ -1349,7 +1348,6 @@ JB_Str_NextField
 JB_Str_OpInByte
 JB_Str_OpInList
 JB_Str_OpenInEditor
-JB_Str_OperatorGlobbed_By
 JB_Str_OperatorGlobs
 JB_Str_OperatorIsa
 JB_Str_OperatorMul
