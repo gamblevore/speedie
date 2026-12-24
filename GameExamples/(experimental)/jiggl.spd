@@ -1,0 +1,544 @@
+
+
+// jiggly blobs. Play, then grab them with the mouse
+// up arrow pumps up the last one you grabbed
+unfinished // port in progress, from VB to Speedie
+
+import "GUI"
+
+main
+	BlobWindow().RunAsMain
+
+constants
+	DOTS = 32
+	COLS_ = 160
+	FLOOR_Y = 54
+	LAST_ROW = 64
+	R = 12				// how big he is, in cells
+	TALL = 9
+	WIDE = 10			// patch size. TALL has to go into 54
+	STEPS = 300
+	PI = 3.14159265		// no real formula behind these, just what looked right
+	BENDY = 830
+	SMOOTH = 27
+	PRESSURE = 380		// how hard the air pushes
+	SHOVE = 5000
+	PULL = 5000			// how hard the mouse pulls
+	BABIES = 16			// the little ones after he bursts
+
+// 1 is pink, 2 is blue
+|float[3][Dots]| x		// (1 To 2, 0 to dots-1)
+|float[3][Dots]| y
+|float[3][Dots]| vx
+|float[3][Dots]| vy
+|float[3][Dots]| fx
+|float[3][Dots]| fy
+
+|float[3]| midx
+|float[3]| midy
+|float[3]| air
+|bool[3]| alive
+|float[Dots]| homex
+|float[Dots]| homey
+|int[Dots]| NextDot
+|int[Dots]| LastDot
+|float| normalSpace
+
+|float| springs
+|float| startAir
+|float| gravity
+|float| wobbleLoss
+|float| sticky
+|float| skin
+
+|float[65]| bx
+|float[65]| by
+|float[65]| bvx
+|float[65]| bvy
+|float[65]| bSize
+|float[65]| born
+|float[65]| flat
+|float[65]| flatSpeed
+
+|bool| holding
+|int| heldBlob
+|int| held
+
+|int[Floor_y][Cols_]| shown // (1 To FLOOR_Y, 1 To COLS_)
+//|worksheet| sh //|bool| running
+
+
+
+class BlobWindow (Window) {
+constructor
+	.SimulationFPS = 300
+	.setting("spring",	"How springy it is, in other words how hard it pulls back to its normal shape")
+	.setting("air",		"Self explanatory, how much air is in it"),
+	.setting("gravity",	"You should know this one if you are older than 2"),
+	.setting("calming",	"How quickly it loses its jigglyness"),
+	.setting("sticky",	"How hard it grips the floor, e.g. 0 wouldnt stick at all and would bounce off"),
+	.setting("skin",	"How strong the skin of the blob is"),
+
+	FPSView(self).size = 5~after for 100  by  20~long
+
+	.Tooltip = "mouse = grab      up = pump    space = restart      esc = stop, then you can change the numbers"
+	.ReadSettings
+
+
+function Setting (|string| ID, |string| tip)
+	|| tv = TextView(self)
+	tv.id = ID
+	tv.Tooltip = tip
+	tv.size = 5~after for 100  by  20~long
+
+
+
+function ReadSettings
+	springs = .Setting("springs", 300)
+	startAir = .Setting("air", 1) max 0.1
+	gravity = .Setting("gravity", 135)
+	wobbleLoss = .Setting("wobbleloss", 1.1)
+	sticky = .Setting("sticky", 5500)
+	skin = .Setting("skin", 2.9) max 1.2 // any lower and he bursts when he lands
+
+
+function Setting (|string| name, |float| normal, |float|)
+	|| ctrl = self[name]
+		return ctrl.text.float|float|
+	return  normal // for now
+
+}
+
+
+
+function  Play
+	|int| done
+	|ivec2| p, |object| under, |bool| down, |bool| wasDown, |bool| pumping
+
+//	sh.Range(sh.Cells(1, 1), sh.Cells(FLOOR_Y, COLS_)).ClearContents
+	Drop()
+
+	pumping = keys.up[]
+	down = gui.MouseButtons is left
+	GetCursorPos(p)
+	|| under = ActiveWindow.RangeFromPoint(p.x, p.y)
+	if TypeName(under) = "Range"
+		mouseX = under.Column - 0.5
+		mouseY = under.Row - 0.5
+		if down And !wasDown
+			Grab()
+	if !down
+		holding = False
+	wasDown = down
+
+	if pumping and (n > 0) and alive(heldBlob)
+		air(heldBlob) *= 1.01
+
+	for i in 1 To n
+		if alive(1) And alive(2)
+			Touch()
+		for k in 1 To 2
+			if alive(k)
+				OneStep(k)
+				if Stretch(k) > skin
+					Pop(k)
+		ifn alive(1) and alive(2)
+			BabyStep()
+
+	if n > 0
+		DrawBlobs()
+
+
+// 32 dots in a ring
+function Drop
+	for i in dots
+		|| a = 2 * PI * i / DOTS
+		homeX(i) = R * Cos(a)
+		homeY(i) = R * Sin(a) // precalculate cos/sin???? why?
+		
+		nextDot(i) = (i + 1) Mod DOTS
+		lastDot(i) = (i + DOTS - 1) Mod DOTS
+
+	for k in 1 To 2
+		|| startX = 80.0
+		startX = (k == 1)(58.0, 102.0)
+		for i in dots
+			x(k, i) = startX + homeX(i)
+			y(k, i) = 14 + homeY(i)
+			vx(k, i) = 0
+			vy(k, i) = 0
+			fx(k, i) = 0
+			fy(k, i) = 0
+		midX(k) = startX
+		midY(k) = 14
+		air(k) = startAir
+		alive(k) = k <= 2
+
+	normalSpace = Space(1)
+	born.clear
+	holding = False
+	heldBlob = 1
+
+
+function Grab
+	|| best = 14.0
+	for k in 1 To 2
+		if alive(k)
+			|| i = Nearest(k, mouseX, mouseY)
+			|| d = Dist(x(k, i) - mouseX, y(k, i) - mouseY)
+			if d < best
+				best = d
+				held = i
+				heldBlob = k
+				holding = True
+
+
+//function Dist (|float| a, |float| b, |float|)
+//	return Sqr(a * a + b * b)
+
+function Nearest (|int| b, |float| px, |float| py, |int|)
+	|float| best = float64.max
+	for i in dots
+		|| d = ((x(b, i) - px) pow 2) + ((y(b, i) - py) pow 2)
+		if d < best
+			best = d
+			rz = i
+
+
+// how much room is inside him. add up a thin triangle from the middle to each bit of skin
+function Space (|int| b, |float|)
+	for i in dots
+		|| j = nextDot(i)
+		rz += ((x(b, i) - midX(b)) * (y(b, j) - midY(b)) - (x(b, j) - midX(b)) * (y(b, i) - midY(b))) / 2
+
+// how stretched his skin is, 1 = normal
+function Stretch (|int| b, |float|)
+	for i in dots
+		rz += Dist(x(b, nextDot(i)) - x(b, i),   y(b, nextDot(i)) - y(b, i))
+	rz /= 2.0 * PI * R // fix to use rotation == 1
+
+
+// one tiny step. we do this 300 times a second
+function OneStep (|int| b)
+	|float| c, |float| s, |float| total, |float| push, |float| room
+	|float| mvx, |float| mvy, |float| w, |float| grip, |float| slide
+	|float[DOTS]| dx
+	|float[DOTS]| dy
+	|float[DOTS]| ax
+	|float[DOTS]| ay
+	|| h = 1.0 / STEPS
+
+	midX(b) = 0
+	midY(b) = 0
+	for i in dots
+		midX(b) += x(b, i) / DOTS
+		midY(b) += y(b, i) / DOTS
+		mvx += vx(b, i) / DOTS
+		mvy += vy(b, i) / DOTS
+
+// he can roll, so work out how far he's turned (c and s are the cos and sin of it)
+// otherwise the springs twist him back round. (homex/homey are precalculated stupid stuff)
+	for i in dots
+		c += (x(b, i) - midX(b)) * homeX(i) + (y(b, i) - midY(b)) * homeY(i)
+		s += (y(b, i) - midY(b)) * homeX(i) - (x(b, i) - midX(b)) * homeY(i)
+
+	total = Dist(c, s) max 1
+	c /= total
+	s /= total
+
+// how far every dot is from where it needs to be
+	for i in dots
+		dx(i) = midX(b) + homeX(i) * c - homeY(i) * s - x(b, i)
+		dy(i) = midY(b) + homeX(i) * s + homeY(i) * c - y(b, i)
+
+// half the room = twice the push
+	room = Space(b) max 10		// or the push goes crazy when he folds over
+	push = PRESSURE * (air(b) * normalSpace / room - 1)
+
+	for i in dots
+		|| j = nextDot(i)
+		|| k = lastDot(i)
+		ax(i) = springs * dx(i) + BENDY * (2 * dx(i) - dx(j) - dx(k))
+		ay(i) = springs * dy(i) + BENDY * (2 * dy(i) - dy(j) - dy(k))
+		ax(i) += push * (y(b, j) - y(b, k))
+		ay(i) -= push * (x(b, j) - x(b, k))
+// slow the wobble but not the fall, and every dot drags the ones around it a bit
+		ax(i) = ax(i) - wobbleLoss * (vx(b, i) - mvx) + SMOOTH * (vx(b, j) + vx(b, k) - 2 * vx(b, i))
+		ay(i) = ay(i) - wobbleLoss * (vy(b, i) - mvy) + SMOOTH * (vy(b, j) + vy(b, k) - 2 * vy(b, i))
+		ax(i) += fx(b, i)
+		ay(i) += fy(b, i) + gravity
+
+	grip = sticky
+	slide = 1
+	if holding and heldBlob == b
+// the ones next to it come too, just one dot looks like a spike
+		for d in -4 To 4
+			i = (held + d + DOTS) Mod DOTS
+			w = 1 - Abs(d) / 5
+			ax(i) += w * (PULL * (mouseX - x(b, held)) - 70 * vx(b, i))
+			ay(i) += w * (PULL * (mouseY - y(b, held)) - 70 * vy(b, i))
+		grip = sticky * 5
+		slide = 0.2
+
+	for i in dots
+// real jelly is wet so it sticks
+		if y(b, i) >= FLOOR_Y  And  ay(i) < 0  And  ay(i) > -grip
+			ay(i) = 0
+			vx(b, i) *= slide
+
+		vx(b, i) += ax(i) * h
+		vy(b, i) += ay(i) * h
+		x(b, i) += vx(b, i) * h
+		y(b, i) += vy(b, i) * h
+		if y(b, i) > FLOOR_Y
+			y(b, i) = FLOOR_Y
+			vy(b, i) = 0
+			vx(b, i) = vx(b, i) * 0.87
+		if y(b, i) < 0
+			y(b, i) = 0
+			vy(b, i) = 0
+		if x(b, i) < 1
+			x(b, i) = 1
+			vx(b, i) = 0
+		if x(b, i) > COLS_ - 1
+			x(b, i) = COLS_ - 1
+			vx(b, i) = 0
+
+
+// closer to the other ones middle than his skin is = inside him, so get out
+function Touch
+	|float[3]| far
+	for a in 1 To 2
+		for i in dots
+			fx(a, i) = 0
+			fy(a, i) = 0
+			|| d = Dist(x(a, i) - midX(a), y(a, i) - midY(a))
+			if d > far(a)
+				far(a) = d
+
+	if Dist(midX(1) - midX(2), midY(1) - midY(2)) > far(1) + far(2)
+		return
+
+	for a in 1 To 2
+		|| b = 3 - a
+		for i in dots
+			|| px = x(a, i) - midX(b)
+			|| py = y(a, i) - midY(b)
+			|| d = Dist(px, py)
+			if d < far(b) and d > 0
+// closest dot is good enough, only gets it wrong on really deep dents
+				|| j = Nearest(b, x(a, i), y(a, i))
+				|| deep = Dist(x(b, j) - midX(b), y(b, j) - midY(b)) - d
+				if deep > 0
+					px /= d * deep * SHOVE
+					py /= d * deep * SHOVE
+
+					fx(a, i) += px
+					fy(a, i) += py
+
+					fx(b, j) -= px
+					fy(b, j) -= py
+
+
+function  Pop (|int| k)
+	alive(k) = False
+	if heldBlob == k
+		holding = False
+// only one left so Touch stops running, get rid of the last shove
+	for i in DOTS
+		fx(3 - k, i) = 0
+		fy(3 - k, i) = 0
+	for b in 1 + BABIES * (k - 1)   To   BABIES * k
+		born(b) = True
+		bSize(b) = 2.6 + 2 * random()
+		|| i = random.int(dots)
+		|| far = 0.85 * Sqr( * random())  // without Sqr they bunch up in the middle
+		bx(b) = midX(k) + (x(k, i) - midX(k)) * far
+		by(b) = midY(k) + (y(k, i) - midY(k)) * far
+		bvx(b) = (bx(b) - midX(k)) * 2.5
+		bvy(b) = (by(b) - midY(k)) * 2.5 - 25
+		flat(b) = 0
+		flatSpeed(b) = 20 * Rnd - 10
+
+
+function  BabyStep
+	|| h = 1.0 / STEPS
+	for b in 1 To 2 * BABIES
+		if born(b)
+			bvy(b) += gravity * h
+
+			for o in b + 1 To 2 * BABIES
+				if born(o)
+					|| dx = bx(b) - bx(o)
+					|| dy = by(b) - by(o)
+					|| gap = bSize(b) + bSize(o)
+					if dx.abs < gap  And  dy.abs < gap
+						|| d = Dist(dx, dy)
+						if d < gap And d > 0
+							dx /= d * (gap - d) * 400 * h
+							dy /= d * (gap - d) * 400 * h
+							bvx(b) += dx
+							bvy(b) += dy
+							bvx(o) -= dx
+							bvy(o) -= dy
+// hit from above = flat, from the side = tall
+							flatSpeed(b) += (Abs(dy) - Abs(dx)) * 0.12
+							flatSpeed(o) += (Abs(dy) - Abs(dx)) * 0.12
+
+			for k in 1 To 2
+				if alive(k)
+					|| dx = bx(b) - midX(k)
+					|| dy = by(b) - midY(k)
+					|| d = Dist(dx, dy)
+					if d > 0
+						|| i = Nearest(k, bx(b), by(b))
+						|| gap = bSize(b) + Dist(x(k, i) - midX(k), y(k, i) - midY(k)) - d min 4
+						if gap > 0
+							dx /= d * gap * 400 * h
+							dy /= d * gap * 400 * h
+							bvx(b) += dx
+							bvy(b) += dy
+							vx(k, i) -= dx
+							vy(k, i) -= dy
+
+			flatSpeed(b) = flatSpeed(b) - (springs * 1.6 * flat(b) + 5 * flatSpeed(b)) * h
+			flat(b) = flat(b) + flatSpeed(b) * h
+			if flat(b) > 0.3
+				flat(b) = 0.3
+				flatSpeed(b) = 0
+			if flat(b) < -0.2
+				flat(b) = -0.2
+				flatSpeed(b) = 0
+
+			bvx(b) *= 0.998
+			bvy(b) *= 0.998
+			bx(b) += bvx(b) * h
+			by(b) += bvy(b) * h
+			gap = by(b) + bSize(b) * (1 - flat(b)) - FLOOR_Y
+			if gap > 0
+				by(b) -=  gap
+				if bvy(b) > 0
+					flatSpeed(b) += bvy(b) * 0.06
+					bvy(b) = -bvy(b) * 0.25
+				bvx(b) = bvx(b) * 0.99
+			if bx(b) < bSize(b)
+				bx(b) = bSize(b)
+				bvx(b) = Abs(bvx(b)) / 2
+					
+			if bx(b) > COLS_ - bSize(b)
+				bx(b) = COLS_ - bSize(b)
+				bvx(b) = -Abs(bvx(b)) / 2
+
+/* Colours
+		1 --> RGB(255, 90, 150)
+		2 --> RGB(200, 20, 90)
+		3 --> RGB(255, 225, 235)
+		4 --> RGB(255, 130, 175)
+		5 --> RGB(255, 170, 200)
+		6 --> RGB(70, 160, 255)
+		7 --> RGB(20, 80, 190)
+		8 --> RGB(120, 190, 255)
+		9 --> RGB(165, 212, 255)
+*/
+
+
+function  DrawBlobs
+	|int[FLOOR_Y+1][COLS_+1]| pic
+	|int[FLOOR_Y+1][COLS_+1]| who
+
+	for b in 1 To 2
+		if alive(b)
+			FillBlob( b, pic, who)
+
+	for b in 1 To 2 * BABIES
+		if born(b)
+			|| tall_ = bSize(b) * (1 - flat(b))
+			for rw = 1 To FLOOR_Y
+				if (rw - 0.5 - by(b)).abs < tall_
+					|| half = bSize(b) * (1 + flat(b)) * Sqr(1 - (((rw - 0.5 - by(b)) / tall_) pow 2))
+					for c = (bx(b) - half + 1.5)|int| To (bx(b) + half + 0.5)|int|
+						if c >= 1 and c <= COLS_
+							pic(rw, c) = (b <= BABIES)(1, 6)
+							who(rw, c) = 2 + b
+
+	for rw in 1 To FLOOR_Y
+		for c in 1 To COLS_
+			|| w = who(rw, c)
+			if w > 0
+// go by who it is not the colour, or two pink ones touching look like one
+				if who(rw - 1, c) != w  or  who(rw + 1, c) != w  or  who(rw, c - 1) != w  pr  who(rw, c + 1) != w
+					pic(rw, c) = ((w == 1) or (w > 2 and w <= 2 + BABIES))(2, 7)
+	TypeCells(pic)
+
+
+// go along each row. every time you cross the skin you swap between outside and inside
+function  FillBlob (|int| b, |int[]| pic, |int[]| who)
+	|float| tight
+	|bool[ColS_+1]|
+
+// paler the more hes stretched
+	|| fill = (b == 1)(1, 6)
+	tight = Stretch(b)
+	if tight > 1.5
+		fill = (b == 1)(4, 8)
+	if tight > 2
+		fill = (b == 1)(5, 9)
+
+	for rw in 1.0 To FLOOR_Y
+		|| yy = rw - 0.5
+		for i in dots
+			|| j = nextDot(i)
+			if (y(b, i) > yy) != (y(b, j) > yy)
+				|| from = (x(b, i) + (yy - y(b, i)) / (y(b, j) - y(b, i)) * (x(b, j) - x(b, i)) + 1.5)|int|
+				for c in from To COLS_
+					inside(c) = !inside(c)
+		for c in 1 To COLS_
+			if inside(c)
+				pic(rw, c) = fill
+				who(rw, c) = b
+				inside(c) = False
+
+// shiny bit, moves with his skin
+	|| i = Nearest(b, midX(b) - 100, midY(b) - 100)
+	|| j = (midY(b) + 0.6 * (y(b, i) - midY(b)))|int|
+	|| from = (midX(b) + 0.6 * (x(b, i) - midX(b)))|int|
+	for rw in j To j + 2
+		for c in from To from + 3
+			if rw >= 1 And rw <= FLOOR_Y And c >= 1 And c <= COLS_
+				if who(rw, c) == b and rw - j + c - from < 4
+					pic(rw, c) = 3
+
+
+// colouring the cells was like 10 frames a second. typing numbers and letting conditional formatting do it is way faster
+// only retypes the patches that changed
+function TypeCells (|int[]| pic)
+	|object[]| out_
+	for top_ in 1 To FLOOR_Y Step TALL
+		|| left_ = 0
+// goes one past the edge so the last patch gets typed too
+		for c in 1 To COLS_ + WIDE Step WIDE
+			|| changed = (c <= COLS_) and PatchChanged(pic, top_, c)
+				if !left_
+					left_ = c
+			  elseif left_ > 0
+				|| right_ = (c - 1) min cols_
+				ReDim out_(1 To TALL, 1 To right_ - left_ + 1)
+				for i in 1 To TALL
+					for j in left_ To right_
+						|| k = pic(top_ + i - 1, j)
+						shown(top_ + i - 1, j) = k
+						if k > 0
+							out_(i, j - left_ + 1) = k
+				sh.Range(sh.Cells(top_, left_), sh.Cells(top_ + TALL - 1, right_)).Value = out_
+				left_ = 0
+
+
+function PatchChanged (|int[]| pic, |int| top_, |int| left_, |bool|)
+	for rw in top_ To top_ + TALL - 1
+		for c in left_ To left_ + WIDE - 1
+			if c <= COLS_
+				if pic(rw, c) != shown(rw, c)
+					return true
+
+
+
