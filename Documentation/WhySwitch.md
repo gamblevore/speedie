@@ -47,13 +47,13 @@ These rely on features that aren't made yet, but will be added to speedie.
 
 ## XML / JSON failings
 
-<a name="xml"/>Try Jeebox. This is an extensible data format. Jeebox is built into Speedie. And you can use jeebox outside of Speedie with libJeebox (a shared library written in C, auto-transpiled from the exact same source-code. Guaranteed to parse the same way.) Theres a [full comparison against XML/JSON here](xml.md).
+<a name="xml"></a>Try Jeebox. This is an extensible data format. Jeebox is built into Speedie. And you can use jeebox outside of Speedie with libJeebox (a shared library written in C, auto-transpiled from the exact same source-code. Guaranteed to parse the same way.) Theres a [full comparison against XML/JSON here](xml.md).
 
 
 
 ## Cross platform without the bloat of QT
 
-<a name="cross"/>You might be upset with QT-Project for its giant compiles. For example the Lazarus IDE (written in QT) compiles to about 37MB or more. Perry written in Speedie, compiles to under 1MB still. If Perry had all the features of Lazarus, it would only grow maybe 10%.
+<a name="cross"></a>You might be upset with QT-Project for its giant compiles. For example the Lazarus IDE (written in QT) compiles to about 37MB or more. Perry written in Speedie, compiles to under 1MB still. If Perry had all the features of Lazarus, it would only grow maybe 10%.
 
 I'm seeing reports of a developer whose note-editing QT app, with animations, compiled to 89MB and he believed this was "small". (For contrast: All of Windows95 installed was about 100MB.)
 
@@ -75,7 +75,7 @@ However to be sure of "true cross platform", you will need to contribute. Test y
 
 ## Speedie helps you become a better coder
 
-<a name="better"/>Many languages either force you to be bad, or do not allow your coding strengths to be fully realised. If you hate that, Speedie could be for you.
+<a name="better"></a>Many languages either force you to be bad, or do not allow your coding strengths to be fully realised. If you hate that, Speedie could be for you.
 
 It has many features that allow writing good code, such as:
 
@@ -104,7 +104,7 @@ A lot of Speedie string functions are written as render functions, but I decided
 
 ## Message Passing Bloat
 
-<a name="msg"/>So... there are libraries like ZeroMQ, that compile to around 4MB stripped, and you'll probably get to statically include 3MB of it.
+<a name="msg"></a>So... there are libraries like ZeroMQ, that compile to around 4MB stripped, and you'll probably get to statically include 3MB of it.
 
 Speedie has message-passing built in, via its miniscule library PicoMsg (which I also wrote). Probably adds 20KB to your program.
 
@@ -115,7 +115,7 @@ Either way... its all built in and "just works". Try one of the message-passing 
 
 ## Learning Assembly
 
-<a name="asm"/>Perry has this really nice feature, of an "inbuilt godbolt.org". So thats like the (very cool) [godbolt.org](http://godbolt.org) except built into the IDE, and accessable from one key-stroke. (⌘6). This way, you can tweak your code to get the ASM size down if you like. Or just learn how it is doing things. It even tracks the current instruction while stepping through code in the debugger.
+<a name="asm"></a>Perry has this really nice feature, of an "inbuilt godbolt.org". So thats like the (very cool) [godbolt.org](http://godbolt.org) except built into the IDE, and accessable from one key-stroke. (⌘6). This way, you can tweak your code to get the ASM size down if you like. Or just learn how it is doing things. It even tracks the current instruction while stepping through code in the debugger.
 
 Speedie also has ASM-intrinsic-functions, that compile down to one instruction, which is nice. Like this:
 
