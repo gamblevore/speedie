@@ -9,7 +9,7 @@ What this Rust code is doing, is creating a list containing the numbers "2", "1"
 All those wierd things like `box`, `mut`, `&`, `&'` make the code hard to understand. You spend most of your time fighting your way past syntax instead of just... writing code.
 
 
-## Rust Comparison
+## Rust
 
 #### **Rust List Search**
 
