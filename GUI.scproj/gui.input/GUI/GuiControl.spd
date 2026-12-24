@@ -341,12 +341,12 @@ class GUIControl (list)
 
 	libinternal PasteSub (|string| Data, |copypasteflags| Type, |window| w, |bool|)
 		|guicontrol--| c = self
-		if !c.PasteEvent
+		if !c.OnPaste
 			c = w
 		  elseif !(c.CopyPaste & Type) and (w.copypaste & type)
 			c = w
 		
-		|| P = c.PasteEvent
+		|| P = c.OnPaste
 		if P and (c.CopyPaste & copypasteflags.paste)
 			|| items = [Data]
 			if (c.copypaste == copypasteflags.pastefile) // split by lines
@@ -368,12 +368,7 @@ class GUIControl (list)
 		if !rz
 			beep
 	
-	
-	libinternal PasteEvent (|GUIPasteEvent|)
-		if self is editable or self isa textview
-			return .OnPaste
-
-	
+		
 	libinternal DragList (|array|)
 		opt norefcounts
 		if self isa ListView

@@ -17,7 +17,6 @@ class-changes:
 	* FixedDict! Replace dictionary
 
 
-
 Additions:
 	* Carrays should have length checks
 		* function InitVar (|uint@Regfile.Setters| i) // Now i MUST always be < than –count regfile.setters

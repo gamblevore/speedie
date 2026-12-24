@@ -20,7 +20,7 @@ function Compiler.EnterCompile (|bool|)
 	require FeedBack.ParseArgs
 	ifn app["perry"] and app.yes("check")
 		return true
-	interact.EnterAutoComplete()
+	interact.EnterAutoComplete
 
 
 

@@ -3,7 +3,7 @@
 class Window (GUIControl)
 	linkage
 		cpp_part Win
-	|byte|								SimulationFPS
+	|uint16|							SimulationFPS
 	|bool|								IsDialog
 	|bool|								IsMainWindow
 	|GUIControl?|						Focus
