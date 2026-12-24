@@ -140,6 +140,10 @@ Speedie also has ASM-intrinsic-functions, that compile down to one instruction, 
     datatype int64
         operator max (|int64| d, |int64|)
             asm iclm(dest, p1, p2, p1, 0)
+            // dest = the register receiving the output
+            // p1 = the reg of the first input (implicit self variable)
+            // p2 = reg of second input ('d' in this case)
+            
             if d > self
                 return d
             return self
@@ -152,9 +156,9 @@ The assembly runs on CakeVM, so its not ARM or x86. But it still functions as a 
 
 CakeVM much like the rest of Speedie, is incredibly well-written. Its a breath of fresh air in the land of ASM.
 
-All the read instructions start with R. All the write instructions start with W. Bit instructions with B. Jump instructions with J. etc etc. All nicely organised. I also made the names as cute or funny as possible. BAND, BANK, BANG, ALLO, BFLG (beefleg), JMPI (jumpy), FEET, GRAB, etc.
+All the read instructions start with `R`. All the write instructions start with `W`. Bit instructions with `B`. Jump instructions with `J`. etc etc. All nicely organised. I also made the names as cute or funny as possible. `BAND`, `BANK`, `BANG`, `ALLO`, `BFLG` (beefleg), `JMPI` (jumpy), `FEET`, `GRAB`, etc.
 
-Although most names are quite reasonable, like RD1U, sensible and predictable. (Reads 1 unsigned byte.)
+Although most names are quite reasonable, like `RD1U`, sensible and predictable. (Reads 1 unsigned byte.)
 
 CakeVM lacks all the legacy cruft of older systems. It compiles to 1/2 of the size of ARM ASM, so you feel like you are coding in a modern system, that if implmented in hardware would probably run 2x faster than an ARM CPU.
 
