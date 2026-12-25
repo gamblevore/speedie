@@ -161,7 +161,7 @@ All the read instructions start with `R`. All the write instructions start with 
 
 Although most names are quite reasonable, like `RD1U`, sensible and predictable. (Reads 1 unsigned byte.)
 
-CakeVM lacks all the legacy cruft of older systems. It compiles to 1/2 of the size of ARM ASM, so you feel like you are coding in a modern system, that if implmented in hardware would probably run 2x faster than an ARM CPU.
+CakeVM lacks all the legacy cruft of older systems. It compiles to 1/2 of the size of ARM ASM, so you feel like you are coding in a modern system, that if implemented in hardware would probably run 2x faster than an ARM CPU.
 
 
 ## Building In Speedie Is Easy
