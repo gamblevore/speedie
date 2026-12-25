@@ -20,13 +20,12 @@ So pick a dislike or hate:
 * You feel constrained and your intelligence insulted by your language, [you want to grow](#better)
 * You find Java slow, bloated, verbose, and limited. _[(But speedie looks nice)](LanguageGuide.md)_
 * Your scripting lang is slow as ass
-* Your scripting lang becomes undebuggable on large code-bases
+* Your scripting lang became undebuggable over your huge code base
 * Your C++ code is a nightmare to look at, and without major effort is crashy as hell
-* Your Rust code is [painful to write](Comparisons.md)
-* Your lang lacks pointer safety features like Rust's
-* You feel there must be something [better than exceptions and Go's ugly error returns](Errors.md)
+* Your Rust code is [painful to write](Comparisons.md). You switch back to C++ / Java, but lose the pointer safety features
+* In your soul, you feel there **must** be something [better than exceptions or multiple returns one of which is an error](Errors.md)
 * You are disgusted by LLVM's bloat, you refuse to install LLVM just to use a language
-* You can't stand your [IDE's bloat / bugs / slowness](Perry.md). (Xcode, VSCode, IntelliJ, etc) and hate setup.
+* You can't stand your [IDE's bloat / bugs / slowness](Perry.md). (Xcode, VSCode, IntelliJ, etc) and hate their setup.
 * You [refuse to install 10MB](#msg) of "message passing" libraries just to get one program talking to another
 * You find GDB [annoying as hell to use](Cake.md)
 * You want to learn [assembly but find x86 ugly](#asm), and assemblers as a whole difficult
