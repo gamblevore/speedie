@@ -82,7 +82,8 @@ class TextView (GUIControl)
 		opt norefcounts
 		|| v = ._viewing
 		if !v and self is editable
-			v = document("", DocumentJeeboxMode.Prefer)
+			//if self == "name"
+			v = document("", 0)
 			._Viewing = v
 			// circular ref... could cause leaks.
 			// probably not if the window destructor works properly? 

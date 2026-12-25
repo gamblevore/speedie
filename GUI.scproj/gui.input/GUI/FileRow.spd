@@ -207,7 +207,7 @@ class FileRow (ListViewRow)
 		opt norefcounts
 		|| s = ._Document
 			return s
-		s = document(.readfrom, 0)
+		s = document(.readfrom, DocumentJeeboxMode.Prefer)
 		._Document = s
 		return s
 	
