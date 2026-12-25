@@ -166,7 +166,7 @@ CakeVM lacks all the legacy cruft of older systems. It compiles to 1/2 of the si
 
 ## Building In Speedie Is Easy
 
-So, in Speedie, to build you run `spd myproj` from the terminal. Or build in Perry, with ⌘B. Or ⌘R to run. (^B / ^R on linux).
+<a name="make"></a>So, in Speedie, to build you run `spd myproj` from the terminal. Or build in Perry, with ⌘B. Or ⌘R to run. (^B / ^R on linux).
 
 You can build project folders, without needing to specify each source code. Its all auto-discovered. Not all subfolders are read, only the `myproj/myproj.input` subfolder are read from. So that gives you both flexibility and control.
 
