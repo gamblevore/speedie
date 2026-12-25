@@ -3,20 +3,20 @@
 
 ## Language respite: Its about the fresh air.
 
-So... the [README.md](README.md) file describes many Speedie strengths. But theres another way of looking at the thing, which is more like my way. Trying to escape what is bad about other languages. I honestly do hate so many features in other languages, they are so painful I'd rather not use them.
+The [README](README.md) file describes many Speedie strengths. But theres another way of looking at Speedie: As a rescue from what is bad about other languages. I honestly do hate so many features in other languages, they are so painful I'd rather not use them.
 
 Speedie's features add up and work together, thats why its so small despite so many features.
 
 A lot of people complain C++ / Java / Python, etc. But how many spend time to promote something better, or attempt to switch to something without unnecessary downsides. Well... some do, and I'm one of them.
 
-I mean, switching from C++ to python doesn't count. Because you traded speed for ease. Why even complain? Its an endless loop of complaints then. If you complain you should move from something bad to something good. Not from one version of bad to another version of bad. So... Speedie is that '**good**'. Speedie is the good without the bad.
+I mean, switching from C++ to python doesn't count. Because you traded speed for ease. Why even complain? Its an endless loop of complaints then. If you complain about something, you should move from something bad to something good. Not from one version of bad to another version of bad. So... Speedie is that '**good**'. Speedie is the good without the bad.
 
-I'm going to assume you are _**already**_ believing these opinions, or at least one of them. If not, then just close this file 🤣. I'm not trying to convert anyone, just giving an option to people who already decided.
+I'm going to assume you _**already**_ believe the opinions below (at least one!). If not, then just close this file 🤣. I'm not trying to convert anyone.
 
 So pick a dislike or hate:
 
 * You are fed up with [XML and JSON](#xml)
-* Your cross-platform QT notepad app [bloats to 90MB and crawls](#cross).
+* Your cross-platform QT notepad app [bloats to 90MB and is sluggish](#cross).
 * You feel constrained and your intelligence insulted by your language, [you want to grow](#better)
 * You find Java slow, bloated, verbose, and limited. _[(But speedie looks nice)](LanguageGuide.md)_
 * Your scripting lang is slow as ass
@@ -30,7 +30,7 @@ So pick a dislike or hate:
 * You find GDB [annoying as hell to use](Cake.md)
 * You want to learn [assembly but find x86 ugly](#asm), and assemblers as a whole difficult
 * You hate learning [CMake, CMakeMake, etc.](#make)
-* You don't want to learn Emacs / Vim but **do** want to edit files from the command-line. (Use `perry file.txt` from the commandline. Perry is a light and fast plain-text-editor, written in Speedie)
+* You don't want to learn Emacs / Vim but **do** want to edit files from the command-line. _(Use `perry file.txt` from the commandline. Perry is a light and fast plain-text-editor, written in Speedie)_
 
 Speedie literally solves **all** of these.
 
@@ -39,10 +39,10 @@ For more reading on slowness issues, look at my [speed test](Speed.md). _(Speedi
 
 ## More Rare Replacements
 
-Speedie replaces other things too. XML DTD and binary file-formats.
+Jeebox lets you replace more things too, not just XML/JSON.
 
 * You need a custom binary format, you find ProtocolBuffers super bloated and confusing, and know that RIFF-like formats are bad. And you want your data to have both a binary version for speed, AND a textual version (for debug). [Use jbin](jbin.md)!
-* You hate dealing with DTDs / Schemas because they do not fully validate, and are awkward to read and write, and its just another language you need to learn and remember. [Use jeebox](Jeebox.md)! and just... validate it with a speedie script. You can write very small compact validation code, near to the size of a DTD, sometimes smaller. And it will run faster. I have [some examples](../Examples/xml_dtd/) showing how to replace XML with Speedie.
+* You want to avoid DTDs / Schemas because they do not fully validate, and are awkward to read and write, and its just another language you need to learn and remember. [Use jeebox](Jeebox.md)! and just... validate it with a speedie script. You can write very small compact validation code, near to the size of a DTD. And it will run faster. I have [some examples](../Examples/xml_dtd/) showing how to replace XML with Speedie.
 
 
 
