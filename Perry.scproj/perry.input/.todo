@@ -29,6 +29,13 @@
 
 * Jumping to different positions in same file should remember last... (like from clicking multiple items in find)
 * Undo still thinks its changed when its not, and we undid ALL changes!
+	1) alter a file
+	2) go to a diff file
+	3) save
+	4) go back
+	5) save
+	6) undo
+	// buggered!
 * Perhaps case-sensitivity bitching is... unnecessary. Or could be optional.
 
 ...

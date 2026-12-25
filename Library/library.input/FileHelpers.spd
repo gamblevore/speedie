@@ -66,14 +66,6 @@ extend String
 		
 
 	function ReplacePathComponent (|int| i, |string| With, |string|)
-//		|| fs = FastString() // doesn't handle negative values.
-//		for (s.component in self) (num)
-//			if (i == num)
-//				fs <~ with
-//			  else
-//				fs <~ s
-//			fs <~ '/'
-//		return fs
 		|| R = .components
 		if (i < 0)
 			i += R.length
@@ -216,11 +208,6 @@ This does a few things:
 	function Ext (|string| ext, |string|)
 		disabled "Do you mean .addext or .setext?"
 
-//	function NeedExt (|string| ext, |bool| Aware=false, |string|)
-//		if .ext.SyntaxCompare(ext, aware) == 0 // same
-//			return self
-//		return .AddExt(ext)
-
 	function SetExt (|string| ext, |string|)
 		return .trimext.AddExt(ext)
 	
@@ -340,9 +327,6 @@ function @file.OSXMaxCaseWarnings_ (|&int|)
 	cpp_wrapper JB_File__Compar
 	stateful
 
-
-//inline string.ShellPath (|string|)
-//	return .replaceall(" ", `\ `) // don't use system()! use .execute
 
 
 role StringThatWasReadSafely (string)

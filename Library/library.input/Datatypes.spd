@@ -503,7 +503,7 @@ datatype float
 		cpp_wrapper (sqrtf)
 
 	function Exp (|float|)
-		description "Computes e to the power of (x)" 
+		description "Computes e to the power of (x)"
 		trin (7, EXP)
 		cpp_wrapper (expf)
 
@@ -961,8 +961,7 @@ datatype MoveCode (byte)
 	syntax is (|movecode| m, assigns:|bool|, |movecode|)
 		inlined
 		self &= ~m
-		if value
-			self |= m
+		self |= m*value
 		return self
 
 	function Flip (|bool| same=false, |movecode|)
