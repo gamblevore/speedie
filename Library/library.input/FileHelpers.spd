@@ -285,6 +285,13 @@ This does a few things:
 
 /// ACTUAL FILE STUFF
 
+	operator isa (|[string]| Any, |bool|)
+		cpp_part IsAny
+		opt norefcounts
+		for s in Any
+			if self isa s
+				return true
+	
 	operator isa (|string| s, |bool|)
 		if self
 			|| X = .FindExt

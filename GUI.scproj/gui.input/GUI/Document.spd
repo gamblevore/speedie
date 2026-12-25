@@ -28,9 +28,9 @@ class Document (list)
 	
 	
 	constructor (|string| path, |int| Undos, |DocumentJeeboxMode| Mode)
-		if Mode is Prefer
-			if path isa "spd" or "box" or "xml" or "jb"
-				Mode = DocumentJeeboxMode.Expect
+		if (Mode is Prefer and mode isnt expect) and (Path isa JeeboxType)
+			Mode = DocumentJeeboxMode.Expect
+		(mode isnt prefer)
 		.JeeboxMode = Mode
 		.maxundos	= Undos
 		.FilePath	= path
@@ -286,6 +286,7 @@ class Document (list)
 
 	module
 		|{cachedpath}| Cache_ = dictionary()
+		|[string]!| JeeboxType = "spd box xml jb jbin".split(' ')
 		
 		function New (|string| path, |DocumentJeeboxMode| Mode, |document|)
 			cpp_part NewShared

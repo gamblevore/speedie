@@ -32,7 +32,7 @@ main
 		return 0
 
 	conv.Dest = app.GetActions$
-	expect (conv.Dest.Format.CountBits <= 1) ("Error: Multiple formats specified.")
+	expect (conv.Dest.Format.CountBits <= 1) ("Multiple formats specified.")
 	
 	|| GotAll = false
 	for r in app.args
@@ -50,7 +50,7 @@ main
 
 datatype Type (int)
 	flag_constants
-		ReadOK, Compressed, PreComp, Plain, XML, Json, actions=[Box, Jbin, Report], StdOut, SelfReplace
+		ReadOK, Compressed, PreComp, Plain, XML, Json, Actions=[Box, Jbin, Report], StdOut, SelfReplace
 	
 	syntax is (|Type| test, |bool|)
 		return self & test
@@ -69,7 +69,7 @@ datatype Type (int)
 			fs <~ "json"
 		  elseif self is xml
 			fs <~ "xml"
-		  else // speedie can't put this on a single line. C++ compile-error!
+		  else
 			fs <~ "plain"
 
 
@@ -192,7 +192,7 @@ module Conv
 		|| d = .RealOut!.outputstream
 		|| src = .in!.inputstream
 		require src!=nil and d != nil
-		.start = date.now 
+		.start = date.now
 		if Decomp
 			.size = d.File.size|float|
 			src.Decompress(d)
@@ -209,7 +209,7 @@ module Conv
 		|| OrigSize = 0
 		|| CmpFormat = .FormatInfo(OrigSize)
 		
-		ifn .Dest&type.Actions
+		ifn .Dest&(type.Actions|||type.stdout)
 			if (CmpFormat.length > 0) != (.dest is compressed)
 				.done++
 				.CompressOnly(CmpFormat!="")

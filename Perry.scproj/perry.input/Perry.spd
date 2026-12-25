@@ -117,6 +117,8 @@ module Perry
 
 	
 	function Startup
+		Document.JeeboxType <~ "perry"
+		Document.JeeboxType <~ "conf"
 		GUI.AppDocumentOpen = &PerryIDE.PerryOpenDoc
 		stderr.LogFile = "PerryErrors.txt"
 		|| old = app.prefs["currproj"]
