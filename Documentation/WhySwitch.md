@@ -31,6 +31,7 @@ So pick a dislike or hate:
 * You find GDB [annoying as hell to use](Cake.md)
 * You want to learn [assembly but find x86 ugly](#asm), and assemblers as a whole difficult
 * You hate learning [CMake, CMakeMake, etc.](#make)
+* You don't want to learn Emacs / Vim but **do** want to edit files from the command-line. (Use `perry file.txt` from the commandline. Perry is a light and fast plain-text-editor, written in Speedie)
 
 Speedie literally solves **all** of these.
 
