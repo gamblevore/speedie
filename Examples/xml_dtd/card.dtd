@@ -1,0 +1,9 @@
+<!DOCTYPE addressBook [
+<!ELEMENT addressBook (card*)>
+<!ELEMENT card ((name | (givenName, familyName)), email, note?)>
+<!ELEMENT name (#PCDATA)>
+<!ELEMENT email (#PCDATA)>
+<!ELEMENT givenName (#PCDATA)>
+<!ELEMENT familyName (#PCDATA)>
+<!ELEMENT note (#PCDATA)>
+]>
