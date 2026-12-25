@@ -30,6 +30,7 @@ So pick a dislike or hate:
 * You [refuse to install 10MB](#msg) of "message passing" libraries just to get one program talking to another
 * You find GDB [annoying as hell to use](Cake.md)
 * You want to learn [assembly but find x86 ugly](#asm), and assemblers as a whole difficult
+* You hate learning [CMake, CMakeMake, etc.](#make)
 
 Speedie literally solves **all** of these.
 
@@ -162,3 +163,11 @@ Although most names are quite reasonable, like `RD1U`, sensible and predictable.
 
 CakeVM lacks all the legacy cruft of older systems. It compiles to 1/2 of the size of ARM ASM, so you feel like you are coding in a modern system, that if implmented in hardware would probably run 2x faster than an ARM CPU.
 
+
+## Building In Speedie Is Easy
+
+So, in Speedie, to build you run `spd myproj` from the terminal. Or build in Perry, with ⌘B. Or ⌘R to run. (^B / ^R on linux).
+
+You can build project folders, without needing to specify each source code. Its all auto-discovered. Not all subfolders are read, only the `myproj/myproj.input` subfolder are read from. So that gives you both flexibility and control.
+
+No build tool is needed for simple projects. For more advanced projects that need installation of various files all over, you can actually write your build-script in speedie. Look at [post_install.spd](../Terminal/post_install.spd) for an example. This could be used if you are releasing an open-sourced Speedie project. The users will have speedie anyhow.
