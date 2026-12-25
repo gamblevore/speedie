@@ -7,12 +7,13 @@
 * still getting keyboard bug on run program in perry then quit program
 * Saving and getting an error shouldn't jump to the error
 * double-click line should select line, not white-space going all over the wierd place.
+
 * cant pause after run from button.
 * should be able to add ints to vectors, if we can do it to floats.
+* return MainImage.run fails // using (mainimage).run
+
 * setting vec3 (ShaderToy.constructor .cam) only writes 8 bytes
 * -30s becomes gtab?
-* for loop with just "for {a,b,c,d}" goes insane
-* return MainImage.run fails
 
 * asmreg.New. Should we always keep ALL the consts? Really? its nice for debugging, but...
 	* 1s*604800 not asm displaying properly (value is ok though)

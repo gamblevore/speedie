@@ -503,19 +503,20 @@ function Tran_For (TranFunc)
 
 function Tran_ForSub (TranFunc)					// :3
 	//////// COLLECT VARIABLES
-	|| list = node.needfirst$
+	|message| list = node.needfirst$
+	expect (list!= @arg) (list)
 	|| Bad = 0
 
 	|| index = list.Next
-	|message| arg
+	|message--| arg
 	if index == @arg
 		arg = index
 		index = nil
 	  else
 		if index
 			arg = index.next
-		if (arg)
-			Bad +=! arg.expect(@arg)
+		if arg
+			Bad += !arg.expect(@arg)
 		  else
 			arg = node.msg(@arg)
 
