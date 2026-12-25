@@ -1204,7 +1204,7 @@ static void* pico_worker (void* Dummy) {
 #endif 
 
 	if (p!=1) while (true)
-		pico_work_comms();
+		pico_work_comms(); // the first thread already does the cleanup.
 	
 	while (true) {
 		pico_work_comms();
