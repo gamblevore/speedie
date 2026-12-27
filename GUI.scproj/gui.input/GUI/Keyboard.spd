@@ -51,7 +51,7 @@ datatype KeyModifier (int)
 
 
 
-dataType Keys (int)
+dataType Keys (CodePoint)
 	linkage
 		wrapper
 		cpp_class SDL_Keycode
@@ -63,18 +63,6 @@ dataType Keys (int)
 				|| g = keys.record[i]
 				if g.key == self
 					return g
-
-	function Name (|string|)
-		if .IsShift
-			return "shift"
-		if .IsCmd
-			return "cmd"
-		if .IsCtrl
-			return "ctrl"
-		if .IsOption
-			return "opt"
-		if self < 128
-			return self|byte|.Render
 		
 	libinternal Limit
 		|| r = .record
@@ -144,13 +132,28 @@ dataType Keys (int)
 	function IsCtrl (|bool|)
 		return self is LCTRL or RCTRL
 
-	syntax access (|bool|)
+	syntax Access (|bool|)
 		|| i = .record
 		if i and i.date and i.state >= guikeyrecordinfo.newlyadded
 			return true
 
 	syntax cast (|bool|)
 		disabled "Use [] to test keydown. Use != 0 to test key is real"
+
+	function Name (|string|)
+		if .IsShift
+			return "shift"
+		if .IsCmd
+			return "cmd"
+		if .IsCtrl
+			return "ctrl"
+		if .IsOption
+			return "opt"
+		return self|codepoint|.Render
+
+	syntax cast (|string|)
+		inlined
+		return .name
 
 	syntax is (|keys| x, |bool|)
 		inlined
@@ -228,12 +231,17 @@ dataType Keys (int)
 					if r.Key == key // nooooo. this is bad
 						return r	// let it be-readded.
 
-
+		
+//		libinternal Log (|string| name, |keys| key)
+//			"$name: ${key.name}\n${app.stacktrace}"
+		
 		libinternal AddKey (|keys| Key)
 			|| r = .EmptySlot(key)
 			if  !r  or  r.key == key  and  r.state >=  GUIKeyRecordInfo.ToAdd
+//				.log("CantAdd", key)
 				return
 				
+//			.log("Add", key)
 			r.key = key
 			r.date = GUI.DateOfFrame
 			r.state = GUIKeyRecordInfo.ToAdd + (key is escape)		// escape starts as "newly added"
@@ -241,6 +249,7 @@ dataType Keys (int)
 		
 		libinternal RemoveKey (|keys| Key)
 			|| r = key.record
+//				.log("Removing", key)
 				r.State = guiKeyRecordInfo.ToRemove
 		
 		
@@ -295,7 +304,6 @@ dataType Keys (int)
 		function GUI (|bool|)
 			return .FindTwoModifiers(lgui, rgui)
 
-
 		inline MacCtrl (|bool|)
 			target osx
 				return .ctrl
@@ -303,10 +311,8 @@ dataType Keys (int)
 		function Shift (|bool|)
 			return .FindTwoModifiers(lshift, rshift)
 
-
 		function Cancel (|bool|)
 			return .FindTwoModifiers(cancel_key, escape) // ac_back too?
-
 
 		function Option (|bool|)
 			return .FindTwoModifiers(lalt, ralt)
@@ -582,12 +588,14 @@ struct GUIKeyRecord
 	libinternal IsEaten (|bool|)
 		return self and !.date and .key!=nil
 	
-	inline Clear
+	libinternal Clear
+		inlined
 		.date = nil
 		.key = nil
 		.state = nil
 	
-	inline Eat
+	libinternal Eat
+		inlined
 		if self
 			.date = nil
 	

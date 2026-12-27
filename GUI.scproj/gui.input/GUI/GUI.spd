@@ -1084,7 +1084,7 @@ module GUI
 				return w.DoListViewNext(true)
 			if (key is semicolon)
 				return w.DoListViewNext(false)
-			if (key is d) and  keys.ctrl
+			if (key is d) and  keys.Option
 				|| ov = w.CurrMouseOver
 					Notifications <~ ov.ContainedName
 				  else
@@ -1107,13 +1107,11 @@ module GUI
 		return GUI.AskQuit
 	
 	
-	libinternal BackgroundChanged (|bool| back, |guiactivity|)
+	libinternal BackgroundChanged (|bool| Background, |guiactivity|)
 		target !debug
 			keys.Reset
-		|| same = .IsBackground == back
-		
-		require !same
-		if back
+		require .IsBackground != Background
+		if Background
 			.DateOfForeGround = 0
 		  else
 			SDL_RaiseWindow(.ScreenWindow!) // work around crappy SDL/MacOSX event issues?
@@ -1123,7 +1121,7 @@ module GUI
 		.FlashSelector = false
 		if !.FrontDialog
 			for w in window.all
-				w.__AppForegroundChange__(!back)
+				w.__AppForegroundChange__(!Background)
 		.touch
 		return GUIActivity.activity
 
@@ -1322,7 +1320,7 @@ module GUI
 	
 	libinternal KeyDownEvent (|&SDL_Event| ev, |window| w, |GUIActivity|)
 		#!keydown!
-		if .DateOfForeGround.GuiAgo < 0.1s
+		if .DateOfForeGround.GuiAgo < 0.25s
 			return GUIActivity.nothing
 		
 		|| kev = ev.keysym

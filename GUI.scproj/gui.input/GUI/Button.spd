@@ -403,7 +403,7 @@ class Button (GUIControl)
 
 function Date.GuiAgo (|Duration|)
 	if self
-		return gui.DateOfFrame - self
+		rz = gui.DateOfFrame - self
 
 
 
