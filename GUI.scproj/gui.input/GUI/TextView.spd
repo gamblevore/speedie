@@ -213,7 +213,7 @@ class TextView (GUIControl)
 		if restore.x > dp
 			Restore += (i < 0).dir
 		.Selection = Restore
-		
+	
 		
 	libinternal ClickedScroll (|ivec2| P, |int| Clicks, |bool|)
 		return .ClickedScrollbar(P, Clicks, .slh)
@@ -268,30 +268,38 @@ class TextView (GUIControl)
 			return 0
 		return 1
 	
+	libinternal textviewline.ClickedMsg (|int| t0, |IntRange|)
+		opt norefcounts
+		require self
+		|| msg = .Message$
+		|| inner = msg.FindTightest(t0)
+		if inner and inner._CanExpandClick
+			|| shrink = msg.ContainerLength
+			if (inner.Position == t0)
+				return (t0, inner.after)|intrange| ± shrink
+			if (inner.after == t0)
+				return (inner.position, t0)|intrange| ± shrink
+		
 	
 	libinternal ExpandWordLike (|intrange| T, |textviewline| D, |intrange|)
-		opt norefcounts		
+		opt norefcounts
 
+		t = t.Resolve
 		|| t0 = t[0]
-		if D and (t0 == t[1])
-			|| msg = d.Message
-				|| inner = msg.FindTightest(t0)
-				if inner and inner._CanExpandClick
-					|| shrink = msg.ContainerLength
-					if (inner.Position == t0)
-						return (t0, inner.after)|intrange| ± shrink
-					if (inner.after == t0)
-						return (inner.position, t0)|intrange| ± shrink
-
-		if (t0 > t.x2)
-			t = (t[1], t0)
-			t0 = t[0]
-
-		|| A = .WordMoveSub(t0,  -1, false)
-		|| B = .WordMoveSub(t[1], 1, false)
-
-		|| LastOpp = ContainerOpposite(self[B-1], 1)
-		|| FirstOpp = ContainerOpposite(self[A], -1)
+		|| t1 = t[1]
+		if (t0 == t1)
+			|| range = d.ClickedMsg(t0)
+				return range
+		
+		|| A = .WordMoveSub(t0, -1, false)
+		|| B = .WordMoveSub(t1,  1, false)
+		|| cA = self[A]
+		|| cB = self[B-1]
+		if ca.IsTextLine or cb.IsTextLine
+			return (A,B)
+		
+		|| LastOpp = ContainerOpposite(CB, 1)
+		|| FirstOpp = ContainerOpposite(CA, -1)
 		
 		if  (LastOpp)  and  (!firstopp)  and self[A-1] == lastopp
 			A--
@@ -336,14 +344,13 @@ class TextView (GUIControl)
 		return (t, PreferFirst|int|)
 		
 	
-	libinternal ExpandSel (|ivec2| t, |int| C, |textviewline| D, |ivec2|)
+	libinternal ExpandSel (|ivec2| t, |textviewline| D, |ivec2|)
+		|| C = ._clicksdown
+		if (C <= 1)
+			return t
 		if (C == 2)
 			return .ExpandWordLike(t, d)
-		if (C == 3)
-			return .ExpandToVis(t)
-		if (C >= 4)
-			return .LineExpand(t)
-		return t
+		return .LineExpand(t) + (0,1)
 
 
 	function EditClickText (|ivec2| P, |int| Clicks, |bool| CmdKey, |int|)
@@ -366,7 +373,7 @@ class TextView (GUIControl)
 
 		|| xt = t
 		if !CmdKey
-			xt = .ExpandSel(t, ._clicksdown, d)
+			xt = .ExpandSel(t, d)
 		.TrySelect(xt, false, d)
 		._PreferPrevLine = bs.x2
 		._UncorrectedSel = t
@@ -520,45 +527,46 @@ class TextView (GUIControl)
 			|| Other = Parts[IsAContainer xor 1]
 			|| Found = IsAContainer&1
 			if dir > 0
-				Found = Found xor 1
+				Found ^= 1
 				if ToFind == Other
 					Found = 1
 			if Found
 				return Other
 	
 	
-	libinternal WordMoveSub (|ind| pos, |int| dir, |bool| ExpandContainers, |ind|)
+	libinternal WordMoveSub (|ind| Pos, |int| dir, |bool| ExpandContainers, |ind|)
 		opt norefcounts
 		ifn dir >= 0 or pos > 0
 			return .clamp(pos)
 		|| s = .text
-		|| Adjust = (dir - 1) >> 1							// -1 = -1,   +1 = 0
+		|| Adjust = (dir - 1) >> 1							// -1 --> -1,   +1 --> 0
 		|| ToFind = s[pos + Adjust]
 		if dir < 0 and ToFind == '.'
 			pos--											// MoveCodePoint instead?
 			ToFind = s[pos + adjust]						// also adjust should use MoveCodePoint?
 
+		|| After = (dir<0)(0,s.Length)
 		|| FindCS = ToFind.charset
 		if (FindCS is LettersUnderScore or Numbers) and !keys.platcmd(false)
 			FindCS = CharSet.LettersUnderScore + CharSet.Numbers
+
+		if FindCS is White
+			|| Found = s.find(~CharSet.hspace, Pos, After)
+				return Found - Adjust
+
+		  else
+			|| Opp = ContainerOpposite(ToFind, Dir * ExpandContainers)
+				pos += dir
+				|| SecondCS = s[pos + Adjust].charset			// ((abc)) (<abc>)
+				if SecondCS == FindCS							// undo our attempt
+					pos -= dir
+				FindCS = SecondCS
 		
-		|| Opp = ContainerOpposite(ToFind, Dir * ExpandContainers)
-			pos += dir
-			|| SecondCS = s[pos + Adjust].charset			// ((abc)) (<abc>)
-			if SecondCS == FindCS							// undo our attempt
-				pos -= dir
-			FindCS = SecondCS
-	
-		|| After = s.Length
-		if dir < 0
-			after = 0
-		|| Found = s.find(~FindCS, Pos, After)
-			if Opp and Opp == s[Found]
-				found += dir
-			return Found - Adjust
-		if dir > 0
-			return After
-		return 0
+			|| Found = s.find(~FindCS, Pos, After)
+				if Opp and Opp == s[Found]
+					found += dir
+				return Found - Adjust
+		return (dir > 0)(after, 0)
 	
 	
 	libinternal MoveSel (|int| i, |bool|)
@@ -1088,6 +1096,7 @@ class TextView (GUIControl)
 	
 	
 	function FillErrors (|ErrorReceiver| err)
+		opt norefcounts
 		for e in err
 			.ErrorAt(e)
 		
@@ -1213,7 +1222,7 @@ class TextView (GUIControl)
 		|| s = .SelStart
 		.TypingPlaceReal = t
 		.InsertText(Tabbed, t, !IsTypingLike)
-		if istypinglike
+		if IsTypingLike
 			.Selection = s + (dir > 0)
 		return true
 	
@@ -1245,7 +1254,7 @@ class TextView (GUIControl)
 		|| br = .FindTabInfo
 		if br.y
 			fs <~ '/'
-		if br.x&3==1
+		if br.x&3 == 1
 			br.x = (br.x-1).AlignUp(4)
 		br.x += n*4
 		br.x = br.x max 0
