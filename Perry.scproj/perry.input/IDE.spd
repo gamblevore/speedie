@@ -562,7 +562,7 @@ class PerryIDE (Window)
 		require !.UsingSpdLib
 		|| f = .Feedback
 		if f.CommsOpen  and  .FeedBackLivedTooLong(f)
-			.LogOneAction("Released Speedie: " + .projname)
+			.LogOnePerry("Released Speedie: " + .projname)
 			f.Kill(0) // savememory
 	
 	

@@ -118,8 +118,8 @@ function DebugArgsGotFocus (guiaction)
 		|| i = .ide
 		if !vis
 			.save
-		|| Durr = movecode.open.flip(vis)
-		.SlideOpen(0.2s, Durr)
+		|| Dir = movecode.open.flip(vis)
+		.SlideOpen(0.2s, Dir)
 		i.HideStuff(True)
 
 

@@ -628,7 +628,7 @@ class GUIControl (list)
 			|| hide = (progress >= 1.0 and .dir is close)
 			(.upon is visible) = !hide
 			if .dir is close
-				progress = 1.0 - progress			
+				progress = 1.0 - progress
 			.upon.SizeFraction() = progress
 
 	

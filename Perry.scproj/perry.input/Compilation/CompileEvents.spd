@@ -59,7 +59,7 @@ function PerryIDE.DebugArgs (|message|)
 
 
 function PerryIDE.GUIIsCompiling (|[string]| args)
-	.LogOneAction(args, speedie)
+	.LogOnePerry(args, speedie)
 	.SpeedieText.text = ""
 	
 	(.BuildButton isnt enabled)

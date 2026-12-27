@@ -694,7 +694,7 @@ extend PerryIDE
 		.LogOneThing(msg, type, where)
 
 
-	function LogOneAction (|object| msg, |string| type="")
+	function LogOnePerry (|object| msg, |string| type="")
 		.LogOneThing(msg, type, .LogActions)
 
 

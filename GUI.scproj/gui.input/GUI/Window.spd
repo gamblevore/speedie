@@ -28,6 +28,8 @@ class Window (GUIControl)
 	|guicontrol?|						_FocusAttempt
 	|byte|								_FrameNum
 	|uint16|							_FrameNext
+	|date|								_CantSeeFocus
+	|date|								_CantSeeInnerFocus
 	|date|								_LastTimeSeen
 	|byte|								_FlashSelf
 	|bool|								_NeedsResize
@@ -157,6 +159,8 @@ class Window (GUIControl)
 		|| menu = .OpenedMenu // shares innerfocus
 			ifn focus in menu
 				(menu isnt visible) // makes sense?
+
+		._CantSeeInnerFocus = 0
 		.InnerFocus = focus
 		.finishfocus(focus)
 		if focus
@@ -192,6 +196,7 @@ class Window (GUIControl)
 		require (.focus != focus)
 		.setinnerfocus(nil)
 		
+		._CantSeeFocus = 0
 		|| old = .focus
 		.focus = focus
 
@@ -379,14 +384,29 @@ class Window (GUIControl)
 
 	libinternal FixFocus
 		opt norefcounts
-		|| f = .innerfocus
-			ifn (f is Enabled) and f.IsViewable
-				.SetInnerFocus(nil)
-		|| f2 = .focus
-			ifn (f2 is Enabled) and f2.IsViewable
-				.SetFocus(nil)
+		if .FocusNeedRemove(.focus, ._CantSeeFocus)
+			.SetFocus(nil)
+		
+		if .FocusNeedRemove(.innerfocus, ._CantSeeInnerFocus)
+			.SetInnerFocus(nil)
 
 
+	libinternal FocusNeedRemove (|guicontrol| f, |&date| D,  |bool|)
+		if !f or ((f is Enabled) and f.IsViewable)
+			D[] = 0
+			return false
+		
+		|| T = D[]
+		if !T
+			D[] = GUI.DateOfFrame
+			return false
+		
+		if T.ago > 0.5s
+			D[] = 0
+			return true
+		
+		
+		
 	libinternal guicontrol.CanPasteInto (|guicontrol|dest, |guicontrol|)
 		require dest != nil  and  dest != self
 		require dest is editable and enabled

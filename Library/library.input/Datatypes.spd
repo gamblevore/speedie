@@ -941,6 +941,27 @@ datatype MoveCode (byte)
 		AllCodes = 255
 		Edges = 63
 		Center = 63
+	
+	
+	render
+		embedded
+		if self is Right
+			fs <~ "right"
+		if self is Left
+			fs <~ "left"
+		if self is up
+			fs <~ "up"
+		if self is down
+			fs <~ "down"
+		if self is Forward
+			fs <~ "forward"
+		if self is Backward
+			fs <~ "backward"
+		if self is Open
+			fs <~ "open"
+		if self is Close
+			fs <~ "close"			
+			
 
 	function ivec2.MoveCode (|movecode|)
 		|| x = .x

@@ -35,11 +35,11 @@ function PerryIDE.ACTUAL_DEBUG (|file| f, |[string]| args) // can run non-debug 
 	|| out = .DebugAppCallArgsDisplay(F, args)
 	|| str = out.GetResult
 	.ProductOut.Log(str, 256K)
-	.LogOneAction(str)
+	.LogOnePerry(str)
 	out <~ ('\n', 2)
 
 	if .DebugMode isnt cakeMode
-		.LogOneAction("Unix Debug: " + f)
+		.LogOnePerry("Unix Debug: " + f)
 		.RunCompileSub(UnixProcess.spawn(f, args, ProcessMode.OwnGroup))
 		return
 	
