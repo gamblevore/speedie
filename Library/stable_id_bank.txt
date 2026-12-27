@@ -591,7 +591,6 @@ GUI_ctrl_RightClick
 GUI_ctrl_Search
 GUI_ctrl_SetFocus
 GUI_ctrl_Size2
-GUI_ctrl_SizeFractionSet
 GUI_ctrl_SizeSet
 GUI_ctrl_SlideOpen_Constructor
 GUI_ctrl_SyntaxAccess
@@ -605,6 +604,7 @@ GUI_ctrl_TaskGUI_interface_SyntaxCall
 GUI_ctrl_TextSetter
 GUI_ctrl_Touch
 GUI_ctrl_TouchScrollBar
+GUI_ctrl_TransitionSet
 GUI_ctrl_TypedString
 GUI_ctrl_Undo
 GUI_ctrl_WidthSet
@@ -727,7 +727,6 @@ JB_CP_IsAlphaNum
 JB_CP_IsLetter
 JB_CP_IsWhite
 JB_CP_LowerCase
-JB_CP_Render
 JB_CPath_ReadAll
 JB_CharSet_SyntaxAccess
 JB_ClassData_CreateLayerAndUse
