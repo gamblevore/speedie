@@ -58,7 +58,7 @@ These rely on features that aren't made yet, but will be added to speedie.
 
 ## XML / JSON failings
 
-<a name="xml"></a>Try Jeebox. This is an extensible data format. Jeebox is built into Speedie. And you can use jeebox outside of Speedie with libJeebox (a 200KB shared library written in C, auto-transpiled from the exact same source-code. Guaranteed to parse the same way.) Theres a [full comparison against XML/JSON here](xml.md).
+<a name="xml"></a>Try Jeebox. This is an extensible data format. Jeebox is built into Speedie. And you can use jeebox outside of Speedie with libJeebox (a 190KB shared library written in C, auto-transpiled from the exact same source-code. Guaranteed to parse the same way.) Theres a [full comparison against XML/JSON here](xml.md).
 
 
 
