@@ -140,7 +140,6 @@ GUI_Fade_Strength
 GUI_File_CreateEmpty
 GUI_File_LoadQOI
 GUI_GUIKeyRecord_Constructor
-GUI_GUIKeyRecord_IsEaten
 GUI_GridSection_AccessVec
 GUI_GridSection_At
 GUI_GridSection_Constructor
@@ -207,7 +206,6 @@ GUI_Img_resetarea
 GUI_JBV_Constructor
 GUI_JBV_Destructor
 GUI_JBV_KeyDown
-GUI_KM__Collect
 GUI_Key_HeldKey
 GUI_Key_IsAccept
 GUI_Key_IsCMM
@@ -215,7 +213,6 @@ GUI_Key_IsCancel
 GUI_Key_IsCmd
 GUI_Key_IsCtrl
 GUI_Key_IsDelete
-GUI_Key_IsFirstFrame
 GUI_Key_IsModifier
 GUI_Key_IsOption
 GUI_Key_IsScan
@@ -230,7 +227,6 @@ GUI_Key__Ctrl
 GUI_Key__GUI
 GUI_Key__Movement
 GUI_Key__Option
-GUI_Key__PlatCmd
 GUI_Key__Reset
 GUI_Key__Shift
 GUI_LV_Clear
@@ -310,7 +306,6 @@ GUI_Menu_Constructor
 GUI_Menu_Destructor
 GUI_Menu_DoReturn
 GUI_Menu_Draw
-GUI_Menu_IsCmm
 GUI_Menu_IsOpenedMenu
 GUI_Menu_KeyDown
 GUI_Menu_MouseDown
@@ -1808,7 +1803,6 @@ SDL_GetError
 SDL_GetMouseState
 SDL_GetNumTouchFingers
 SDL_GetRendererOutputSize
-SDL_GetScancodeFromKey
 SDL_GetWindowPosition
 SDL_GetWindowSize
 SDL_GetWindowTitle

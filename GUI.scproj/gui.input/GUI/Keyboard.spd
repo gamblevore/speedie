@@ -7,7 +7,7 @@ struct SDL_KeyboardEvent
 	|uint|						Timestamp
 	|SDL_Keysym|				keysym
 	
-	function Key (|keys|)
+	libinternal Key (|keys|)
 		inlined
 		return .keysym.sym
 
@@ -43,7 +43,7 @@ datatype KeyModifier (int)
 		return self & mod
 	
 	module
-		function Collect (|keymodifier|)
+		libinternal Collect (|keymodifier|)
 			rz |= Command*keys.cmd
 			rz |= Control*keys.ctrl
 			rz |= shift*keys.shift
@@ -91,17 +91,17 @@ dataType Keys (int)
 			x = -1
 		return x
 		
-	function IsFirstFrame (|bool|)
+	libinternal IsFirstFrame (|bool|)
 		|| r = .Record
 			return r.date and r is NewlyAdded
 	
 	
-	function Length (|int| Plus,  |float| Limit,  |float|)
-		require Plus
+	function Length (|int| Mul,  |float| Limit,  |float|)
+		require Mul
 		|| i = .record						#require
 		|| D = i.date						#require
 		|| G = gui.DateOfFrame
-		rz = (((1+G)-D)*plus).float
+		rz = (((1+G)-D)*Mul).float
 		if limit and i.State == guikeyrecordinfo.Stable
 			if rz.length > limit
 				i.date = G
@@ -190,11 +190,7 @@ dataType Keys (int)
 				rz = a.date.GuiAgo + 2
 				rz = (rz & (~1)|uint64|) ||| (a is newlyadded)
 		
-		
-		libinternal Date.Trip (assigns:|bool| B, |date|)
-			return (self &~ 1) ||| B
-		
-		
+				
 		function Movement (|vec4| Limiter=vec4(), |vec4|)
 			rz[0] = .KeysVs(d,right,	a,		left,	limiter[0])
 			rz[1] = .KeysVs(space, 0,	LCTRL,	RCTRL,	limiter[1])
@@ -248,7 +244,7 @@ dataType Keys (int)
 				r.State = guiKeyRecordInfo.ToRemove
 		
 		
-		function keys.Scan (|int|)
+		libinternal keys.Scan (|int|)
 			// 512 max
 			cpp_wrapper SDL_GetScancodeFromKey
 
@@ -581,9 +577,9 @@ datatype GUIKeyRecordInfo (byte)
 struct GUIKeyRecord
 	|date|				Date
 	|keys|				Key
-	|GUIKeyRecordInfo|	State
+	|GUIKeyRecordInfo|	State		
 	
-	function IsEaten (|bool|)
+	libinternal IsEaten (|bool|)
 		return self and !.date and .key!=nil
 	
 	inline Clear

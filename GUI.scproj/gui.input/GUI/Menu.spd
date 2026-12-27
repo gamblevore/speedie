@@ -122,7 +122,8 @@ class Menu (ListView)
 			.SelectFirst(ListViewSelectMode.InitialSelection)
 	
 	
-	function IsCmm (|bool|)
+	libinternal IsCmm (|bool|)
+		opt norefcounts
 		|| p = .parent
 		if p isa listview
 			return p.cmm == self // idk really
@@ -151,6 +152,7 @@ class Menu (ListView)
 
 	
 	function DoReturn (|bool|)
+		opt norefcounts
 		|| f = .FirstSelected
 			.UseMenu(f)
 		return true
