@@ -7,7 +7,7 @@ The [README](README.md) file describes many Speedie strengths. But theres anothe
 
 Speedie's features add up and work together, thats why its so small despite so many features.
 
-A lot of people complain C++ / Java / Python, etc. But how many spend time to promote something better, or attempt to switch to something without unnecessary downsides. Well... some do, and I'm one of them.
+A lot of people complain about C++ / Java / Python, etc. But how many spend time to promote something better, or attempt to switch to something without unnecessary downsides. Well... some do, and I'm one of them.
 
 I mean, switching from C++ to python doesn't count. Because you traded speed for ease. Why even complain? Its an endless loop of complaints then. If you complain about something, you should move from something bad to something good. Not from one version of bad to another version of bad. So... Speedie is that '**good**'. Speedie is the good without the bad.
 
