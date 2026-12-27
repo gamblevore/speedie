@@ -2125,6 +2125,7 @@ extern ASM SC__ASMType_WriteASM[5];
 #define kJB__CharSet_LettersUnderScore ((CharSet)57376)
 #define kJB__CharSet_NameMid ((CharSet)61472)
 #define kJB__CharSet_XMLNameMid ((CharSet)61664)
+#define kJB__CharSet_HSpace ((CharSet)16)
 #define kJB__CharSet_White ((CharSet)24)
 #define kJB__CharSet_AfterDot ((CharSet)344)
 #define kJB__CharSet_AfterStatement ((CharSet)1368)

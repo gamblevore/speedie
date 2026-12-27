@@ -27,7 +27,7 @@
 
 extern "C" {
 
-extern JB_StringC* JB_LUB[2380];
+extern JB_StringC* JB_LUB[2372];
 
 extern Object_Behaviour JB_Object_FuncTable_;
 
@@ -7653,7 +7653,7 @@ void JB_Tk__Init() {
 	JB_Tk__TokensChar(JB_LUB[535], H);
 	(JB_Tk__TokenSet(JB_LUB[302], JB_TH_Link(JB_TH_Link(JB_Tk__Handler(kJB__Tk_kFuncAfterNoSpace, ((FP_ParseHandler)(JB_Tk__fFuncCall))), kJB__Tk_kThingSyx, ((FP_ParseHandler)(JB_Tk__fBracket))), kJB__Tk_kOppBra, ((FP_ParseHandler)(JB_Tk__fOppBracket)))));
 	(JB_Tk__TokenSet(JB_LUB[1480], JB_TH_Link(JB_Tk__Handler(kJB__Tk_kFuncAfterNoSpace, ((FP_ParseHandler)(JB_Tk__fAccess))), kJB__Tk_kThingSyx, ((FP_ParseHandler)(JB_Tk__fArray)))));
-	(JB_Tk__TokenSet(JB_LUB[2374], JB_Tk__Handler(kJB__Tk_kThingSyx, ((FP_ParseHandler)(JB_Tk__fMsgList)))));
+	(JB_Tk__TokenSet(JB_LUB[1555], JB_Tk__Handler(kJB__Tk_kThingSyx, ((FP_ParseHandler)(JB_Tk__fMsgList)))));
 	(JB_Tk__TokenSet(JB_LUB[392], JB_TH_Link(JB_Tk__Handler(kJB__Tk_kFuncAfterNoSpace, ((FP_ParseHandler)(JB_Tk__fDot))), kJB__Tk_kThingSyx, ((FP_ParseHandler)(JB_Tk__fSDot)))));
 	(JB_Tk__TokenSet(JB_LUB[477], JB_Tk__Handler(kJB__Tk_kFuncAfterNoSpace, ((FP_ParseHandler)(JB_Tk__fURL)))));
 	(JB_Tk__TokenSet(JB_LUB[2352], JB_TH_Link(JB_TH_Link(JB_Tk__Handler(kJB__Tk_kTemporalBar, ((FP_ParseHandler)(JB_Tk__fDecl))), kJB__Tk_kFuncAfterBar, ((FP_ParseHandler)(JB_Tk__fTypeCast))), kJB__Tk_kThingBar, ((FP_ParseHandler)(JB_Tk__fDecl)))));
@@ -7686,7 +7686,7 @@ void JB_Tk__Init() {
 	(JB_Tk__TokenSet(JB_LUB[1087], JB_TH_Link(JB_Tk__Handler(kJB__Tk_kFuncAfterNormal, ((FP_ParseHandler)(JB_Tk__fBAdjectiveThing))), kJB__Tk_kAdjectiveOp, ((FP_ParseHandler)(JB_Tk__fBAdjectiveOp)))));
 	(JB_Tk__TokenSet(JB_LUB[254], JB_TH_Link(JB_Tk__Handler(kJB__Tk_kTmpOpp, ((FP_ParseHandler)(JB_Tk__fTemporalRel))), kJB__Tk_kTemporalSyxNoBar, ((FP_ParseHandler)(JB_Tk__fTemporalHashThing)))));
 	JB_Tk__TokenzFn(JB_LUB[509], kJB__Tk_kThingSyx, ((FP_ParseHandler)(JB_Tk__fInnerNiceAdj)));
-	JB_Tk__TokenzFn(JB_LUB[2375], kJB__Tk_kThingSyx, ((FP_ParseHandler)(JB_Tk__fYoda)));
+	JB_Tk__TokenzFn(JB_LUB[1934], kJB__Tk_kThingSyx, ((FP_ParseHandler)(JB_Tk__fYoda)));
 	JB_Tk__TokenzFn(JB_LUB[1622], kJB__Tk_kThingSyx, ((FP_ParseHandler)(JB_Tk__fQuoteLang)));
 	JB_Tk__TokenzFn(JB_LUB[1621], kJB__Tk_kThingSyx, ((FP_ParseHandler)(JB_Tk__fQuestion)));
 	JB_Tk__TokenzFn(JB_LUB[1536], kJB__Tk_kThingSyx, ((FP_ParseHandler)(JB_Tk__fAsk)));
@@ -29327,15 +29327,15 @@ void SC_Cpp__C_RenderFloat(Message* Self, FastStringCpp* Fs, SCDecl* D) {
 		return;
 	}
 	if (D->Type->ClsSize_ == 4) {
-		JB_FS_AppendString(Fs, JB_LUB[2377]);
+		JB_FS_AppendString(Fs, JB_LUB[1592]);
 		JB_FS_AppendInt64(Fs, Num);
 	}
 	 else {
-		JB_FS_AppendString(Fs, JB_LUB[2378]);
+		JB_FS_AppendString(Fs, JB_LUB[201]);
 		JB_FS_AppendInt64(Fs, Num);
-		JB_FS_AppendString(Fs, JB_LUB[2379]);
+		JB_FS_AppendString(Fs, JB_LUB[1829]);
 	}
-	JB_FS_AppendString(Fs, JB_LUB[2376]);
+	JB_FS_AppendString(Fs, JB_LUB[1630]);
 	JB_FS_AppendString(Fs, Self->Name);
 	JB_FS_AppendString(Fs, JB_LUB[166]);
 }
@@ -37388,7 +37388,7 @@ void SC_Msg_Clean(Message* Self, bool Erl) {
 			}
 			Syntax F = Curr->Type;
 			if ((F != kJB_SyxBack) and ((F != kJB_SyxStr) and ((F != kJB_SyxSStr) and ((F != kJB_SyxBin) and (F != kJB_SyxHInt))))) {
-				if ((JB_Str_ContainsString(Curr->Name, JB_LUB[2373]))) {
+				if ((JB_Str_ContainsString(Curr->Name, JB_LUB[1916]))) {
 					JB_Msg_Fail(Curr, JB_LUB[1093]);
 					JB_EarlyDecr(_N_f3);
 					JB_EarlyDecr(_afterf2);
@@ -37460,7 +37460,7 @@ void SC_Msg_Clean(Message* Self, bool Erl) {
 				 else if (JB_Msg_SyntaxEquals(Curr, JB_LUB[498], false)) {
 					SC_Msg_BecomeAppend(Curr, JB_LUB[1278]);
 				}
-				 else if (JB_Msg_SyntaxEquals(Curr, JB_LUB[2372], false)) {
+				 else if (JB_Msg_SyntaxEquals(Curr, JB_LUB[1843], false)) {
 					SC_Msg_BecomeAppend(Curr, JB_LUB[1285]);
 				}
 				 else if ((F == kJB_SyxOpp) and SC_Msg_OppExpand(Curr)) {
@@ -41838,7 +41838,7 @@ Message* JB_Msg_Msg(Message* Self, Syntax Fn, JB_String* Name) {
 }
 
 void JB_Msg_Msg__(Message* Self, FastString* Fs) {
-	JB_FS_AppendString(Fs, JB_LUB[2374]);
+	JB_FS_AppendString(Fs, JB_LUB[1555]);
 	JB_String* N = Self->Name;
 	if (JB_Str_Exists(N)) {
 		JB_FS_AppendString(Fs, N);
@@ -41915,7 +41915,7 @@ Message* SC_Msg_MsgFix(Message* Self) {
 	while (N) {
 		Message* N2 = ((Message*)JB_List_NextSib(N));
 		Self = SC_Msg_WrapWith(Self, kJB_SyxRel, JB_LUB[0]);
-		JB_Msg_AppendSyx(Self, kJB_SyxOpp, JB_LUB[2372]);
+		JB_Msg_AppendSyx(Self, kJB_SyxOpp, JB_LUB[1843]);
 		JB_Tree_SyntaxAppend(Self, N);
 		N = SC_Msg_UnBra(N);
 		if (JB_Msg_EqualsSyx(N, kJB_SyxMsg)) {
@@ -43331,7 +43331,7 @@ JB_String* JB_Msg_RenderAST(Message* Self, bool RenderRoot, FastString* Fs_in) {
 		RenderRoot = (!((Self->Type == kJB_SyxArg) and ((((Message*)JB_List_Parent(Self)) == nil) and (!JB_Str_Exists(Self->Name)))));
 	}
 	if (RenderRoot) {
-		JB_FS_AppendString(Fs, JB_LUB[2374]);
+		JB_FS_AppendString(Fs, JB_LUB[1555]);
 		JB_FS_AppendString(Fs, JB_Syx_Name(Self->Type));
 		JB_FS_AppendByte2(Fs, ' ');
 		(++Fs->Indent);
@@ -59902,24 +59902,28 @@ bool SC_Func__Tran_ForSub(SCFunction* Fn, Message* Node, SCNode* Name_space) {
 		JB_EarlyDecr(List);
 		return nil;
 	}
+	if ((JB_Msg_EqualsSyx(List, kJB_SyxArg))) {
+		JB_Msg_Fail(List, nil);
+		JB_EarlyDecr(List);
+		return nil;
+	}
 	int Bad = 0;
 	Message* Index = ((Message*)JB_List_NextSib(List));
 	JB_Incr(Index);
 	Message* Arg = nil;
-	JB_Incr(Arg);
 	if (JB_Msg_EqualsSyx(Index, kJB_SyxArg)) {
-		JB_SetRef(Arg, Index);
+		Arg = Index;
 		JB_SetRef(Index, nil);
 	}
 	 else {
 		if (Index) {
-			JB_SetRef(Arg, ((Message*)JB_List_NextSib(Index)));
+			Arg = ((Message*)JB_List_NextSib(Index));
 		}
 		if (Arg) {
 			Bad = (Bad + (!JB_Msg_Expect(Arg, kJB_SyxArg, nil)));
 		}
 		 else {
-			JB_SetRef(Arg, JB_Msg_Msg(Node, kJB_SyxArg, nil));
+			Arg = JB_Msg_Msg(Node, kJB_SyxArg, nil);
 		}
 	}
 	Message* Value = nil;
@@ -59977,7 +59981,6 @@ bool SC_Func__Tran_ForSub(SCFunction* Fn, Message* Node, SCNode* Name_space) {
 		JB_EarlyDecr(Dcl);
 		JB_EarlyDecr(Iter);
 		JB_EarlyDecr(Value);
-		JB_EarlyDecr(Arg);
 		JB_EarlyDecr(Index);
 		JB_EarlyDecr(List);
 		return nil;
@@ -60042,7 +60045,6 @@ bool SC_Func__Tran_ForSub(SCFunction* Fn, Message* Node, SCNode* Name_space) {
 		JB_EarlyDecr(Dcl);
 		JB_EarlyDecr(Iter);
 		JB_EarlyDecr(Value);
-		JB_EarlyDecr(Arg);
 		JB_EarlyDecr(Index);
 		JB_EarlyDecr(List);
 		return nil;
@@ -60189,7 +60191,6 @@ bool SC_Func__Tran_ForSub(SCFunction* Fn, Message* Node, SCNode* Name_space) {
 		Rz = SC_Func__Tran_While(nil, Node2, P2);
 	}
 	JB_Decr(Index);
-	JB_Decr(Arg);
 	JB_Decr(Value);
 	JB_Decr(Iter);
 	JB_Decr(Node2);
@@ -62053,4 +62054,4 @@ SortComparison SC_Mod__Sorter(SCModule* Self, SCModule* B) {
 
 }
 
-// -4419921366770507129 3596400751170266445
+// 4246919163914211377 4258438447107064343
