@@ -28,8 +28,6 @@ class Window (GUIControl)
 	|guicontrol?|						_FocusAttempt
 	|byte|								_FrameNum
 	|uint16|							_FrameNext
-	|date|								_CantSeeFocus
-	|date|								_CantSeeInnerFocus
 	|date|								_LastTimeSeen
 	|byte|								_FlashSelf
 	|bool|								_NeedsResize
@@ -160,7 +158,6 @@ class Window (GUIControl)
 			ifn focus in menu
 				(menu isnt visible) // makes sense?
 
-		._CantSeeInnerFocus = 0
 		.InnerFocus = focus
 		.finishfocus(focus)
 		if focus
@@ -196,7 +193,6 @@ class Window (GUIControl)
 		require (.focus != focus)
 		.setinnerfocus(nil)
 		
-		._CantSeeFocus = 0
 		|| old = .focus
 		.focus = focus
 
@@ -384,26 +380,18 @@ class Window (GUIControl)
 
 	libinternal FixFocus
 		opt norefcounts
-		if .FocusNeedRemove(.focus, ._CantSeeFocus)
+		if .FocusNeedRemove(.focus)
 			.SetFocus(nil)
 		
-		if .FocusNeedRemove(.innerfocus, ._CantSeeInnerFocus)
+		if .FocusNeedRemove(.innerfocus)
 			.SetInnerFocus(nil)
 
 
-	libinternal FocusNeedRemove (|guicontrol| f, |&date| D,  |bool|)
+	libinternal FocusNeedRemove (|guicontrol| f,  |bool|)
 		if !f or ((f is Enabled) and f.IsViewable)
-			D[] = 0
 			return false
 		
-		|| T = D[]
-		if !T
-			D[] = GUI.DateOfFrame
-			return false
-		
-		if T.ago > 0.5s
-			D[] = 0
-			return true
+		return f._TransitionFraction == 4K // no transition, so it must be the final value.
 		
 		
 		

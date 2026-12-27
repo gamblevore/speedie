@@ -290,12 +290,12 @@ dataType Keys (CodePoint)
 			return .FindTwoModifiers(lctrl, rctrl)
 
 
-		inline PlatCmd (|bool|)	// same as Cmd, except that we DON'T check for control on OSX here
-			target OSX				// .PlatCmd is for when we want two separate inputs (control/cmd)
-				return .gui			// .Cmd is for when we want to merge control and cmd on OSX.
+		inline PlatCmd (|bool|)			// .PlatCmd is for when we want two separate inputs (control/cmd)
+			target OSX
+				return .gui
 			return .ctrl
 
-		function Cmd (|bool|)
+		function Cmd (|bool|)			// .Cmd is for when we want to merge control and cmd on OSX.
 			target osx
 				return .gui or .ctrl
 			  else

@@ -67,7 +67,7 @@ struct SDL_WindowEvent
 struct SDL_TextEditingEvent	
 	linkage:wrapper
 	|uint|			type								// SDL_TEXTEDITING
-	|uint|			timestamp							// In milliseconds, populated using SDL_GetTicks()
+	|uint|			timestamp
 	|uint|			windowID							// The window with keyboard focus, if any
 	|int8[32]|		text								// The editing text
 	|uint|			start								// The start cursor of selected editing text
@@ -176,7 +176,7 @@ struct SDL_MultiGestureEvent
 		wrapper
 		cpp_part MGE
 	|Uint|		type
-	|Uint|		timestamp		/**< In milliseconds, populated using SDL_GetTicks() */
+	|Uint|		timestamp
 	|uint64|	touchId			/**< The touch device id */
 	|float|		dTheta
 	|float|		dDist
@@ -211,7 +211,7 @@ struct SDL_DropEvent
 		wrapper
 		cpp_part Drop
 	|Uint|		type
-	|Uint|		timestamp			/**< In milliseconds, populated using SDL_GetTicks() */
+	|Uint|		timestamp
 	|cstring|	file				/**< Should be freed with SDL_free(), NULL on begin/complete */
 	|Uint|		windowID			/**< The window that was dropped on, if any */
 

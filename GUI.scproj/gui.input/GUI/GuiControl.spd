@@ -266,7 +266,7 @@ class GUIControl (list)
 //// SCROLL END ////
 
 
-	function SizeFraction (assigns:|float|)
+	function Transition (assigns:|float|)
 		|| t = (value.clamp * 4.0K)|int|
 		if ._TransitionFraction != t
 			._TransitionFraction = t
@@ -278,6 +278,7 @@ class GUIControl (list)
 			rz = 1
 		if self & Positive
 			rz |= 2
+	
 	
 	libinternal Transition (|int| Value, |int| Field, |movecode| Matching, |int|)
 		if matching.field == field
@@ -629,7 +630,7 @@ class GUIControl (list)
 			(.upon is visible) = !hide
 			if .dir is close
 				progress = 1.0 - progress
-			.upon.SizeFraction() = progress
+			.upon.Transition = progress
 
 	
 	inline LineHeight (|int|)
