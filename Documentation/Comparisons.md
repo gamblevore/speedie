@@ -261,49 +261,23 @@ Heres the same in speedie:
 
     function ReadFileExample (|string| path, |StringThatWasReadSafely|)
         || f = path.file
-        return f.ReadAll(File.ExpectExists)
-        // File.ExpectExists is a constant, making missing files create errors.
-        // If we removed this param and left it as its default,
-        // upon calling f.Readall, any missing file is ignored and returns ""
+        return f.ReadAll
     
     main
         || f = ReadFileExample("file.txt")
             printline f
 
 
-Its a little different, because Speedie's inbuilt file functions already test for problems, and then reports the errors.
+OK so basically... a lot of the expected behaviour is already built in. Thats good in itself but the real point is about the error handling.
 
-Also, we pass `File.ExpectExists` (an integer constant containing bit-flags) to tell Speedie to create an error if the file does not. This might seem wierd, but think about it this way:
+Theres no exceptions or error-returns. We detect errors with the implicit check on `StringThatWasReadSafely.SyntaxCast (|bool|)`. In this case `file.readall` returns a `StringThatWasReadSafely` which is a just any old string, but evaluates to `false` if an error occured during read, otherwise `true` even if the length is `0`.
 
-Often you do not care about if the file exist or not. if it doesn't, you often want to just read an empty string. So that is Speedie's default behaviour.
-    
-Now this entirely depends on what you are doing. For some programs it is almost always that a missing file is bad. For other programs, it is almost always that a missing file is OK. Now, in my personal experience, its always been that "missing file is usually OK". For example, lets say that I am trying to read a necessary font-file, you can do something like:
-    
-    function NeedFontBadly (|file| f, |stringthatwasreadsafely|)
-        if f.mustexist
-            return f.readall
-        
-Or this:
+I got the name of this type, by the glorious Roblox game "Find The Markers", which has a hidden factory called "FactoryThatWillBeGoodForTheEconomy". It was mostly just a big boxy building, but the name kinda... stuck with me. If someone can make a popular roblox game with a "FactoryThatWillBeGoodForTheEconomy" why cant I make a `StringThatWasReadSafely`? So I did :3
 
-    function GetSettingsFile (|message|)
-        || f = path.file
-        || s = f.readall
-        if s != ""
-            return s.parse
-        
-So the second person, does not care if the file is empty or missing. This might be OK!<small> _̣̣̟̞̤̐̄͝͡D̔ͩ̈́̓̏̄͗ͦ҉̧̣̹͔͉͇͝pͬͨ̄̊҉̴̩̜͇͈̕e͎̞̣̻̜̖̩͈͙̱̓ͪͭ̐ͥͪ͋̎͑̑̂̀̀ń̑͊̔ͨ̒ͪͨ̐͘͟͏̲̣̳̯̣̟̹̜̮͎ͅḑ̴̯̻͙̼̀̑̒ͫ̿̕i̸̭͉̯̱͎͕̬͓̳̇́͗̿ͥͮ̓͘n̷̩̪̣̙̼͔̫̞ͫͤ̄̋̿ͦͧ̃͢ǧ̤͎̈́̊̄͟ͅ ̵͉̺͔͙͋̿̈́̓͑o̖̳̳̎̽̐ͣ͡͡ͅn̡̝̞̉̂̀̏͆̿ ̱̦͑͊̀̄̕͡ͅͅw̢͖͙̩̠ͤ̃ͣ̅̈́͟a̶ͣ̎̿̔̅̎͊̀͜͏̭̬͙̞͕͕̖͈̦t̸̥͎̪̩̱͉ͫ̈ͤ͒͘ ̍̅̿̈ͬ͏͓̯͇u̧̠̬̩͎̿ͬ ̡͓͚̭̳͗ͪͪd͔̯͚̟ͬ̍̓͢o̫͉̩̼̤̫̳̖̩͖͐́̐̏͂́̀̚͡ͅȋ̶̠̳͈̩̦͓̒̉̒̌ͩ͜n̸̰̙͕̦̝̱̻̮̻̙̭ͩ̆̌̔͗́!̖̭͓ͥ́͌͡͝ͅ ͕̻̗͎̔ͩ̌͢_
-</small>
-    
+Regardless the point is clear, the code is far less. Error handling is simpler. If you don't like this example, just look at [Errors.md](Errors.md) for better ones.
 
-...
+---
 
-So anyways... the Go example (way above) cos it's simplier, unfortunately just errors out, if ur file missin. This is often not the right answer, as often you do not care if the file exists, lets say reading a settings file. You'd be happy to get an empty string. But the Go example above doesn't do that. So we add an extra param to replicate the less desirable behaviour in Go's simple example.
-
-Now, just assume, we want usual behaviour, so missing files are OK. So... just do it in one function call.
-
-    || MyString = my_path.ReadFile
-    printline MyString
-
-As a bonus, Speedie reads files 6x faster than idiomatic C++ file-reading functions. Sure you can use boosted fast-file reading C++ libs. But... when 100,000 different software companies each use their own speed-boosted routines... and you are hired to work in them one after another... C++ gets old fast. Its nice to just have something fast right off.
+Also... Speedie reads files 6x faster than idiomatic C++ file-reading functions. Sure you can use boosted fast-file reading C++ libs. But... when 100,000 different software companies each use their own speed-boosted routines... and you are hired to work in them one after another... C++ gets old fast. Its nice to just have something fast right off.
 
 
