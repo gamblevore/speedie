@@ -799,8 +799,8 @@ class TextView (GUIControl)
 				return .TryTab
 			if key iscmd keys.SLASH:	return .CommentSlash(false)
 			if key iscmd keys.Num8:		return .CommentSlash(true)
-			if key is delete:			return .DeleteKey(keys.shift)
-			if key is ForwardDELETE:	return .DeleteKey(!keys.shift)
+			if key is delete:			return .DeleteKey(false)
+			if key is ForwardDELETE:	return .DeleteKey(true)
 			if (key iscmd keys.x) or (key is cut)
 				return .DoCut
 			if (key iscmd keys.z) or (key is undo or again)
@@ -1534,7 +1534,7 @@ class TextView (GUIControl)
 
 
 	libinternal DeleteKey (|bool| fwd, |bool|)
-		|| d = fwd.dir
+		|| d = (fwd!=keys.shift).dir
 		if !.deletekeysub(d)
 			beep
 		GUI.cursorshown = false

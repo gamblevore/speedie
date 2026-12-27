@@ -327,7 +327,7 @@ extend_module keys
 	constants
 		|keys|
 		ESCAPE = '\1B'
-		ForwardDELETE = '\b1'
+		ForwardDELETE = '\7f'
 		DELETE = '\08'
 		RETURN = '\r'
 		TAB = '\t'
