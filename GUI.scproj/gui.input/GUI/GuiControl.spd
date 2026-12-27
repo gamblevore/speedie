@@ -132,7 +132,7 @@ class GUIControl (list)
 	setter Size (|ivec2|)
 		cpp_part Size2
 		.lastrect = value.rect
-		.size = .lastrect.layout
+		.size = .lastrect.GUILayout
 
 	function Size (|ivec2|)
 		inlined

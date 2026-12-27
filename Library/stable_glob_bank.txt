@@ -105,6 +105,7 @@ JB__Syx_Types
 GUI__SystemCursor__Empty
 GUI__Sch_DefaultColors
 GUI__Doc_Cache_
+GUI__Doc_JeeboxType
 GUI__Img_CurlieQue_
 GUI__SpaceTree_Holders
 JB__Err_BackupErrorSource

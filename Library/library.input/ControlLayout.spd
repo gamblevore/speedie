@@ -50,16 +50,17 @@ datatype ControlRect (ivec4)
 		self[i] = (self[i]&15) + (value <<4)
 		return self|controlrect|
 
-		
-	render
-		opt norefcounts
-		self[0]|controlpoint|.AppendInto(fs)
-		fs <~ " to "
-		self[2]|controlpoint|.AppendInto(fs)
-		fs <~ " by "
-		self[1]|controlpoint|.AppendInto(fs)
-		fs <~ " to "
-		self[3]|controlpoint|.AppendInto(fs)
+	
+	target debug
+		render
+			opt norefcounts
+			self[0]|controlpoint|.AppendInto(fs)
+			fs <~ " to "
+			self[2]|controlpoint|.AppendInto(fs)
+			fs <~ " by "
+			self[1]|controlpoint|.AppendInto(fs)
+			fs <~ " to "
+			self[3]|controlpoint|.AppendInto(fs)
 
 
 
@@ -132,32 +133,34 @@ datatype ControlPoint (int)
 			return the~bottom to self
 		if self is high
 			return self to the~top
+	
 	function Layout (|int| value, |ControlPoint|)
 		inlined
 		return (self|int| ||| value<<4)|controlpoint|
 	
-	function AppendInto (|faststring| fs)
-		fs <~ .length
-		fs <~ "~"
-		
-		|| type = self|int| & 15
-		|| type1 = type &~ 1
-		if low|int| == type1
-			fs <~ "low"
-		  elseif high|int| == type1
-			fs <~ "high"
-		  elseif before|int| == type1
-			fs <~ "before"
-		  elseif after|int| == type1
-			fs <~ "after"
-		  elseif centered|int| == type
-			fs <~ "centered"
-//		  elseif percent|int| == type
-//			fs <~ "percent"
-		  elseif length|int| == type
-			fs <~ "length"
-		  else
-			fs <~ type
+	target debug
+		function AppendInto (|faststring| fs)
+			fs <~ .length
+			fs <~ "~"
+			
+			|| type = self|int| & 15
+			|| type1 = type &~ 1
+			if low|int| == type1
+				fs <~ "low"
+			  elseif high|int| == type1
+				fs <~ "high"
+			  elseif before|int| == type1
+				fs <~ "before"
+			  elseif after|int| == type1
+				fs <~ "after"
+			  elseif centered|int| == type
+				fs <~ "centered"
+	//		  elseif percent|int| == type
+	//			fs <~ "percent"
+			  elseif length|int| == type
+				fs <~ "length"
+			  else
+				fs <~ type
 		
 	constants
 		|ControlPoint|
@@ -180,18 +183,10 @@ datatype ControlClipMode (byte)
 		inlined
 		return (self & b) == b
 
-
-function movecode.Corner (|int| W, |int| H, |ControlRect|)
-	disabled
-	|| X1 = ((self is right)<<1)|ControlPoint|
-	|| Y1 = ((self is up)<<1)|ControlPoint|
-
-	// it needs to be "Back" or "for" depending on what we are doing.
-	// annoying. How to simplify? Like can we remove "operator for"?
-	return (X1 back W) by (Y1 back H)
 	
 	
-inline ivec4.Layout (|ControlRect|)
+libinternal ivec4.GUILayout (|ControlRect|)
+	inlined
 	return (self<<4)|ControlRect|
 
 function int.OperatorBy (|int| h, |controlrect|)
@@ -206,5 +201,3 @@ autogen int.MiddleLayout (|controlline|)
 autogen int.InsideLayout (|controlline|)
 	return the~left+self to the~right-self
 
-function ivec2.Layout (|controlrect|)
-	return .x~wide by .y~high

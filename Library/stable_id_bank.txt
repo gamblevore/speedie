@@ -47,7 +47,6 @@ GUI_Btn_SelectedSet
 GUI_Btn_SubMenu
 GUI_Btn_TrimWidth
 GUI_Btn_XOfItem
-GUI_CL4_CalculateSize
 GUI_CaP_Constructor
 GUI_CaP_DeRef
 GUI_CaP_Destructor
@@ -726,11 +725,9 @@ JB_Array_Value
 JB_Array_ValueSet
 JB_Array_Wipe
 JB_Array_join
-JB_CL1_AppendInto
 JB_CL1_Expand
 JB_CL2_By
 JB_CL4_LengthSet
-JB_CL4_Render
 JB_CP_IsAlphaNum
 JB_CP_IsLetter
 JB_CP_IsWhite
@@ -745,8 +742,6 @@ JB_Class_MemoryUsed
 JB_CompFreeNow
 JB_Constants__TestJB
 JB_CrashTracer
-JB_DDA_Caster_Constructor
-JB_DDA_Caster_Next
 JB_Date_Ago
 JB_Date_Cycle
 JB_Date_Fired
@@ -1191,11 +1186,8 @@ JB_Rec__NewErrorSub
 JB_RefCount
 JB_RetroFloat_Constructor
 JB_RetroFloat_SyntaxAccess
-JB_Rg_By
 JB_Rg_Contains1
-JB_Rg_Contains2
 JB_Rg_LimitTo
-JB_Rg_OperatorDtd
 JB_Rg_OperatorOverlaps
 JB_Rg_Resolve
 JB_Rg_Shrink
@@ -1322,6 +1314,7 @@ JB_Str_InStr
 JB_Str_InputStream
 JB_Str_Insert
 JB_Str_IsASCII
+JB_Str_IsAny
 JB_Str_IsBinary
 JB_Str_IsCompressed
 JB_Str_IsFileLike
@@ -1622,14 +1615,10 @@ JB_int_SyntaxAccessSet
 JB_int_SyntaxCall
 JB_int_Wrap
 JB_ivec2_Abs
-JB_ivec2_Clip
-JB_ivec2_Clip2
 JB_ivec2_Contains
 JB_ivec2_Dot
 JB_ivec2_Equals2
-JB_ivec2_Hash
 JB_ivec2_Inside
-JB_ivec2_Layout
 JB_ivec2_LengthSq
 JB_ivec2_Max1
 JB_ivec2_Max2
@@ -1641,8 +1630,6 @@ JB_ivec2_OperatorInrange
 JB_ivec2_OperatorMin
 JB_ivec2_OperatorMinus0
 JB_ivec2_OperatorMul
-JB_ivec2_OperatorSign
-JB_ivec2_RayCast
 JB_ivec2_Render
 JB_ivec2_SyntaxCall
 JB_ivec2_SyntaxCompare
@@ -1653,13 +1640,10 @@ JB_ivec3_SyntaxEquals
 JB_ivec3_Vec3
 JB_ivec4_Area
 JB_ivec4_Aspect
-JB_ivec4_Bound
-JB_ivec4_BoundClip
 JB_ivec4_Center
 JB_ivec4_Clamp
 JB_ivec4_Clip
 JB_ivec4_ContainsIvec2
-JB_ivec4_Dim
 JB_ivec4_HeightSet
 JB_ivec4_Horz
 JB_ivec4_HorzSet

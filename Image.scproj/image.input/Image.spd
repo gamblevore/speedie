@@ -193,11 +193,12 @@ class Image (memory)
 		|| S = .size
 		rz = .pixels
 		ifn p inrange s
-			p = p.clip(s-(1,1))
+			p.x = p.x.clamp(s.x-1)
+			p.y = p.y.clamp(s.y-1)
 		p.y = s.y - (1 + p.y) // invert
 		rz += (p fma s.x)
 
-		
+			
 	syntax access (|int| x, |int| y, |&imagePixel|)
 		cpp_part AtXYInt
 		inlined

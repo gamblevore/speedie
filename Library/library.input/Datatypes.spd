@@ -170,14 +170,8 @@ datatype Ind (int) // an INDex. And an INT.
 		
 	operator bitand (|int| x, |int|)
 		// we need this, or else (i&1) will be tested >= 0 rather than != 0
-		inlined 
+		inlined
 		return self|int| & x
-//	operator bitor (|int| x, |int|) // might need these too. not sure.
-//		inlined
-//		return self|int|	||| x
-//	operator xor (|int| x, |int|)
-//		inlined
-//		return self|int| ^ x
 
 
 struct RetroFloat
@@ -260,7 +254,7 @@ datatype uint
 		cpp_wrapper JB_uint_hash
 	
 	function Unhash (|uint|)
-		cpp_wrapper JB_uint_unhash 
+		cpp_wrapper JB_uint_unhash
 	
 	function SwapEndian (|uint|)
 		cpp_wrapper (__builtin_bswap32)
@@ -268,7 +262,7 @@ datatype uint
 
 	operator max (|uint| other, |uint|)
 		asm uclm(dest, p1, p2, p1, 1)
-		if (self > other) { return self }
+		if self > other: return self
 		return other
 	
 	operator Min (|uint| other, |uint|)
@@ -407,7 +401,7 @@ datatype float
 	function SinCos (|vec2|)
 		|float| a
 		|float| b
-		self*=2
+		self *= 2
 		.__sincospi(a, b)
 		return (a, b)
 		
@@ -632,7 +626,7 @@ datatype f64
 		cpp_class double
 		cpp_part dbl
 	
-	default 0.0
+	default 0.0d
 	
 	function AsInt (|int64|)
 		cpp_wrapper
@@ -858,11 +852,11 @@ datatype MaybeBool (byte) // could just put these on int? do we need a whole new
 	linkage
 		numeric false
 	constants
-		|maybebool| 
+		|maybebool|
 		True = 1
 		False = 0
-		MaybeFalse = 8 // unknown but will default to false
-		MaybeTrue = 9  // unknown but will default to true
+		MaybeFalse = 8		// unknown but will default to false
+		MaybeTrue = 9		// unknown but will default to true
 		
 	default 8|MaybeBool|
 	inline Default (|bool|)
@@ -968,6 +962,6 @@ datatype MoveCode (byte)
 		if !same
 			|| m = 0b01010101
 			|| m2 = m << 1
-			return ((self & m) << 1) ||| ((self & m2) >> 1)
+			self = ((self & m) << 1) ||| ((self & m2) >> 1)
 		return self
 

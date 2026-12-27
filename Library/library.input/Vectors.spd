@@ -2,30 +2,12 @@
 
 datatype ivec4
 	function Clip (|ivec4| R, |ivec4|)
-		r.x  = r.x  max .x
-		r.y  = r.y  max .y
+		r.x1 = r.x1 max .x1
+		r.y1 = r.y1 max .y1
 		r.x2 = r.x2 min .x2
 		r.y2 = r.y2 min .y2
 		return R
-		
-	function BoundClip (|ivec4| bn, |ivec4|)
-		return .bound(bn).clip(bn)
-
-	function Bound (|ivec4| bn, |ivec4|)
-		rz = self
-		if rz.x < bn.x
-			rz.x = bn.x
-			rz.x2 = bn.x + .width
-		  elseif .x2 > bn.x2
-			rz.x2 = bn.x2
-			rz.x = bn.x2 - .width
-		if rz.y < bn.y
-			rz.y = bn.y
-			rz.y2 = bn.y + .height
-		  elseif .y2 > bn.y2
-			rz.y2 = bn.y2
-			rz.y = bn.y2 - .height
-		
+			
 	function Vec4 (|vec4|)
 		// should be an intrinsic...
 		return (.x|float|, .y|float|, .z|float|, .w|float|)
@@ -106,8 +88,6 @@ datatype ivec4
 		rz.y = (.y2 + .y)
 		rz >>= 1
 	
-	
-	
 	inline H (|ivec2|)
 		return .x1x2
 	
@@ -126,7 +106,7 @@ datatype ivec4
 	function Vert (|bool|d=false, |intrange|)
 		return .dim(1-d|int|)
 	
-	function Dim (|int|d, |intrange|)
+	libinternal Dim (|int| d, |intrange|)
 		return self[d] to self[d+2]
 		
 	function Horz (assigns:|ivec2|r, |ivec4|)
@@ -307,7 +287,7 @@ datatype vec3
 		.w = 0
 		return self|vec4| • self|vec4|
 
-	operator mul (|float| x, |vec3|)
+	operator Mul (|float| x, |vec3|)
 		cpp_part MulF
 		inlined
 		return (x,x,x)*self
@@ -390,33 +370,20 @@ datatype ivec3
 
 
 
-
-// mousetest
 datatype IntRange (ivec2)
 	linkage
 		cpp_part Rg
-	
-	operator Inside (|ivec4| R, |bool|)
-		inlined
-		return R.Contains(.x, .y)
 
 	operator overlaps (|intrange| r, |bool|)
 		return r.x1 < .x2 and r.x2 > .x1
-	
-	function By (|intrange| r, |ivec4|)
-		return (.x, r.x, .y, r.y)
 
 	operator ± (|int|i, |intrange|)
 		cpp_part Shrink
 		return (.x+i, .x2-i)
-	
-	operator dtd  (|intrange| R, |bool|)
-		if (r.x2 <= .x) or (r.x >= .x2)
-			return false
-		return true
-		
+			
 	function Resolve (|intrange|)
 		return (.min, .max)
+	
 	function LimitTo (|int| i, |ivec2|)
 		if (.x  < 0):		.x  = 0
 		if (.x2 < 0):		.x2 = 0
@@ -427,10 +394,6 @@ datatype IntRange (ivec2)
 	operator Contains (|int| i, |bool|)
 		cpp_part Contains1
 		return (i >= .x) and (i < .x2)
-	
-	operator Contains (|ivec2| i, |bool|)
-		cpp_part Contains2
-		return self contains i.x and i.x2
 
 	iterator
 		|| _End = .x2
@@ -448,9 +411,6 @@ datatype ivec2
 
 	function LengthSq (|float|)
 		return (.x * .x)|float| + (.y * .y)|float|
-
-	function Hash (|ivec2|)
-		return (.x.hash, .y.hash)
 		
 	inline Width (|int|)
 		return .x2 - .x
@@ -461,9 +421,6 @@ datatype ivec2
 	inline Min (|int|)
 		return .x1 min .x2
 	
-	operator Sign (|ivec2| C, |ivec2|)
-		return (.x.copysign(c.x), .y.copysign(c.y))
-
 	syntax Compare (|float| Other, |int|)
 		|| LSq = .lengthsq
 		|| Osq = other*other
@@ -475,19 +432,8 @@ datatype ivec2
 	inline syntaxcast (|intrange|)
 		return self|intrange|
 
-	inline Grow (|ivec2|g, |ivec4|)
+	inline Grow (|ivec2| g, |ivec4|)
 		return (self-g, self+g)
-		
-	function Clip (|int| p, |int|)
-		if p < .x
-			return .x
-		return p min .x2
-		
-	function Clip (|ivec2| p, |ivec2|)
-		cpp_part Clip2
-		p.x = .x.clamp(p.x)
-		p.y = .y.clamp(p.y)
-		return p
 			
 	operator contains (|int| x, |bool|)
 		return (x >= .x1) and (x <= .x2)
@@ -840,6 +786,8 @@ struct DDA_Caster
 	|int|		i
 	|vec2|		Curr
 	|vec2|		Add
+	linkage
+		embedded
 
 // Not sure this matches up with the mathematical line?
 // Worry about the fine-details later? A ray is rarely casted for a pixel to pixel.
@@ -852,8 +800,12 @@ struct DDA_Caster
 
 // I could also use this for drawing line in the GUI
 // perhaps add some Anti-aliasing too?
+	libinternal ivec2.CopySign (|ivec2| C, |ivec2|)
+		return (.x.copysign(c.x), .y.copysign(c.y))
+
 
 	function ivec2.RayCast (|DDA_Caster|)
+		embedded
 		rz.goal = self
 		|| A = .vec2.abs					// Using fixed math would be faster AND more reliable!
 		|| Vy = (a.y+1.0) / (a.x+1.0)		// no rounding errors or at least predictable ones.
@@ -874,7 +826,7 @@ struct DDA_Caster
 			|| C2 = C.iVec2
 			if C2 != p
 				.Curr = c
-				c2 = c2 sign g
+				c2 = c2.CopySign(g)
 				if c2 == g
 					.Steps = 0 // finish
 				.i = i

@@ -33,4 +33,6 @@ main
 	demo().RunAsMain(5)
 
 
+function ivec2.Hash (|ivec2|)
+	return (.x.hash, .y.hash)
 

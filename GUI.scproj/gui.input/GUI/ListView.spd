@@ -1320,7 +1320,7 @@ class ListView (GUIControl) {
 		|| cell = inl.cell									#require
 		|| cb = .CellBounds(cell)
 			if (cb.y2 <= .height+1) and (cb.y1 >= -1)
-				inl.editor!.size = cb.layout
+				inl.editor!.size = cb.GUILayout
 				return
 		inl.FinishAndClear
 

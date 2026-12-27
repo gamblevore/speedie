@@ -259,7 +259,7 @@ libinternal string.WrapSub (|int| MaxWidth, |bool| IsInline, |int| p, |int|)
 
 
 libinternal String.TabsToSpacesSub (|faststring| fs)
-	|| i = 0 
+	|| i = 0
 	for (c in self)
 		if c == '\t'
 			|| remain = 4 - (i mod 4)

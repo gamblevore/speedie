@@ -126,7 +126,7 @@ class ConfirmationDialog (Window)
 		|| actual = desired max (200, 100)
 		actual = actual min (450, 550)
 		actual = actual min (GUI.Screensize.x2y2 - 8)
-		.size = actual.layout
+		.size = actual.x~wide by actual.y~high
 
 
 	function SetResponse (|string| response)
