@@ -141,7 +141,7 @@ extend PerryIDE
 		  elseif !errsvis
 			.view(.viewerrors)
 			.say(.namestr(" failed. Could not compile"))
-		.LoadErrors(RealErrors, realerrors)
+		.LoadErrors(realerrors, realerrors)
 		.showstats
 
 	

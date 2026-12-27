@@ -285,25 +285,24 @@ dataType Keys (int)
 			return .FindTwoModifiers(lctrl, rctrl)
 
 
+		inline PlatCmd (|bool|)	// same as Cmd, except that we DON'T check for control on OSX here
+			target OSX				// .PlatCmd is for when we want two separate inputs (control/cmd)
+				return .gui			// .Cmd is for when we want to merge control and cmd on OSX.
+			return .ctrl
+
 		function Cmd (|bool|)
 			target osx
-				if .gui
-					return true
-			return .ctrl
-		
+				return .gui or .ctrl
+			  else
+				return .ctrl
 		
 		function GUI (|bool|)
 			return .FindTwoModifiers(lgui, rgui)
 
 
-		function PlatCmd (|bool| Yes=true,|bool|)
-			|| OSX = true
-			target !osx
-				OSX = false
-			if OSX==yes
-				return .gui
-			return .ctrl
-
+		inline MacCtrl (|bool|)
+			target osx
+				return .ctrl
 
 		function Shift (|bool|)
 			return .FindTwoModifiers(lshift, rshift)

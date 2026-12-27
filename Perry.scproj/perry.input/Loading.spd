@@ -36,7 +36,7 @@ extend PerryIDE
 		return ide
 
 		
-	function LoadErrors (|bool| jump, |bool| actual_compile)
+	function LoadErrors (|bool| Jump, |bool| actual_compile)
 		opt norefcounts
 		|| txt = .EditMe
 		|| doc = txt.document
@@ -67,11 +67,14 @@ extend PerryIDE
 				.filelist.ErrorAt(err)
 				
 		if jumpto
-			txt.showandselect(jumpto.position)
+			txt.ShowAndSelect(jumpto.position)
 		  elseif jump and actual_compile
 			if .DuringMsgFB
 				.DuringMsgFB = false
-				lst.select(src.first)
+				|| f = src.first
+				if f isa Error
+					if f.Path ~= path
+						lst.select(f)
 		(self is broken) = ActualErrors > 0
 		.RelistStartupErrors
 		.CommsLogList.listsource.trim(144)

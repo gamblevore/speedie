@@ -3,10 +3,9 @@
 							/// Get perry ASMing ///
 
 * run-args still buggered (flips out sometimes especially after running)
-* abcDefg // control arrow keyboard movement not great
 * still getting keyboard bug on run program in perry then quit program
-* Saving and getting an error shouldn't jump to the error
 * cant pause after run from button.
+
 * should be able to add ints to vectors, if we can do it to floats.
 * return MainImage.run fails // using (mainimage).run
 
@@ -35,6 +34,9 @@
 	6) undo
 	// buggered!
 * Perhaps case-sensitivity bitching is... unnecessary. Or could be optional.
+
+
+
 
 ...
 

@@ -420,8 +420,10 @@ function EditMeSelChange (GUITextSelectEvent)
 	require !TextWasAltered and i.feedback.CommsOpen
 	|| e = self|textview|
 	|| s = e.Selection
-	if s.width
-		e.PerryTryAutoComplete(s.x2, "autocomplete_sel", PerryAutoCompleteReason.sel)
+	
+	if !s.width				// remove this? might be annoying interuption
+		if !i.OpenedMenu	// it already interupted menus... what else?
+			e.PerryTryAutoComplete(s.x2, "autocomplete_sel", PerryAutoCompleteReason.sel)
 
 
 function EditMeSelError (GUITextLineEvent)

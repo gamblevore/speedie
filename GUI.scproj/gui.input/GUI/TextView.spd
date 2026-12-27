@@ -82,7 +82,6 @@ class TextView (GUIControl)
 		opt norefcounts
 		|| v = ._viewing
 		if !v and self is editable
-			//if self == "name"
 			v = document("", 0)
 			._Viewing = v
 			// circular ref... could cause leaks.
@@ -468,33 +467,36 @@ class TextView (GUIControl)
 			._ErrorDelayer = nil
 	
 	
-	libinternal ControlMove (|ind| Pos, |int| Dir, |ind| X, |ind|)
+	libinternal string._ControlMove (|int| i, |charset|)
+		|| Cs = self[i].CharSet
+		if cs is underscore
+			cs = CharSet.lowercase
+		return cs
+
+
+	libinternal ControlMove (|ind| Pos, |int| Dir, |ind| Limit, |ind|)
 		opt norefcounts
 		|| s = .text
-		|| shift = (dir==1)-1
-		|| G = s.TVCharSet(pos+shift)
-		if  g isnt LettersOnly
+		|| OrigPos = Pos
+		if dir < 0
+			pos--
+
+		|| OG = s._ControlMove(pos)
+		if  og isnt LettersOnly
 			return pos
-		
-		if  (dir == 1)
-			while
-				if pos >= x
-					return pos
-				|| g2 = s.TVCharSet(pos+shift)
-				if g2 != g
-					g = g2
-					exit
-				pos++
 				
-		while  (x != pos)									// move pos
-			|| ng = s.TVCharSet(pos+shift)
-			if ng!=G
-				if (dir == -1) and (G is lowercase) and (ng is uppercase)
+		while
+			pos += dir
+			loop (pos != Limit) and (pos >= 0 and pos < s.length)
+			|| ng = s._ControlMove(pos)
+
+			if ng != OG
+				if (dir > 0) and (OG is Uppercase) and (ng is lowercase)
+					if pos == OrigPos + 1
+						og = CharSet.LowerCase
+						continue
 					pos--
 				return pos
-			pos += dir
-			if pos <= 0 or pos >= s.length
-				exit
 		
 		return pos
 
@@ -502,17 +504,10 @@ class TextView (GUIControl)
 	libinternal WordMove (|ind| pos, |int| dir, |ind|)
 		opt norefcounts
 		rz = .WordMoveSub(pos, dir, true)
-		if (rz != pos) and keys.platcmd(false)
+		if (rz != pos) and keys.MacCtrl
 			|| pos2 = .ControlMove(pos, dir, rz)
 			if pos2 != pos
 				return pos2
-
-
-	libinternal string.TVCharSet (|int| i, |charset|) // replace this with charset.spd?
-		|| Cs = self[i].CharSet
-		if cs is underscore
-			cs = CharSet.lowercase
-		return cs
 
 
 	libinternal @textview.ContainerOpposite (|byte| ToFind, |int| Dir,  |byte|)
@@ -547,25 +542,27 @@ class TextView (GUIControl)
 
 		|| After = (dir<0)(0,s.Length)
 		|| FindCS = ToFind.charset
-		if (FindCS is LettersUnderScore or Numbers) and !keys.platcmd(false)
-			FindCS = CharSet.LettersUnderScore + CharSet.Numbers
-
 		if FindCS is White
 			|| Found = s.find(~CharSet.hspace, Pos, After)
 				return Found - Adjust
+			return (dir > 0)(after, 0)
 
-		  else
-			|| Opp = ContainerOpposite(ToFind, Dir * ExpandContainers)
-				pos += dir
-				|| SecondCS = s[pos + Adjust].charset			// ((abc)) (<abc>)
-				if SecondCS == FindCS							// undo our attempt
-					pos -= dir
-				FindCS = SecondCS
-		
-			|| Found = s.find(~FindCS, Pos, After)
-				if Opp and Opp == s[Found]
-					found += dir
-				return Found - Adjust
+		if FindCS is LettersUnderScore or Numbers
+			FindCS = CharSet.LettersUnderScore
+			if !keys.macctrl
+				FindCS += CharSet.Numbers
+
+		|| Opp = ContainerOpposite(ToFind, Dir * ExpandContainers)
+			pos += dir
+			|| SecondCS = s[pos + Adjust].charset			// ((abc)) (<abc>)
+			if SecondCS == FindCS							// undo our attempt
+				pos -= dir
+			FindCS = SecondCS
+	
+		|| Found = s.find(~FindCS, Pos, After)
+			if Opp and Opp == s[Found]
+				found += dir
+			return Found - Adjust
 		return (dir > 0)(after, 0)
 	
 	
@@ -585,7 +582,7 @@ class TextView (GUIControl)
 			x = .FindDrawLineEdge(t2, i)
 			LineEnd = true
 			fwd = (i > 0)
-		  elseif keys.option or keys.platcmd(false)		// word by word
+		  elseif keys.option or keys.MacCtrl			// word by word
 			x = .WordMove(x, i)
 		  elseif (!t.width) or keys.shift
 			x = .text.MoveCodePoint(x, i)
@@ -1586,7 +1583,7 @@ class TextView (GUIControl)
 			return r
 
 		|| x = r.x
-		if keys.option or keys.platcmd(false)
+		if keys.option or keys.MacCtrl
 			r.x2 = .WordMove(x, keys.shift.dir)
 			.DontMergeUndo
 			return r
