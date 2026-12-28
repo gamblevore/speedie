@@ -382,7 +382,7 @@ module CustomOps
 		TypeCastToSmaller = 64
 		Needed = 256
 		OnlyLeftIsVector = Needed+1
-		OnlyRightIsVector = Needed+2
+		OnlyRightIsVector = OnlyLeftIsVector+1 // must be OnlyLeftIsVector + 1 for UseCustomOperators
 
 
 
@@ -467,11 +467,12 @@ function UseCustomOperators (|SCDecl| LC, |SCDecl| RC, |SCOperator| Comp, |messa
 					return CustomOps.OnlyRightIsVector
 				if rc exact_isa B
 					return CustomOps.OnlyLeftIsVector
-			expect (LNT.isfloat == RNT.isfloat) (MsgRel, "Vector type mismatch.")
-			if LN > RN
-				return CustomOps.OnlyLeftIsVector
-			  else
-				return CustomOps.OnlyRightIsVector
+			|| Answer = CustomOps.OnlyLeftIsVector + (LN < RN)
+			if LNT.isfloat != RNT.isfloat
+				check (ln == 1 or rn == 1) (MsgRel, "Vector type mismatch.")
+				Answer |= CustomOps.TypeCastToBetter
+				
+			return Answer
 
 		// what about pointers?
 		// this code can't be right but it did not take pointers into account ever?

@@ -217,7 +217,7 @@ function StructWithObj.TestProperty
 function Intrinsics (|vec4| x, |vec4| y, |float| a, |float| b)
 	visible
 	|| z = x • y
-	|| z2 = x cross x
+	|| z2 = x x x // haha
 	|| z3 = x.Sum
 	|| z4 = x.sin
 	|| z5 = x.Length

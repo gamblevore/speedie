@@ -204,19 +204,28 @@ class SCDecl (SCObject) {
 		|| t = ot.type.TypeInfo
 			
 		if .isfloat or t.isfloat
-			|| bits = .bestfloat(ot)
-			|| Big = (bits > 32)
-			|| FF = (big)(datatypecode.double.floatness, datatypecode.float.floatness)
-			|| dest = big.TypeFloat
-			if s.floatness != FF
+			|| IsDouble = .bestfloat(ot) > 32
+			|| FF = (IsDouble)(datatypecode.double, datatypecode.float)
+			|| dest = (IsDouble).TypeFloat
+			|| Done = 0
+			if (s != FF) and s.NoVector
 				left.CastToClass(dest)
-			if t.floatness != FF
+				Done++
+			if (t != FF) and t.NoVector
 				right.CastToClass(dest)
+				Done++
+			
+			if done == 0
+				if (s != FF) and !s.NoVector
+					.ExpectFail(ot, right)
+				if (t != FF) and !t.NoVector
+					ot.ExpectFail(self, left)
+
 			return dest
 		
 		|| bme = s.ItemBitCount
 		|| bt = t.ItemBitCount
-		|| bits	= bme max bt		// what about a float + an int? f64 right?
+		|| bits	= bme max bt					// what about a float + an int? f64 right?
 
 		if Op
 			if Op is MakesSigned				// -
@@ -548,7 +557,7 @@ class SCDecl (SCObject) {
 		disabled ".Source can be nil sometimes"
 	
 
-	function SCDecl.ExpectFail  (|scdecl| o, |message?| errnode, |message?| backup=nil)
+	function SCDecl.ExpectFail  (|scdecl| o, |message?--| errnode, |message?| backup=nil)
 		|| fs = faststring()
 		fs <~ "Type mismatch, expected '"
 		.RenderTypeName(fs)

@@ -1508,7 +1508,7 @@ function TypeOfRel (ExprResolver)
 		return LN.NiceIsFlagSyntax(opch, RN, name_space, side)
 	
 	side = nil
-	|| P = exp.NiceParent
+	|message--| P = exp.NiceParent
 	|| ParentFunc = P.type
 	|| ShouldBeSet = (ParentFunc == @Arg or @Decl)
 
@@ -1532,8 +1532,8 @@ function TypeOfRel (ExprResolver)
 		RC = TypeOfExprNeeded( RN, name_space )
 		if rc
 			LC = TypeOfExpr( LN, name_space, side )
-			if (exp == @rel) and (ln == exp.last)		// oop. it just changed.
-				return TypeOfRel(Exp, name_space, side)	// lol.
+			if (exp == @rel) and (ln == exp.last)				// oop. it just changed.
+				return TypeOfRel(Exp, name_space, side)			// lol.
 	  else 
 		LC = TypeOfExpr( LN, name_space )
 		RC = TypeOfExprNeeded( RN, name_space )
@@ -1549,7 +1549,7 @@ function TypeOfRel (ExprResolver)
 
 
 	if (RC != TypeNil)
-		|| IPM = IsPointerMath(LC, RC, comp, exp)
+		|scdecl--| IPM = IsPointerMath(LC, RC, comp, exp)
 			return ipm.CheckMath(exp)
 	
 	
@@ -1569,7 +1569,10 @@ function TypeOfRel (ExprResolver)
 		rc = lc	
 
 	if Custom > CustomOps.needed
-		|| LeftVec = Custom == CustomOps.OnlyLeftIsVector
+		|| LeftVec = (Custom & CustomOps.OnlyLeftIsVector) == CustomOps.OnlyLeftIsVector
+		if custom & CustomOps.TypeCastToBetter
+			lc.better_numeric(rc, comp.Kind, ln, rn)
+
 		return (leftvec)(LC, RC).NotLocal						// return bigger
 
 	if lc is IntendedAsReturn
@@ -1599,7 +1602,7 @@ function TypeOfRel (ExprResolver)
 	  else
 		if custom & (CustomOps.TypeCastToBetter|||customops.TypeCastToSmaller)
 			|| pc = lc.better_numeric(rc, comp.Kind, ln, rn)
-			if  pc is const  and  lc isnt const			// sigh... we got rc instead of lc
+			if  pc is const  and  lc isnt const
 				lc = pc.type.typenormal
 			  else
 				lc = pc

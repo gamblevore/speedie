@@ -25,14 +25,14 @@ function Compiler.EnterCompile (|bool|)
 
 
 function Compiler.PrintResults
-	|| OK = stderr.ok // incase errors happen AFTER success!
+	|| OK = stderr.ok								// incase errors happen AFTER success!
 	.PrintCompileErrors
 	.PrintTodo
 	if app.parent != nil
 		"Exiting Speedie ${app.id}"
 
 	if options.SelfReplacement and File.Std.Out.IsTerminal
-		if ok and !StdErr.ok // how?
+		if ok and !StdErr.ok						// how?
 		if .VariantSuffix ~= "Test"
 			|| msg =  (ok)("Success", "Failed")
 			app.say(msg, false)

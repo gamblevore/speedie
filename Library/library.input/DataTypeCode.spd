@@ -176,3 +176,6 @@ datatype DataTypeCode (uint16)
 	inline VecCount (|int|)
 		return (self & 0x03) + 1
 	
+	inline NoVector (|bool|)
+		return (self & 0x03) == 0
+	
