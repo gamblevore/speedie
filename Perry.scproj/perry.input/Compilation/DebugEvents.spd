@@ -441,8 +441,6 @@ function DebugStepOut (guiaction)
 
 
 function DebugStepRun (guiaction)
-	// would be nicer if we immediately hide the buttons for this
-	// but delayedly do it for the other .sendrunmsg
 	return .ide.RunResume(State)
 	
 	

@@ -54,7 +54,7 @@ extend PerryIDE
 		.SpeedieText		= TextView(self)
 		.ProductOut			= TextView(self)
 		.ProductErrors		= TextView(self)
-		.BottomCompileTabs		= Button(.CompileArea,	ClickedCompileTabs)
+		.BottomCompileTabs	= Button(.CompileArea,	ClickedCompileTabs)
 		.UnNeededLabel		= TextView(self,		ClickedNoNeed)
 		.AutoComplete		= menu(self,			AutoCompleteKeys,		AutoCompleteInsertText)
 		.ViewFiles			= Button(.ViewButtons,	ClickedAView)

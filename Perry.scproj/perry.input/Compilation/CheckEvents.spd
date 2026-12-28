@@ -233,7 +233,7 @@ extend PerryIDE
 		opt norefcounts
 		|| c = .Compilr
 			c.Kill(0)
-			app.Sleep(0.025) // allow pipes to work
+			app.Sleep(0.025s) // allow pipes to work
 			return .CrashLog(c)
 
 		if beep
