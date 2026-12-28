@@ -1,0 +1,12 @@
+#!/usr/local/bin/spd
+
+// simply runs forever. The idea is to test Perry's ability to pause a program
+
+main
+	|| i = 0
+	while 1
+		app.Sleep(0.5s)
+		i++
+		if i isa 3
+			printline i.Render
+
