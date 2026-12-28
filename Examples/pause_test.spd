@@ -7,6 +7,10 @@ main
 	while 1
 		app.Sleep(0.5s)
 		i++
+		i.abc
 		if i isa 3
 			printline i.Render
 
+function int.abc (|int|)
+	opt noinline
+	return self + 1 // fails
