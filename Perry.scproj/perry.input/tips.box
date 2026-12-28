@@ -16,6 +16,8 @@
 
 "\1F\\ To add or remove breakpoints!"
 
+"\1F/ To comment, \1F-shift-/ to block-comment"
+
 "Hold esc to bring up the application menu"
 
 "\1F7 opens up the Jeebox viewer"
