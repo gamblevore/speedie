@@ -62,8 +62,6 @@ extend PerryIDE
 						txt.TryShowLineError(sel)
 					if jump and (!jumpto or err == lst.FirstSelected)
 						jumpto = err
-				if actual_compile
-					.CommsLogList <~ err.copy
 				.filelist.ErrorAt(err)
 				
 		if jumpto
