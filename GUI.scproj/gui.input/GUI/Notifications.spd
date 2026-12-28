@@ -117,6 +117,9 @@ module Notifications
 	
 	function ShowTip (|string| data, |string| prefix = "Tip:  ")
 		|| p = data.parse.Rand
+			target !osx
+				p.name = p.name.ReplaceAll("\1F", "^")
+
 			Notifications <~ (prefix + p.name)
 
 		
