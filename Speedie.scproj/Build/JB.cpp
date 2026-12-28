@@ -14873,7 +14873,6 @@ SCObject* SC_TypeOfRel(Message* Exp, SCNode* Name_space, Message* Side) {
 	}
 	JB_SetRef(Side, nil);
 	Message* P = SC_Msg_NiceParent(Exp);
-	JB_Incr(P);
 	Syntax ParentFunc = P->Type;
 	bool ShouldBeSet = ((ParentFunc == kJB_SyxArg) or (ParentFunc == kJB_SyxDecl));
 	if (((!((bool)SC_Opp_SyntaxIs(Comp, kSC__OpMode_Assigns)))) and ((!JB_Msg_EqualsSyx(Exp, kJB_SyxERel)))) {
@@ -14899,7 +14898,6 @@ SCObject* SC_TypeOfRel(Message* Exp, SCNode* Name_space, Message* Side) {
 			JB_Msg_Fail(Opch, JB_LUB[756]);
 		}
 	}
-	JB_Decr(P);
 	SCDecl* RC = nil;
 	SCDecl* LC = nil;
 	if (Side) {
@@ -14941,29 +14939,23 @@ SCObject* SC_TypeOfRel(Message* Exp, SCNode* Name_space, Message* Side) {
 	}
 	if (RC != SC_TypeNil) {
 		SCDecl* IPM = SC_IsPointerMath(LC, RC, Comp, Exp);
-		JB_Incr(IPM);
 		if (IPM) {
 			JB_EarlyDecr(Side);
-			SCDecl* _tmPf4 = SC_Decl_CheckMath(IPM, Exp);
-			JB_Incr(_tmPf4);
-			JB_EarlyDecr(IPM);
 			JB_EarlyDecr(LN);
 			JB_EarlyDecr(RN);
-			JB_SafeDecr(_tmPf4);
-			return _tmPf4;
+			return SC_Decl_CheckMath(IPM, Exp);
 		}
-		JB_Decr(IPM);
 	}
 	int Custom = SC_UseCustomOperators(LC, RC, Comp, Exp);
 	if (Custom == kSC__CustomOps_Needed) {
 		if ((!((bool)SC_Opp_SyntaxIs(Comp, kSC__OpMode_CompOrSet)))) {
 			JB_EarlyDecr(Side);
 			JB_EarlyDecr(LN);
-			SCDecl* _tmPf5 = SC_CustomFuncOp(Exp, Comp, Name_space, RN);
-			JB_Incr(_tmPf5);
+			SCDecl* _tmPf4 = SC_CustomFuncOp(Exp, Comp, Name_space, RN);
+			JB_Incr(_tmPf4);
 			JB_EarlyDecr(RN);
-			JB_SafeDecr(_tmPf5);
-			return _tmPf5;
+			JB_SafeDecr(_tmPf4);
+			return _tmPf4;
 		}
 		if ((SC_Opp_SyntaxIs(Comp, kSC__OpMode_CaseAware)) or (RC != SC_TypeNil)) {
 			int Compare = SC_Opp_CanOpCompare(Comp, LC, RC, Exp);
@@ -14988,7 +14980,10 @@ SCObject* SC_TypeOfRel(Message* Exp, SCNode* Name_space, Message* Side) {
 		RC = LC;
 	}
 	if (Custom > kSC__CustomOps_Needed) {
-		bool LeftVec = Custom == kSC__CustomOps_OnlyLeftIsVector;
+		bool LeftVec = (Custom & kSC__CustomOps_OnlyLeftIsVector) == kSC__CustomOps_OnlyLeftIsVector;
+		if (Custom & kSC__CustomOps_TypeCastToBetter) {
+			JB_FreeIfDead(SC_Decl_Better_Numeric(LC, RC, Comp->Kind, LN, RN));
+		}
 		SCDecl* _tmPf1 = ((SCDecl*)JB_Ternary((LeftVec), LC, RC));
 		JB_EarlyDecr(Side);
 		JB_EarlyDecr(LN);
@@ -15516,16 +15511,14 @@ int SC_UseCustomOperators(SCDecl* LC, SCDecl* RC, SCOperator* Comp, Message* Msg
 					return kSC__CustomOps_OnlyLeftIsVector;
 				}
 			}
+			int Answer = kSC__CustomOps_OnlyLeftIsVector + (LN < RN);
 			if (JB_TC_IsFloat(LNT) != JB_TC_IsFloat(RNT)) {
-				JB_Msg_Fail(MsgRel, JB_LUB[1449]);
-				return 0;
+				if (!((LN == 1) or (RN == 1))) {
+					JB_Msg_Fail(MsgRel, JB_LUB[1449]);
+				}
+				Answer = (Answer | kSC__CustomOps_TypeCastToBetter);
 			}
-			if (LN > RN) {
-				return kSC__CustomOps_OnlyLeftIsVector;
-			}
-			 else {
-				return kSC__CustomOps_OnlyRightIsVector;
-			}
+			return Answer;
 		}
 		if (LC->PointerCount and RC->PointerCount) {
 			return 0;
@@ -17968,7 +17961,7 @@ bool JB_CP_In(Codepoint Self, int A, int B) {
 }
 
 bool JB_CP_IsHigher(Codepoint Self) {
-	return JB_CP_In(Self, 128, 1114111);
+	return JB_CP_In(Self, 128, kJB__CP_Max);
 }
 
 bool JB_CP_IsLetter(Codepoint Self) {
@@ -18033,10 +18026,6 @@ int SC_TC_FloatIntMerge(uint /*DataTypeCode*/ Self, int Old, Message* S) {
 	return Old;
 }
 
-int JB_TC_Floatness(uint /*DataTypeCode*/ Self) {
-	return JB_TC_IsFloat(Self) * JB_TC_ByteCount(Self);
-}
-
 bool JB_TC_IsFloat(uint /*DataTypeCode*/ Self) {
 	return ((bool)((Self >> 7) & 1));
 }
@@ -18051,6 +18040,10 @@ bool JB_TC_IsSigned(uint /*DataTypeCode*/ Self) {
 
 int JB_TC_ItemBitCount(uint /*DataTypeCode*/ Self) {
 	return 8 << JB_TC_ByteShift(Self);
+}
+
+bool JB_TC_NoVector(uint /*DataTypeCode*/ Self) {
+	return (Self & 3) == 0;
 }
 
 int JB_TC_NumericCount(uint /*DataTypeCode*/ Self) {
@@ -46354,15 +46347,25 @@ SCClass* SC_Decl_Better_Numeric_Sub(SCDecl* Self, SCDecl* Ot, OpMode Op, Message
 	uint S = Self->Type->TypeInfo;
 	uint T = Ot->Type->TypeInfo;
 	if (SC_Decl_IsFloat(Self) or JB_TC_IsFloat(T)) {
-		int Bits = SC_Decl_BestFloat(Self, Ot);
-		bool Big = (Bits > 32);
-		int FF = JB_Ternary((Big), JB_TC_Floatness(kJB__TC_Double), JB_TC_Floatness(kJB__TC_Float));
-		SCClass* Dest = SC_bool_TypeFloat(Big);
-		if (JB_TC_Floatness(S) != FF) {
+		bool IsDouble = SC_Decl_BestFloat(Self, Ot) > 32;
+		uint FF = ((DataTypeCode)JB_Ternary((IsDouble), kJB__TC_Double, kJB__TC_Float));
+		SCClass* Dest = SC_bool_TypeFloat((IsDouble));
+		int Done = 0;
+		if ((S != FF) and JB_TC_NoVector(S)) {
 			SC_Msg_CastToClass(Left, Dest, nil);
+			(++Done);
 		}
-		if (JB_TC_Floatness(T) != FF) {
+		if ((T != FF) and JB_TC_NoVector(T)) {
 			SC_Msg_CastToClass(Right, Dest, nil);
+			(++Done);
+		}
+		if (Done == 0) {
+			if ((S != FF) and (!JB_TC_NoVector(S))) {
+				SC_Decl_ExpectFail(Self, Ot, Right, nil);
+			}
+			if ((T != FF) and (!JB_TC_NoVector(T))) {
+				SC_Decl_ExpectFail(Ot, Self, Left, nil);
+			}
 		}
 		return Dest;
 	}
@@ -47047,7 +47050,6 @@ void SC_Decl_DumpWierdness(SCDecl* Self, FastString* J) {
 }
 
 void SC_Decl_ExpectFail(SCDecl* Self, SCDecl* O, Message* Errnode, Message* Backup) {
-	JB_Incr(Errnode);
 	FastString* Fs = JB_FS_Constructor(nil);
 	JB_Incr(Fs);
 	JB_FS_AppendString(Fs, JB_LUB[1364]);
@@ -47056,7 +47058,7 @@ void SC_Decl_ExpectFail(SCDecl* Self, SCDecl* O, Message* Errnode, Message* Back
 	JB_FreeIfDead(SC_Decl_RenderTypeNameNicer(O, Fs));
 	JB_FS_AppendString(Fs, JB_LUB[294]);
 	if (!Errnode) {
-		JB_SetRef(Errnode, Backup);
+		Errnode = Backup;
 	}
 	if (true) {
 		JB_String* _tmPf0 = JB_FS_SyntaxCast(Fs);
@@ -47065,7 +47067,6 @@ void SC_Decl_ExpectFail(SCDecl* Self, SCDecl* O, Message* Errnode, Message* Back
 		JB_Decr(_tmPf0);
 	}
 	JB_Decr(Fs);
-	JB_Decr(Errnode);
 }
 
 Message* SC_Decl_ExpectMatch(SCDecl* Self, SCDecl* O, int TypeCast, Message* Exp, Message* ErrNode) {
@@ -62054,4 +62055,4 @@ SortComparison SC_Mod__Sorter(SCModule* Self, SCModule* B) {
 
 }
 
-// 4246919163914211377 4258438447107064343
+// -5199168414638864590 4258438447107064343

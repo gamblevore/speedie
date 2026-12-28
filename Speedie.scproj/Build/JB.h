@@ -2147,6 +2147,8 @@ extern ASM SC__ASMType_WriteASM[5];
 #define kSC__ClassInfo_Symbol ((ClassInfo)8192)
 #define kSC__ClassInfo_Flags ((ClassInfo)16384)
 #define kSC__ClassInfo_NumericReduction ((ClassInfo)24576)
+#define kJB__CP_Max ((int)1114111)
+#define kJB__CP_Min ((int)0)
 #define kSC__CompilerStage_Initialising ((CompilerStage)0)
 #define kSC__CompilerStage_Importing ((CompilerStage)1)
 #define kSC__CompilerStage_Transforming ((CompilerStage)2)
@@ -5040,8 +5042,6 @@ uint JB_TC_ByteShift(uint /*DataTypeCode*/ Self);
 
 int SC_TC_FloatIntMerge(uint /*DataTypeCode*/ Self, int Old, Message* S);
 
-int JB_TC_Floatness(uint /*DataTypeCode*/ Self);
-
 bool JB_TC_IsFloat(uint /*DataTypeCode*/ Self);
 
 bool JB_TC_IsInt(uint /*DataTypeCode*/ Self);
@@ -5049,6 +5049,8 @@ bool JB_TC_IsInt(uint /*DataTypeCode*/ Self);
 bool JB_TC_IsSigned(uint /*DataTypeCode*/ Self);
 
 int JB_TC_ItemBitCount(uint /*DataTypeCode*/ Self);
+
+bool JB_TC_NoVector(uint /*DataTypeCode*/ Self);
 
 int JB_TC_NumericCount(uint /*DataTypeCode*/ Self);
 
