@@ -340,6 +340,9 @@ datatype float
 		function Nan (|float|)
 			cpp_wrapper JB_f__nan		// 0xFFE0_0000
 	
+	Syntax Cast (|Duration|)
+		disabled "Use .Date to cast float to a Duration. Or use 1s syntax."
+	
 	
 	Render RenderDuration (|bool| ms = false)
 		opt norefcounts

@@ -12,17 +12,14 @@ module App {
 |file?|						_StdOut
 |file?|						_stdin
 
-inline Sleep (|float| Duration)
-	.sleep(duration.date)
-
 function Sleep (|duration| Duration=1s)
 	cpp_wrapper JB_Date__Sleep
 	
 function TrySleep (|duration| Duration=1s, |bool|)
 	cpp_wrapper JB_Date__TrySleep
 	
-inline TrySleep (|float| Duration, |bool|)
-	return .TrySleep(duration.date)
+inline TrySleep (|float| T, |bool|)
+	disabled "Use a Duration instead"
 	
 syntax access (|int| i, |string?|)
 	opt norefcounts
