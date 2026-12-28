@@ -2,8 +2,6 @@
 
 							/// Get perry ASMing ///
 
-* cant pause after run from button.
-
 * Should be able to add ints to vectors, if we can do it to floats.
 * return MainImage.run fails // using (mainimage).run
 
@@ -35,6 +33,8 @@
 	6) undo
 	// buggered!
 * Perhaps case-sensitivity bitching is... unnecessary. Or could be optional.
+* forking (in picotest) seems to allow both children to talk to Perry! Probably the child should just run. Or at least one of them. Otherwise we'll need two debuggers to handle this, maybe in two windows.
+
 
 
 

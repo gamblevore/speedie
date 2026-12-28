@@ -96,6 +96,7 @@ function __PerryView__ (cakevm.fpCakeInspector)
 			if Action is GoRun
 				StepAction.Curr = Action
 				Break &= ~debugger.BreakRealBit
+				Break |= 1
 			  elseif Action is Pause
 				break |= debugger.BreakRealBit
 			if Action is SendVars
