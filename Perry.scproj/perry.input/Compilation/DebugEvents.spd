@@ -44,6 +44,8 @@ function perryide.RunFast (|int| state, |bool|)
 
 function perryide.DebugStepKey (|bool|)
 	if !Keys.Shift
+		if .DebugMode isnt paused
+			return .SendRunMsg("pause", -1)
 		return DebugStepOver(self, -1)
 	if keys.Option
 		return .DebugStep("stepincutely")
