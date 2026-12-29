@@ -111,7 +111,7 @@ function ExtraAppInfo (|faststring| fs)
 	|| R0 = r.args[0]
 		fs.AppendRange(r0, R0.NamePart)
 		fs <~ "://"
-	|| o = .appinfo.tag
+	|| o = .DebugArea.tag
 	if o isa Message
 		|message--| l = o.first$
 		l.MemPrint("Obj", 0, 3, fs)
@@ -124,6 +124,11 @@ function ExtraAppInfo (|faststring| fs)
 
 
 
+function PauseRunButton (|button|)
+	opt norefcounts
+	return .DebugBtns["Run"] as button
+
+
 function UpdateDebugButtons (|bool| ForceRunning=false, |bool|)
 	opt norefcounts
 	|| r = .RunningProd
@@ -132,12 +137,15 @@ function UpdateDebugButtons (|bool| ForceRunning=false, |bool|)
 	|| Paused = D is paused
 	if ForceRunning
 		paused = false
-
+	
+	|| RunBtn = .PauseRunButton
+		RunBtn.text = (paused)("\02\02", "\0E")
+	
 	for btn in .DebugBtns
-		|| Last = btn.IsLast
-			btn.text = (paused)("\02\02", "\0E")
-		|| On = CanDebug and (Paused or Last) and (D isnt crashed)
+		|| On = CanDebug and (Paused or btn == RunBtn) and (D isnt crashed)
 		(btn is enabled) = On
+		if btn == RunBtn
+			exit
 	
 	return CanDebug
 
@@ -180,7 +188,7 @@ function SetAppInfo
 	|| CanDebug = .UpdateDebugButtons
 
 	if !CanDebug
-		.AppInfo.obj = nil
+		.DebugArea.obj = nil
 	if !CanDebug or .DebugMode isnt paused
 		.stack.clear
 	
@@ -195,11 +203,11 @@ function SetAppInfo
 		fs <~ r.pid
 	.DebugMode = d
 
-	|| Info = .AppInfo.obj as message
+	|| Info = .DebugArea.obj as message
 	|| extra = .AppInfoExtra(r)
 
 	.AppInfoWrite(fs, info, extra)
-	.AppInfo.text = fs
+	.DebugArea.text = fs
 
 	if .MyStatsMode == 0
 		.ShowLeftStats
@@ -446,7 +454,7 @@ function PerryStackKeyDown (guikeyevent)
 		|| Edge = .SelectableEdge(key is down)
 		if sel == edge
 			.selectnone
-			i.AppInfo.SetFocus
+			i.DebugArea.SetFocus
 			return true
 			
 
@@ -509,7 +517,7 @@ function perryide.UpdateStack (|message| Stack, |int| Mode)
 	opt norefcounts
 	
 	|| arg = stack.last$
-	.AppInfo.obj = stack.first			// Nice info about RAM/Pico :]
+	.DebugArea.obj = stack.first			// Nice info about RAM/Pico :]
 	|| StackSrc = .stack.listsource
 
 	for m in Arg

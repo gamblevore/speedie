@@ -77,8 +77,8 @@ function PerryIDE.RunCompileSub (|unixprocess?| r)
 	require r.PID or (r isa SpdProcess)
 	.RunningProd = r
 	if r isa SpdProcess
-		|| btn = .DebugBtns.last
-			btn.text = "\0E" // pause
+		|| btn = .PauseRunButton
+			.text = "\0E" // pause
 
 	|| itm = .CompileTab(3)
 		(itm is hidden)

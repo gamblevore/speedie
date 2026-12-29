@@ -20,14 +20,15 @@ extend PerryIDE
 	function RunKey (|bool|)
 		opt norefcounts
 		if .RunningProd  and  .DebugMode is CakeMode // Run key
-			.MakeNothingRunning
+//			.MakeNothingRunning	// its a bit awkward to explain that Cmd-R both runs and kills.
+								// If I can't explain it to the user, perhaps it shouldn't do it.
 			return .ViewRun
 		ClickedDebug(.RunButton)
 		return true
 
 
-	function CanSwapToAppInfo (|bool|)
-		return (.editme.HasFocus or .stack.HasFocus) and (.debugmode is Debug and CakeMode) and .IsViewing(.debugger)		
+//	function CanSwapToAppInfo (|bool|)
+//		return (.editme.HasFocus or .stack.HasFocus) and (.debugmode is Debug and CakeMode) and .IsViewing(.debugger)		
 
 
 	function CmdKey (|keys| key, |bool|)
@@ -71,10 +72,10 @@ extend PerryIDE
 		if key is ESCAPE
 			return .CancelKey
 
-		target osx
-			if key.IsCtrl and .CanSwapToAppInfo
-				.AppInfo.SetFocus
-				return true
+//		target osx
+//			if key.IsCtrl and .CanSwapToAppInfo
+//				.DebugArea.SetFocus
+//				return true
 		
 		if key is b
 			Clickedcompile(.buildbutton)

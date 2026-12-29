@@ -2,10 +2,9 @@
 
 							/// Get perry ASMing ///
 
-* run-area needs a big tooltip that lists all the keys.
 * return MainImage.run fails // using (mainimage).run
-* pause_test.spd abc failing
 
+* pause_test.spd abc failing
 * setting vec3 (ShaderToy.constructor .cam) only writes 8 bytes
 * -30s becomes gtab?
 *   function IsPale (|bool|)

@@ -20,7 +20,7 @@ class PerryIDE (Window)
 	|listview|					Stack
 	|GuiControl|				Debugger
 
-	|textview|					AppInfo
+	|textview|					DebugArea
 	|GuiControl|				DebugBtns
 	|GuiControl|				SearchArea
 	|GuiControl|				rborder
