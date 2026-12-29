@@ -66,7 +66,7 @@ function @confirmationdialog.Ask (|string| Q,  |string| Title,  |[string]| Answe
 	with w
 		.text = title
 		.Resize(q)
-		.question.text = q
+		.question.text = platform.nativekeys( q )
 		for i in 3
 			|| b  = .buttons[i]!
 			|| bw = b.textwidth+8 max 40

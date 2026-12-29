@@ -117,10 +117,7 @@ module Notifications
 	
 	function ShowTip (|string| data, |string| prefix = "Tip:  ")
 		|| p = data.parse.Rand
-			target !osx
-				p.name = p.name.ReplaceAll("\1F", "^")
-
-			Notifications <~ (prefix + p.name)
+			Notifications <~ (prefix + platform.nativekeys(p.name))
 
 		
 	function NotifySDLError
@@ -139,3 +136,10 @@ function error.Useable (|date| ago=8s, |error|)
 		return self
 
 		
+libinternal Platform.NativeKeys (|string| Keys, |string|)
+	target !osx
+		return keys.ReplaceAll("\1F", "^")
+	return keys
+	
+
+	
