@@ -63,6 +63,10 @@ function PerryAppInfoKeys (GUIKeyEvent)			// debugkeys
 			st.Selectedge(key is up)
 		return true
 	
+	if key is PERIOD
+		i.stop(i.runningprod)
+		return true
+	
 	if key.IsAccept or (key is SPACE)
 		if i.RunningProd
 			return i.DebugStepKey
