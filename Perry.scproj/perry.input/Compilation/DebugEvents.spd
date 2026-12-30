@@ -52,7 +52,7 @@ function perryide.DebugStepKey (|bool|)
 	return .DebugStep("stepin")
 
 
-function PerryAppInfoKeys (GUIKeyEvent) // debugkeys
+function PerryAppInfoKeys (GUIKeyEvent)			// debugkeys
 	opt norefcounts
 	|| i = .ide
 	if key is PERIOD
@@ -69,6 +69,9 @@ function PerryAppInfoKeys (GUIKeyEvent) // debugkeys
 		if i.RunningProd
 			return i.DebugStepKey
 		return (key is space) or i.StartDebug
+
+	if key is QUESTION or SLASH
+		return DebugHelp(nil)
 	
 	if !i.RunningProd
 		if !key.IsModifier
@@ -76,16 +79,13 @@ function PerryAppInfoKeys (GUIKeyEvent) // debugkeys
 		return true
 	
 	|| FromKeys = -1
-	if key is QUOTE // squote + shift on Mac
+	if key is QUOTE								// squote + shift on Mac
 		return i.RunResume(FromKeys)
-
-	if (key is QUESTION or SLASH)
-		return DebugHelp(nil)
 		
-	if key == 'Æ' or 'æ' // squote + option + shift? on Mac
+	if key == 'Æ' or 'æ'						// squote + option + shift? on Mac
 		return i.RunFast(FromKeys)
 		
-	if key is ESCAPE or SQUOTE // or æ or Æ
+	if key is ESCAPE or SQUOTE					// or æ or Æ
 		if !keys.Shift
 			return DebugStepOut(self, FromKeys)
 		if !keys.Option
@@ -449,21 +449,26 @@ function DebugStepRun (guiaction)
 	
 	
 function DebugHelp (guiaction)
-	app.alert "		--<(Debugger Key Help)>--
+	app.alert "			--<(Debugger Key Help)>--
 
 \1fR				= Run-Program
-\1f-shift-period	= Kill-Program
-\1f4				= Show-Debugger
+\1f\04R				= Edit-Run-Settings
+\1f\04.				= Kill-Program
+\1f4				= Select-Debug-Area
 
-While in the debug area (the fancy looking box), these work without \1f
+While in the debug area, these dont need \1f
 
-		--<(Debug Area Keys)>--
+			--<(Debug Area Keys)>--
 
-?				= Show-Help
 '				= Step-Out
 \"				= Run
-return			= Step-Over (or Pause if running)
-shift-return	= Step-In"
+\15				= Step-Over (or Pause if running)
+\04\15				= Step-In
+.				= Kill
+?				= Show-Help
+
+(\15 = return, \04 = shift)
+"
 
 	
 	
