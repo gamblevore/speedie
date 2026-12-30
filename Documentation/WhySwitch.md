@@ -60,6 +60,8 @@ These rely on features that aren't made yet, but will be added to speedie.
 
 <a name="xml"></a>Try Jeebox. This is an extensible data format. Jeebox is built into Speedie. And you can use jeebox outside of Speedie with libJeebox (a 190KB shared library written in C, auto-transpiled from the exact same source-code. Guaranteed to parse the same way.) Theres a [full comparison against XML/JSON here](xml.md).
 
+Note that the XML-DTD is not extensible, but the Speedie version is extensible. That means, people adding more element-names in future versions, those elements won't be ignored by the DTD, but reject the entire file. So DTD kind of defeats the purpose of XML. Speedie doesn't suffer that.
+
 
 
 ## Cross platform without the bloat of QT

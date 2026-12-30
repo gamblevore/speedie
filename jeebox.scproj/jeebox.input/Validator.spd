@@ -2,7 +2,8 @@
 
 class Validator
 	description "This is a replacement for XML-DTD. You can validate a Jeebox document using the validator, as if you were using a DTD to validate XML. Instead of writing a DTD to validate Jeebox, you write validator code to validate Jeebox. The validator class gives lots of useful functions to make this expressive, and simple to write. It probably runs faster than a DTD anyhow, as its more direct. And you can do far more... Look in /usr/local/speedie/Examples/xml_dtd/tv.val.spd for an example"
-	// linkage: inline
+	linkage
+		embedded
 
 	// can we make this class "cake-only?"
 	// like as if it were created within the project
@@ -20,26 +21,28 @@ class Validator
 		if self
 			return .msg_.Render(fs_in)
 	
-	function Msg (|Message?|)
+	inline Msg (|Message?|)
 		if self
 			return .msg_
 		
-	function Int (|int64| Low = int64.min, |int64| High = int64.max, |int64|)
+	inline Int (|int64| Low = int64.min, |int64| High = int64.max, |int64|)
 		if self
-			return .msg_.Int(0, low, high)
+			rz = .msg_.Int(0, low, high)
 	
 	function Str (|validator|)
+		opt norefcounts
 		return self[@str].end
 	
-	function Name (|string|)
+	inline Name (|string|)
+		opt norefcounts
 		if self
-			return .msg_.name
+			rz = .msg_.name
 	
-	function All (|syntax| Fn=@tmp, |string?| name=nil, |ValidatorAll|)
+	inline All (|syntax| Fn=@tmp, |string?| name=nil, |ValidatorAll|)
 		description "At least one must be found, and none after us."
 		return .any(fn, name)
 	
-	function Some (|syntax| Fn=@tmp, |string?| name=nil, |ValidatorSome|)
+	inline Some (|syntax| Fn=@tmp, |string?| name=nil, |ValidatorSome|)
 		description "At least one must be found"
 		return .any(fn, name)
 		
@@ -79,10 +82,11 @@ class Validator
 				return n
 			.msg_.ReportFailiure(Fn, name, .upon)
 	
-	function Arg (|validator|)
+	inline Arg (|validator|)
+		opt norefcounts
 		return self[@arg].end
 	
-	function ChildEnd
+	inline ChildEnd
 		if self
 			.curr.ExpectLast
 		
@@ -110,7 +114,6 @@ class Validator
 		return .msg_.type == fn
 			
 	syntax Expect (|string?| Description=nil)
-		inlined
 		opt norefcounts
 		.msg.SyntaxExpect(description)
 
@@ -134,6 +137,7 @@ role ValidatorAll (Validator)
 
 
 function Message.Validate (|syntax| func=nil, |string?| name=nil, |Validator|)
+	embedded
 	real self
 	opt norefcounts
 	if self == @arg and func != @arg

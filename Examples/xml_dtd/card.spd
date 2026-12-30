@@ -1,17 +1,31 @@
 
 
-main (|message| AddressBook)
+main (|message| AddressBook)							// a more literal-translation of card.dtd
 	|| AB = AddressBook.Validate(@tmp, "addressBook")
 	for Card in AB.arg.All("card")
-		|| arg = card.arg.end					#loop
-		|| name = arg.allow("name").str
-			printline name.name
-		  else
-			|| F = arg["givenName"].str
-			|| L = arg["familyName"].str
-			if F and L
-				printline F.name + " " + L.name
-		arg["email"].str
-		arg.allow("note").str
-		arg.ChildEnd // remove this line if you want
+		|| arg = card.arg.end
+			if !arg.allow("name")
+				arg["givenName"]
+				arg["familyName"]
+			arg["email"]
+			arg.allow("note")
+			arg.ChildEnd
+
+
+
+
+function YouCanDoMoreStuffToo (|message| AddressBook)	// lets do extra work, not in the original DTD!
+	|| AB = AddressBook.Validate(@tmp, "addressBook")
+	for Card in AB.arg.All("card")
+		|| arg = card.arg.end
+			|| name = arg.allow("name").str				// The DTD allows empty elements, but we should require a string!
+				printline name.name						// we print the name!
+			  else
+				|| F = arg["givenName"].str				// collect the names
+				|| L = arg["familyName"].str
+				if F and L
+					printline F.name + " " + L.name		// print only if both are found
+			arg["email"].str
+			arg.allow("note").str
+														// we removed .ChildEnd, to allow the file to be extensible.
 
