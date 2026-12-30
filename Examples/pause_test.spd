@@ -4,7 +4,7 @@
 
 main
 	|| i = 0
-	|| b = 1 // uncommenting this fixes the bug????
+	|| b = 1
 	while 1
 		app.Sleep(0.5s)
 		i++
@@ -14,4 +14,4 @@ main
 
 function int.abc (|int|)
 	opt noinline
-	return self + 1 // fails
+	return self + 1

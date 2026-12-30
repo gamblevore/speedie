@@ -686,33 +686,7 @@ VMOpt ASM* BumpStack (CakeVM& vm, CakeRegister*& rp, ASM* CodePtr, ASM Op, u64 C
 	auto r = rp;
 	int Dest = n1;
 	CakeStack* NewStack = &((r + Dest)->Stack);
-	{
-		auto End = (CakeStack*)(((byte*)(&vm)) + CakeStackSize-1024);
-		auto OldStack = (CakeStack*)(r-1);
-		if_rare (NewStack >= End) {				// Stackoverflow
-			CakeCrashed(&vm, ESTACK1, CodePtr, OldStack);
-			return VMCodePtr(&vm)+CakeCodeMax-1;
-		}
-		
-		NewStack->Depth = OldStack->Depth+1;
-		OldStack->Up = Dest;
-		CodeInRange(CodePtr);
-		OldStack->Code = CodePtr;
-	}
-	
-	NewStack->StackFlags = 0;
-	NewStack->Down = Dest;
-	NewStack->Proposed = 0; // cleanup
-	NewStack->Up = 0;
-	auto Zero = ((CakeRegister*)NewStack)+1;
-	rp = Zero;
-	
-	Dest = Func_JUMPi;
-	CodePtr += Dest;
-	if (Code&16)
-		CodePtr = (ASM*)(r[Dest&31].Uint);
-	CodeInRange(CodePtr);
-	NewStack->Code = CodePtr;
+	auto Zero = ((CakeRegister*)NewStack)+1; rp = Zero;
 
 	switch ( Code&15 ) {
 		default: __builtin_unreachable();
@@ -727,20 +701,36 @@ VMOpt ASM* BumpStack (CakeVM& vm, CakeRegister*& rp, ASM* CodePtr, ASM Op, u64 C
 		case 0:;
 	}
 
+	{
+		auto End = (CakeStack*)(((byte*)(&vm)) + CakeStackSize-1024);
+		auto OldStack = (CakeStack*)(r-1);
+		if_rare (NewStack >= End) {				// Stackoverflow
+			CakeCrashed(&vm, ESTACK1, CodePtr, OldStack);
+			return VMCodePtr(&vm)+CakeCodeMax-1;
+		}
+		OldStack->Up = Dest;
+		CodeInRange(CodePtr);
+		OldStack->Code = CodePtr;
+		NewStack->Depth = OldStack->Depth+1;
+	}
+	
+	NewStack->StackFlags = 0;
+	NewStack->Down = Dest;
+	NewStack->Proposed = 0; // cleanup
+	NewStack->Up = 0;
+	
+	Dest = Func_JUMPi;
+	CodePtr += Dest;
+	if (Code&16)
+		CodePtr = (ASM*)(r[Dest&31].Uint);
+	CodeInRange(CodePtr);
+	NewStack->Code = CodePtr;
+
 	Zero[ 0] = {};
 	return CodePtr;
 }
 
-/*
-	int				4579	// Almost entirely int
-	float			122 	// We could make a pure float version
-	float/int		35		// Only 35 float/ints need ffiing
-	vector			98		// SIMD we will look at later. Are they considered structs? or just not supported?
-	vector/in		74
-	vector/float	28
-                               0:410   1:2066,  2:3530,  3:4243,  4:4410,  5:4471,  6:4481,  7:4485
-Speedie's function histogram:  0:410,  1:1656,  2:1464,  3: 713,  4: 167,  5:  61,  6:  10,  7:   4
-*/
+
 
 #define q1  r[(a<< 5)>>27].Uint
 #define q2  r[(a<<10)>>22].Uint
