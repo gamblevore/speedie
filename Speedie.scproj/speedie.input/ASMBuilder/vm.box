@@ -410,27 +410,29 @@ POS 2
 	TAIL (Tail)
 		Code = TailStack(vm, r, Code+1, Op, *Code)
 
+
+POS 22					// force position
+	FNC (Func)			// fnc:		// want to merge FNC/FNC3...
+									// the problem is, my system doesn't really... allow for that.
+									// what if I explicitly say "Fallthrough" then it can?
+									
+		Code = BumpStack(vm, r, Code+1, Op, *Code)
+		fallthrough					// still needs implementing
+
 POS 23
 	FNC3 (Func)
 		Code = BumpStack(vm, r, Code+2, Op, Code64)
 
-POS 24					// force position
-	FNC (Func)			// fnc:		// want to merge these two...
-									// the problem is, my system doesn't really... allow for that.
-									// what if I explicitly say "Fallthrough" then it can?
-		Code = BumpStack(vm, r, Code+1, Op, *Code)
-		fallthrough // we also need to swap fnc3 and fnc... more annoying things...
 
+POS 24
+	FNCX (ForeignFunc)
+		BridgeEntry(vm, Code, r, Op, *Code)
+		Code++
 
 POS 25
 	FNCX3 (ForeignFunc)
-		BridgeEntry(vm, Code, r, Op, Code64) 
+		BridgeEntry(vm, Code, r, Op, Code64)
 		Code += 2
-
-POS 26
-	FNCX (ForeignFunc)
-		BridgeEntry(vm, Code, r, Op, *Code)
-		Code++ 
 
 POS 254
 	PHI (Phi)
