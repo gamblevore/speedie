@@ -657,6 +657,7 @@ module GUI
 		.DuringAction = GUIActivity.Resizing
 		for w.fast in window.all
 			.CalculateWindowSize(w, force, true)
+			w.FixFocus // focus fix should be done after resize, not before
 		for w.fast in notifications.Alerts
 			.CalculateWindowSize(w, force, false)
 		.DuringAction = GUIActivity.Nothing
@@ -788,7 +789,6 @@ module GUI
 
 	libinternal window.DoFrameStep (|bool| ChangeOK)
 		.RunWindowTasks(false)
-		.FixFocus
 		.FrameCount++
 		.__FrameStep__(ChangeOK and !.OpenedMenu)
 	
@@ -802,16 +802,16 @@ module GUI
 		if FrontIsDialog or wf.AnyFrameStepsNeeded()
 			keys.FlushKeys
 
-		|| Got = 0
+		|| Frammy = 0
 		for  w.backwards  in  window.all
-			|| N = w.FrameStepsAmount
-			for n
+			for w.FrameStepsAmount
 				w.DoFrameStep(!FrontIsDialog)
-				Got++
+				Frammy++
 
-		if Got
+		if Frammy
 			window.all.sort(DialogSorter|sortercomparer|)
 			.StartResize
+
 		.DuringAction = 0
 
 // ideally we remove the whole concept of sorting windows
