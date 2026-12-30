@@ -43,7 +43,7 @@ extend PerryIDE
 		if key is COMMA
 			return ClickedHistory(.goprev)
 				
-		if key is period
+		if key is PERIOD
 			if keys.shift
 				return .CancelKey
 			return ClickedHistory(.gonext)
@@ -72,10 +72,6 @@ extend PerryIDE
 		if key is ESCAPE
 			return .CancelKey
 
-//		target osx
-//			if key.IsCtrl and .CanSwapToAppInfo
-//				.DebugArea.SetFocus
-//				return true
 		
 		if key is b
 			Clickedcompile(.buildbutton)
@@ -85,9 +81,7 @@ extend PerryIDE
 			if keys.shift or keys.Option
 				return PressingDebug(.RunButton)
 			return .RunKey
-
-//		if key is T // r already does this
-//			return PressingDebug(.runbutton)
+		
 		
 		if key is o
 			if keys.shift
@@ -111,8 +105,7 @@ extend PerryIDE
 			if keys.option or keys.Shift
 				OpenHistory(.goprev)
 				return .goprev.searchmenu
-			  else
-				return .ShowQuickFuncs
+			return .ShowQuickFuncs
 		
 		if key is d
 			return .ShowQuickFiles
@@ -156,7 +149,7 @@ extend PerryIDE
 		if Num == 5
 			return .StrongView(.ViewLog)
 		if Num == 4
-			return .StrongView(.ViewDebugger)
+			return .ViewRun
 		if Num == 3
 			return .SaveAndShowErrors
 		if Num == 2
