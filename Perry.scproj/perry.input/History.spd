@@ -99,7 +99,7 @@ function PerryIDE.AddToJumpHistory
 	|| item = .RecentFiles.msg(@str, .BestFunctionName(p.name, scr))
 	item <~ p
 	item.Position = scr.LineNumber
-	.RecentFiles.trim(16, false)
+	.RecentFiles.trim(36, false)
 	.RecentFiles.obj = nil
 	.EnablePrevNext
 
