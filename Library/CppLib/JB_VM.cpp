@@ -83,9 +83,9 @@ int JB_ASM_Index (CakeVM* vm, ASM* Code) {
 ivec2 JB_ASM_StackSanity (CakeVM* V, CakeStack* Active, uint* PrintCode, uint Mode) {
 #define bad(x) ({debugger; (ivec2){StepCount,x};})
 #if DEBUG
-	int OldCount = StackSanityCount++;
-	if (PrintCode)
-		printf("Code: %i,  Op: %u (%u)\n", OldCount, PrintCode[0]>>24, PrintCode[0]);
+//	int OldCount = StackSanityCount++;
+//	if (PrintCode)
+//		printf("Code: %i,  Op: %u (%u)\n", OldCount, PrintCode[0]>>24, PrintCode[0]);
 #endif
 
 	if (!V)

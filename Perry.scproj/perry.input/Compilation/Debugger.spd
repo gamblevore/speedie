@@ -13,7 +13,7 @@ constants
 function HandleCake (|message| msg)
 	opt norefcounts
 	if msg ~= "run"
-		.DelayedRun = date.now
+		.DelayedRun = gui.DateOfFrame
 		.UpdateDebugButtons
 		return
 	

@@ -55,8 +55,6 @@ function perryide.DebugStepKey (|bool|)
 function PerryAppInfoKeys (GUIKeyEvent)			// debugkeys
 	opt norefcounts
 	|| i = .ide
-	if key is PERIOD
-		return i.MakeNothingRunning
 	
 	if key is up or down
 		|| st = i.stack
@@ -369,10 +367,10 @@ function PerryIDE.DebugModeSub (|CompileMode| value)
 
 function PerryIDE.DebugLevel (|CompileMode| value, |int|)
 	if value is CakeMode
-		if value is debug
-			return textview.debugleveldebugging
 		if value is run
 			return textview.debuglevelrunning
+		if value is debug
+			return textview.debugleveldebugging
 	
 	
 function DebugBreakAdd (GuiTextLineEvent)
@@ -461,10 +459,9 @@ While in the debug area, these dont need \1f
 			--<(Debug Area Keys)>--
 
 '				= Step-Out
-\"				= Run
+\"				= Continue-Running
 \15				= Step-Over (or Pause if running)
 \04\15				= Step-In
-.				= Kill
 ?				= Show-Help
 
 (\15 = return, \04 = shift)
