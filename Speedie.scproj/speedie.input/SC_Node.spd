@@ -499,7 +499,7 @@ function LookUpSub (|String| OrigName, |Message?| Exp, |SCNode| Arg_Space, |SCDe
 
 	|| ParamsArray	= SCParamArray.new(exp, origname)
 	|scnode--| Curr = ParamsArray.DetectDotSuper(self, arg_space)
-	|message--| paramshere = exp.last
+	|message--| ParamsHere = exp.last
 	ParamsArray.PreReadTypes(Arg_Space, ParamsHere, side)
 	|| CanFunction	= (ParamsHere) and  (!ParamsArray.IsAddress)
 	|SCFunction--| Missing
@@ -523,11 +523,11 @@ function LookUpSub (|String| OrigName, |Message?| Exp, |SCNode| Arg_Space, |SCDe
 			exit								// Stop SCFunction.Byte looking up Main.Byte...
 		
 		if o isa SCDecl
-			|scfunction--| HasHider = ((currfunc and CurrFunc.cls != curr) or exp.isfuncdot)(o.GetHider(paramsarray) , nil) 
+			|scfunction--| HasHider = ((currfunc and CurrFunc.cls != curr) or exp.isfuncdot)(o.GetHider(paramsarray) , nil)
 				o = HasHider|scdecl|
 			  else
 				if o.Type.FuncProto
-					expect ((ParamsArray.IsDot or !ParamsHere) and (!ParamsArray))  ( exp, "Wrap callbacks in a bracket, before calling as function." )
+					expect ((ParamsArray.IsDot or !ParamsHere) and (!ParamsArray))  ( exp, "Wrap callbacks in a bracket, before calling as a function." )
 					Return o
 
 				if (!side and ParamsArray.isdot and o.type.processas)
@@ -569,16 +569,18 @@ function LookUpSub (|String| OrigName, |Message?| Exp, |SCNode| Arg_Space, |SCDe
 				Return o
 		
 		if o
-			paramsarray.found = true
-			if !ParamsArray
-				if (purpose == kPurposeDot) and !paramsarray.isaddress and (o isa scdecl)
+			if paramshere
+				paramsarray.found = true
+
+			if !ParamsArray.HasProperParams
+				if (purpose == kPurposeDot) and (!paramsarray.isaddress) and (o isa scdecl)
 					Return o
-				///////
 				
 				if o isa SCFunction	
-					ifn exp in @dot							// x = a.b is still a function call
+					if Purpose != kPurposeFunc
 						|scdecl--| pr = o.HasProto
-							Return pr
+							return pr
+					ifn exp in @dot							// x = a.b is still a function call
 						|string--| err = "Unexpected use of function address: " + o.name
 						if side and !paramsarray.MacroSize
 							err = "Not assignable."
@@ -587,7 +589,7 @@ function LookUpSub (|String| OrigName, |Message?| Exp, |SCNode| Arg_Space, |SCDe
 						return nil
 				  else										// can it be anything other than a decl?
 					if exp and !ParamsArray.IsDot and CurrFunc and !CurrFunc.Cls
-						if o isa scdecl					// O could be a module!
+						if o isa scdecl						// O could be a module!
 							if (o isnt const) and (b!=compiler.program) and (b isa scmodule)  // bad?
 								error (exp, "Put a dot before this expression.")
 					return o
@@ -615,10 +617,10 @@ function LookUpSub (|String| OrigName, |Message?| Exp, |SCNode| Arg_Space, |SCDe
 		Return f
 
 	|| ErrMsg = ""
-	if (paramsarray.found)
-		ErrMsg = "Unexpected Params. This variable is not a function."
-	  elseif (!ParamsHere)
+	if (!ParamsHere)
 		ErrMsg = "Can’t find object “${OrigName}”."
+	  elseif (paramsarray.found)
+		ErrMsg = "Unexpected Params. This variable is not a function."
 	  elseif (ParamsArray.IsDot)
 		ErrMsg = "Can’t find “${OrigName}” on ${ParamsArray.RenderKind} “${ParamsArray.ModuleName}”."
 		if self isa SCModule
