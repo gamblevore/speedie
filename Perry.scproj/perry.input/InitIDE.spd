@@ -538,6 +538,7 @@ extend PerryIDE
 		.AddViewButton(.viewsearch,		"\16",	.searcharea)
 		.AddViewButton(.viewerrors,		"\17",	.errorlist)
 		.AddViewButton(.viewdebugger,	"\18",	.debugger)
+		
 		if app.prefs["dev"]
 			.AddViewButton(.viewlog,	"  &#x2261;",	.CommsLogList)
 
