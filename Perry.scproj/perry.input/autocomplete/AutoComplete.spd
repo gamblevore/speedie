@@ -410,7 +410,7 @@ function PerryIDE.CheckFB (|message| msg, |bool| check)
 
 function EditMeModified (guitextChangeEvent)
 	|| i = .ide
-	require i? // somehow we are getting called when we are nil?
+	require i?										// somehow we are getting called when we are nil?
 	i.LastSendTime = 0
 	require i.ProjectTab
 	i.EditMeTabRetryThing = 0
@@ -477,7 +477,7 @@ function OnShowExtraInfo (GUITextShowEvent)
 
 function PerryIDE.ShowImport (|string| name)
 	|| path = name
-	if path[0] != '/'
+	if path[] != '/'
 		ifn  (path contains "/")  or  (path contains "scproj")
 			path += ".scproj"
 		path = file.SpeedieDir.child(path)
@@ -485,6 +485,7 @@ function PerryIDE.ShowImport (|string| name)
 
 
 function JumpToDefinition (GUIAction)
+	opt norefcounts
 	|| rightclick = state == -1
 	|| cmd = state == -2
 	require (cmd or rightclick)
@@ -529,14 +530,6 @@ function message.CommandIsOK (|bool|)
 	if (self == "display") and (self == 1) and (.first == "")
 		return false
 	return true
-
-
-//function Message.DeclName (|Message|)
-//	opt norefcounts
-//	|| name = .Last
-//	if name == @Rel
-//		Return name.first
-//	return name
 
 
 function PerryIDE.BuildCmd (|string| cmd,  |message| where,  |string| name,  |string| reason, |message|)
@@ -701,7 +694,7 @@ function message.OwningFullName (|syntax| prm, |message|)
 
 	|| mod_class = .OwningModclass(false)
 	if mod_class and (mod_class ~!= "module" and "extend_module")
-		fn = @thg 
+		fn = @thg
 		if self ~= "constructor" or "destructor"
 			name = .name
 	  elseif mod_class ~= "module" and mod_class[0] == @arg // what if it's a class module?
@@ -714,7 +707,7 @@ function message.OwningFullName (|syntax| prm, |message|)
 	modname ?= "main"
 	rz.msg(fn, modname)
 	rz <~ prm
- 
+
 
 
 datatype AutoCompleteMode (int)

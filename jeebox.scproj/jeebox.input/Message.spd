@@ -718,14 +718,14 @@ Message is also
 			curr++
 	
 	
-	function UnEmbedStr
+	libinternal UnEmbedStr
 		|| s1 = .First
 		if (s1 == @Emb) and !s1.Next
 			s1.Remove
 			.Name = s1.Name
 
 
-	function FSListSep (|FastString| fs, |String| sep)
+	libinternal FSListSep (|FastString| fs, |String| sep)
 		opt norefcounts
 		for (ch.fast in self)
 			fs <~ sep
@@ -733,7 +733,7 @@ Message is also
 			fs <~ ch
 	
 
-	function FSListArg (|FastString| fs, |bool| AddLine=false)
+	libinternal FSListArg (|FastString| fs, |bool| AddLine=false)
 		opt NoRefCounts
 		|| hasp = .parent!=nil
 		fs.indent += hasp
@@ -800,7 +800,6 @@ Message is also
 			return .Name
 
 
-
 	function FirstName (|string|)
 		nil checker
 		opt norefcounts
@@ -841,14 +840,14 @@ Message is also
 			return .ReportFailiure(syx, name, nil)
 	
 	
-	function FastString.MsgErrorName (|string?| name)
+	libinternal FastString.MsgErrorName (|string?| name)
 		if (name)
 			self <~ " '"
 			self <~ name
 			self <~ "' "
 
 
-	function ReportFailiure (|syntax| s, |string?| name = nil, |message?| found = nil, |message|)
+	libinternal ReportFailiure (|syntax| s, |string?| name = nil, |message?| found = nil, |message|)
 		cpp_part CantFind
 		opt norefcounts
 		if !self and !found
@@ -929,6 +928,7 @@ Message is also
 
 
 	function GiveArg (|message|)
+		description "Always returns an @arg node as the last element. Creates one if needed."
 		Opt NoRefCounts
 		|| r = .last
 		if r == @arg
@@ -1203,10 +1203,9 @@ Message is also
 			return .name.Float(self)
 
 	function Float32 (|float|)
-		|| d = .float|float|
-		if d < 0: d = -d
-		expect (d <= float.max) ("Number won't fit in a float32")
-		return d
+		|| d = .float
+		expect (d.abs <= float.max|float64|) ("Number won't fit in a float32")
+		return d|float|
 
 	function Range (|intrange|)
 		return (.position, .position+.RangeLength)
@@ -1215,10 +1214,10 @@ Message is also
 		.RangeLength = r.width
 
 
-	function Yes (|bool| Default=false, |bool|)
+	inline Yes (|bool| Value=false, |bool|)
 		if self
-			return .name.yes(self)
-		return Default
+			Value = .name.yes(self)
+		return Value
 			
 
 	inline After (|int|)
@@ -1234,7 +1233,7 @@ Message is also
 		return .FindNested(@nil, s, false)
 
 
-	function Contains (|ind| p, |bool| AllowJustAfter=false, |bool|)
+	libinternal Contains (|ind| p, |bool| AllowJustAfter=false, |bool|)
 		cpp_part ContainsInd
 		opt norefcounts	// we want to put textview's insertion after a name and still find it
 						// like: abc      // abc is found still.
@@ -1247,6 +1246,7 @@ Message is also
 			return p.type == f
 
 	function IsContainer (|bool|)
+		embedded
 		|| f = .type
 		if (f >= @bra and f <= @arr) or (f == @arg) or (f == @msg)
 			return true

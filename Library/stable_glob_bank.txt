@@ -20,8 +20,8 @@ GUI__App_TouchFingersDown
 JB__Tk__DotInsertAllow
 JB__Tk__ErrorFlags
 GUI__ScrollInfo_JustClicked_
-GUI__Key_Debug
 GUI__SystemCursor_Curr
+GUI__Key_Debug
 JB__Rec__MemoryOK
 JB__Err_KeepStackTrace
 JB__Proc_CheckedParent
@@ -128,7 +128,7 @@ JB__zalgo_R
 JB__Tk_Using
 JB__MzSt_All
 GUI__App_Event
-GUI__Key_Record
 GUI__SystemCursor__Cursors
+GUI__Key_Record
 JB__CharSet_Props
 JB__Syx_TypeList
