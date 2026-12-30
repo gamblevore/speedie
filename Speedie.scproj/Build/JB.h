@@ -1842,10 +1842,10 @@ extern byte SC__ASM_NoisyASM;
 extern ASM_Encoder SC__ASM_Forms[128];
 extern ASM_Encoder SC__ASM_Encoders[256];
 #define kSC__ASM_TAIL ((ASM)2)
+#define kSC__ASM_FNC ((ASM)22)
 #define kSC__ASM_FNC3 ((ASM)23)
-#define kSC__ASM_FNC ((ASM)24)
+#define kSC__ASM_FNCX ((ASM)24)
 #define kSC__ASM_FNCX3 ((ASM)25)
-#define kSC__ASM_FNCX ((ASM)26)
 #define kSC__ASM_PHI ((ASM)254)
 #define kSC__ASM_MARK ((ASM)255)
 #define kSC__ASM_KNST2 ((ASM)4)

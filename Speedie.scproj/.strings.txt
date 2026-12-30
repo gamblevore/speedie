@@ -1459,7 +1459,7 @@
 "Will not compile any .cpp generated."
 "With"
 "Wrap"
-"Wrap callbacks in a bracket, before calling as function."
+"Wrap callbacks in a bracket, before calling as a function."
 "Wrapper classes must have a constructor that is a wrapper function."
 "Wrong first byte of XML"
 "Wrong param ("

@@ -31469,10 +31469,10 @@ void SC_Instruction__InstructionInit() {
 	SC_Instruction__Add(JB_LUB[2203], JB_LUB[1289], 2);
 	SC_Instruction__Add(JB_LUB[1870], JB_LUB[983], 4);
 	SC_Instruction__Add(JB_LUB[1870], JB_LUB[984], 5);
+	SC_Instruction__Add(JB_LUB[1814], JB_LUB[815], 22);
 	SC_Instruction__Add(JB_LUB[1814], JB_LUB[816], 23);
-	SC_Instruction__Add(JB_LUB[1814], JB_LUB[815], 24);
+	SC_Instruction__Add(JB_LUB[1800], JB_LUB[817], 24);
 	SC_Instruction__Add(JB_LUB[1800], JB_LUB[818], 25);
-	SC_Instruction__Add(JB_LUB[1800], JB_LUB[817], 26);
 	SC_Instruction__Add(JB_LUB[2220], JB_LUB[1292], 32);
 	SC_Instruction__Add(JB_LUB[2228], JB_LUB[1053], 33);
 	SC_Instruction__Add(JB_LUB[2230], JB_LUB[1291], 34);
@@ -49897,9 +49897,9 @@ SCObject* SC_Base_LookUpSub(SCNode* Self, JB_String* OrigName, Message* Exp, SCN
 	SCParamArray* ParamsArray = SC_PA_Constructor(nil, Exp, OrigName);
 	JB_Incr(ParamsArray);
 	SCNode* Curr = SC_PA_DetectDotSuper(ParamsArray, Self, Arg_Space);
-	Message* Paramshere = ((Message*)JB_List_Last(Exp));
-	SC_PA_PreReadTypes(ParamsArray, Arg_Space, Paramshere, Side);
-	bool CanFunction = (Paramshere) and ((!ParamsArray->IsAddress));
+	Message* ParamsHere = ((Message*)JB_List_Last(Exp));
+	SC_PA_PreReadTypes(ParamsArray, Arg_Space, ParamsHere, Side);
+	bool CanFunction = (ParamsHere) and ((!ParamsArray->IsAddress));
 	SCFunction* Missing = nil;
 	SCFunction* F = nil;
 	int LookupMode = 0;
@@ -49928,7 +49928,7 @@ SCObject* SC_Base_LookUpSub(SCNode* Self, JB_String* OrigName, Message* Exp, SCN
 					}
 					 else {
 						if (((SCDecl*)O)->Type->FuncProto) {
-							if (!((ParamsArray->IsDot or (!Paramshere)) and ((!SC_PA_SyntaxCast(ParamsArray))))) {
+							if (!((ParamsArray->IsDot or (!ParamsHere)) and ((!SC_PA_SyntaxCast(ParamsArray))))) {
 								JB_Msg_Fail(Exp, JB_LUB[1462]);
 								JB_EarlyDecr(ParamsArray);
 								return nil;
@@ -49957,7 +49957,7 @@ SCObject* SC_Base_LookUpSub(SCNode* Self, JB_String* OrigName, Message* Exp, SCN
 					}
 				}
 				ParamsArray->AllowSelfToConstructor = ((bool)(LookupMode & 1));
-				if ((Paramshere and (Paramshere->Type == kJB_SyxPrm)) and (JB_Object_FastIsa(O, &SCModuleData))) {
+				if ((ParamsHere and (ParamsHere->Type == kJB_SyxPrm)) and (JB_Object_FastIsa(O, &SCModuleData))) {
 					O = ((SCModule*)SC_Mod_GetTheNewer(((SCModule*)O)));
 					ParamsArray->AllowSelfToConstructor = false;
 				}
@@ -49982,11 +49982,11 @@ SCObject* SC_Base_LookUpSub(SCNode* Self, JB_String* OrigName, Message* Exp, SCN
 								JB_Msg_Fail(((SCFunction*)O)->Source, JB_LUB[757]);
 							}
 						}
-						if (Paramshere) {
-							JB_SetRef(Paramshere->Obj, O);
+						if (ParamsHere) {
+							JB_SetRef(ParamsHere->Obj, O);
 							if ((!ParamsArray->AllowSelfToConstructor) and (SC_Func_SyntaxIs(((SCFunction*)O), kSC__FunctionType_Constructor))) {
 								if (SC_Func_ReturnsObject(((SCFunction*)O))) {
-									SC_Msg_ConstructorAddNil(Paramshere, ParamsArray->IsDot and (!(JB_Object_Isa(Self, &SCModuleData))));
+									SC_Msg_ConstructorAddNil(ParamsHere, ParamsArray->IsDot and (!(JB_Object_Isa(Self, &SCModuleData))));
 								}
 							}
 						}
@@ -49995,19 +49995,23 @@ SCObject* SC_Base_LookUpSub(SCNode* Self, JB_String* OrigName, Message* Exp, SCN
 					}
 				}
 				if (O) {
-					ParamsArray->Found = true;
-					if (!SC_PA_SyntaxCast(ParamsArray)) {
-						if ((Purpose == kSC__Base_kPurposeDot) and ((!ParamsArray->IsAddress) and (JB_Object_FastIsa(O, &SCDeclData)))) {
+					if (ParamsHere) {
+						ParamsArray->Found = true;
+					}
+					if (!ParamsArray->HasProperParams) {
+						if ((Purpose == kSC__Base_kPurposeDot) and (((!ParamsArray->IsAddress)) and (JB_Object_FastIsa(O, &SCDeclData)))) {
 							JB_EarlyDecr(ParamsArray);
 							return ((SCDecl*)O);
 						}
 						if (JB_Object_FastIsa(O, &SCFunctionData)) {
-							if (!JB_Msg_OperatorIn(Exp, kJB_SyxDot)) {
+							if (Purpose != kSC__Base_kPurposeFunc) {
 								SCDecl* Pr = ((SCFunction*)O)->HasProto;
 								if (Pr) {
 									JB_EarlyDecr(ParamsArray);
 									return Pr;
 								}
+							}
+							if (!JB_Msg_OperatorIn(Exp, kJB_SyxDot)) {
 								JB_String* Err = JB_Str_OperatorPlus(JB_LUB[1384], ((SCFunction*)O)->Name);
 								if (Side and (!SC_PA_MacroSize(ParamsArray))) {
 									Err = JB_LUB[1102];
@@ -50063,19 +50067,19 @@ SCObject* SC_Base_LookUpSub(SCNode* Self, JB_String* OrigName, Message* Exp, SCN
 		 else if (!SC_PA_MadeError(ParamsArray)) {
 			JB_FreeIfDead(SC_Func_ArgsMatch(F, Contains, Arg_Space, ParamsArray, kJB_kTypeCastDescribeErrors | kJB_kTypeCastTrue));
 		}
-		if (Paramshere) {
-			JB_SetRef(Paramshere->Obj, F);
+		if (ParamsHere) {
+			JB_SetRef(ParamsHere->Obj, F);
 		}
 		JB_EarlyDecr(ParamsArray);
 		return F;
 	}
 	JB_String* ErrMsg = JB_LUB[0];
 	JB_Incr(ErrMsg);
-	if (ParamsArray->Found) {
-		JB_SetRef(ErrMsg, JB_LUB[1382]);
-	}
-	 else if ((!Paramshere)) {
+	if ((!ParamsHere)) {
 		JB_SetRef(ErrMsg, JB_Str_Append4(JB_LUB[675], OrigName, JB_LUB[586], nil));
+	}
+	 else if (ParamsArray->Found) {
+		JB_SetRef(ErrMsg, JB_LUB[1382]);
 	}
 	 else if (ParamsArray->IsDot) {
 		FastString* _fsf1 = JB_FS_Constructor(nil);
@@ -62055,4 +62059,4 @@ SortComparison SC_Mod__Sorter(SCModule* Self, SCModule* B) {
 
 }
 
-// -5199168414638864590 4258438447107064343
+// 3512468482058984891 -3304953595516366645
