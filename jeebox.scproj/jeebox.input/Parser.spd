@@ -1407,10 +1407,9 @@ extend Message
 
 	syntax is (|MessageFlags| F, assigns:|bool|)
 		if self
-			if Value
-				.flags |= f
-			  else
-				.flags &= ~F
+			|| C = .flags&~F
+			C |= f*value
+			.flags = C
 
 
 
