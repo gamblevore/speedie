@@ -517,17 +517,10 @@ function PerryIDE.FuncText (|message| spd_func, |message|)
 	|| Last = rz.last
 		|| oop = spd_func.EntireRange
 		last <~ oop.x
-		oop.x2 += .editme[oop.x2].iswhite
-		Last.msg(@sstr, .editme[oop])
-
-
-//function message.IsDeclName (|bool|)
-//	opt norefcounts
-//	|| p = .parent!
-//	if (p == @decl)
-//		return p.second == self
-//	if (p == @rel) and (p in @decl)
-//		return .isfirst
+		|| e = .editme
+		oop.x2 += e[oop.x2].iswhite
+		oop.x1 -= e[oop.x1-1] == '/'
+		Last <~ (@sstr, e[oop])
 
 
 function message.CommandIsOK (|bool|)

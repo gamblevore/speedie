@@ -189,12 +189,14 @@ Message is also
 	
 	syx Tmp (Statement)
 		Opt NoRefCounts
+		if .IsRoot and self is BreakPoint
+			fs <~ "/" // i think?
 		|| n = .name
 		if n and (CharSet.NameMid contains n) and !(n[].IsInt)
 			fs <~ n // a lot of fuss for one tmp.
 		  else
 			fs <~ '+'
-			fs.AppendQuotedEscape(.name, '\'')
+			fs.AppendQuotedEscape(n, '\'')
 
 		|| ch = .First$
 		|| HasArg = false
@@ -735,14 +737,17 @@ Message is also
 		opt NoRefCounts
 		|| hasp = .parent!=nil
 		fs.indent += hasp
-		
 		AddLine |= hasp
+		
 		if .name
 			AddLine = true
 			fs.IndentLine
 			fs <~ "^"
 			fs.AppendQuotedEscape(.name)
+
 		for ch.fast in self
+			if ch is BreakPoint
+				fs <~ '/'
 			if AddLine
 				fs.IndentLine
 			fs <~ ch

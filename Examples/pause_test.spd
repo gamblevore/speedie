@@ -4,7 +4,7 @@
 
 main
 	|| i = 0
-	|| b = 1
+	|| b = 0.abc
 	while 1
 		app.Sleep(0.25s)
 		i++
@@ -12,6 +12,7 @@ main
 		if i isa 3 and b isa 2
 			printline i.Render
 
-function int.abc (|int|)
-	opt noinline
+/function int.abc (|int|)
+	opt noinline // oof
 	return self + 1
+
