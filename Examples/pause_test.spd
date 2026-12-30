@@ -4,10 +4,11 @@
 
 main
 	|| i = 0
+	|| b = 1 // uncommenting this fixes the bug????
 	while 1
 		app.Sleep(0.5s)
 		i++
-		i.abc
+		b = b.abc
 		if i isa 3
 			printline i.Render
 
