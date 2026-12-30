@@ -1081,10 +1081,12 @@ function scfunction.Transform ()
 	
 	if .HasProto and Options.GenFlowLogCode
 		arg.GenProtoFlow
-				
 	
 	space.ProcessLinkage( arg, FuncLinkageTable, self is cpp )
 	if self Isnt cpp
+		if .source is BreakPoint
+			arg.AddDebugger // so I can debug main-args
+		
 		|| r_z = Tran_Result( self )
 		Tran_All( self, arg, space )
 		if r_z
@@ -1099,7 +1101,18 @@ function scfunction.Transform ()
 		.BuildConstructorDestructor
 		Tran_All( self, arg, space )
 	
+		
 	scfunction.CurrFunc = nil
 	scmodule.curr = nil
+
+
+function message.AddDebugger
+	opt norefcounts
+	using self
+		.first = @tmp + "debugger"
+
+
+
+
 
 
