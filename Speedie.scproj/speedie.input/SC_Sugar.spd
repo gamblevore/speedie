@@ -212,7 +212,7 @@ function message.InsertMainArgs (|message| prms)
 
 	|| FirstArg = macro.new(src.parsejbin, false)	
 	using prms
-	.AppendMacro(FirstArg, [Usage.msg])
+	.AppendMacro(FirstArg, [@str+Usage])
 	
 	if !prms.MainArgHasArray
 		macros.mainargNone.clean

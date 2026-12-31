@@ -169,10 +169,6 @@ inline int.Msg (|message|)
 	opt norefcounts
 	return @num.msg(.render)
 
-inline string.Msg (|message|)
-	opt norefcounts
-	return @str.msg(self)					// wait... why render?
-
 inline bool.Msg (|message|)
 	opt norefcounts
 	return @thg.msg(.string)

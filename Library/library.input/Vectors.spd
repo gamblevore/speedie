@@ -129,7 +129,7 @@ datatype ivec4
 	
 	operator contains (|ivec4| v, |bool|)
 		disabled "why?"
-		return .contains(v.x1y1) and .contains(v.x2y2)
+//		return .contains(v.x1y1) and .contains(v.x2y2)
 	
 	operator overlaps (|ivec4| v, |bool|)
 		if v.x2 > .x1  and  v.x1 < .x2 

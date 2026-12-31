@@ -903,6 +903,7 @@ function message.NotNilRZ (|scdecl| type,  |SCNode|space)
 	|| Nel = rel.last$
 	if nel == @type
 		nel = nel.first
+	
 	if (nel isthing "nil") and type.isnormalobject
 		nel.become(@dot, "new")
 		nel <~ (@thg, type.type.name)
