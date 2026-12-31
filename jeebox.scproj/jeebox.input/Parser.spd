@@ -1078,7 +1078,7 @@ ive been~running #since morning
 			  elseif (c == '/')
 				|| c2 = d[n]
 				if (c2 != '/' and c2 != '*')
-					if state&2					// allow  /  in case some people really don't like the \r thing
+					if state&2  or  n == 1
 						if lin.IsDebug > 1
 							.ErrorAdd("Invalid breakpoint", n-1)
 						lin.IsDebug = 3
