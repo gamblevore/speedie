@@ -12,7 +12,7 @@ main
 		if i isa 3 and b isa 2
 			printline i.Render
 
-/function int.abc (|int|)
+function int.abc (|int|)
 	opt noinline // oof
 	return self + 1
 
