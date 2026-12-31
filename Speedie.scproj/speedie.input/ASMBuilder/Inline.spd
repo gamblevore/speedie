@@ -37,12 +37,16 @@ function assembler.TryInline (|message| Prms, |asmreg| Dest, |SCFunction| Fn, |i
 		if TryInlineTrap == -1
 	  else
 		|| TryInlineTrap = 0
+
+	if fn.returncount > 1
+		(dest isnt negate)
 	|| st = .StartInlineState(prms, dest, fn)
 		
 	.backupfat(.curr)
 	|fatrange| LL
 	|| r = .TryInlineSub(prms, fn, AllowedGain, LL)
-		r = r.negafix(dest)
+//		r = r.negafix(dest)		// why did I add this?
+								// just seems to cause problems
 		if fn is constructor
 			|| des = fn.cls!.DestructorFunc
 				.ASMReach(des)
@@ -194,7 +198,9 @@ function SetInlineDest (|message| prms, |asmreg| dest, |scfunction| fn, |asmreg|
 			require .TempCheck(dest)
 			dest2 = .FunctionDestination(prms, dest, fn)			// better to put this in the right place...
 	
-	dest2 = dest2.simplify // ||| (dest & asmreg.TempFlags + asmreg.Set + asmreg.NewlyDeclared) // put in later
+	|| InlineFlagsKeep = asmreg.tempflags		// ASMReg.Set + ASMReg.NewlyDeclared // perhaps treat like negate
+	InlineFlagsKeep |= asmreg.negate			// unsafe negates already removed, so OK to keep.
+	dest2 = dest2.ReallySimplify ||| (dest2 & InlineFlagsKeep)
 	dest2.µtype = fn.ASMReturn.ASMRegType
 	if !dest2.reg
 		(dest2 is discard)
@@ -214,7 +220,6 @@ function TryInlineSub (|Message| prms, |SCFunction| fn, |int| AllowedGain, |fatr
 	
 	|SavedRegisters| svregs
 	svregs.Collect(fn.args, self)
-
 	.MarkInlinedFunction(prms.parent!)
 	|InlineInfo| Info
 	target debug
