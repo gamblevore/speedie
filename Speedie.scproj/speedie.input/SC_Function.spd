@@ -1510,7 +1510,7 @@ function message.BackTrackCC (|message|)
 function Tran_BreakPoint (TranFunc)
 	opt norefcounts
 	if (node is inserted and breakpoint) and (node == @tmp)
-		return compiler.program	// done already!
+		return true
 	
 	(node isnt BreakPoint)
 	using node
@@ -1521,7 +1521,7 @@ function Tran_BreakPoint (TranFunc)
 		node.BackTrackCC.prev = trap // go before compiler-created stuff too!
 		if options.modecpp
 			Tran_DebugAt( fn, trap, name_space )
-	return compiler.program
+	return true
 		
 
 

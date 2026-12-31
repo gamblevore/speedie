@@ -1084,14 +1084,12 @@ function scfunction.Transform ()
 	
 	space.ProcessLinkage( arg, FuncLinkageTable, self is cpp )
 	if self Isnt cpp
-		if .source is BreakPoint
-			arg.AddDebugger // so I can debug main-args
-		
 		|| r_z = Tran_Result( self )
 		Tran_All( self, arg, space )
 		if r_z
 			Tran_ResultFinish( self, r_z, space, arg )
 		parser.Using.Flags = 0
+		.AddBreak(arg, space)
 
 	if !StillOK
 		.SavedError = StdErr.LastError
@@ -1100,19 +1098,14 @@ function scfunction.Transform ()
 		.CallParents					// hehe 🥰
 		.BuildConstructorDestructor
 		Tran_All( self, arg, space )
-	
 		
 	scfunction.CurrFunc = nil
 	scmodule.curr = nil
 
 
-function message.AddDebugger
+function scfunction.AddBreak (|message| arg, |scnode| Space)
 	opt norefcounts
-	using self
-		.first = @tmp + "debugger"
-
-
-
-
-
-
+	|| src = .source
+	if src is BreakPoint
+		|| f = arg.first
+			Tran_BreakPoint(self, f, space)
