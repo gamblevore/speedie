@@ -1863,7 +1863,7 @@ class TextView (GUIControl)
 			y -= H
 			Remain -= H
 			if Draw
-				.DrawOneLine(where, D, y, usecol)
+				.DrawOneLine(where, D, y, UseCol)
 			d++
 			if !d
 				._CanSeeLastLine = true

@@ -393,6 +393,8 @@ libinternal textview.DrawBackGround (|image| Where, |int| y, |imagepixel| col)
 
 libinternal textview.DrawLighter (|image| Where, |int| y)
 	|| col = (1.0, 1.0, 1.0, 0.06)
+	if !.HasFocus
+		col.a = 0.03
 	.drawbackground(Where, y, col.px)
 
 
