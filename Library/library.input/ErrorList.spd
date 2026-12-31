@@ -23,7 +23,7 @@ class ErrorReceiver
 	|int|					WarnCount
 	|ErrorSeverity|			LowerErrorsTo
 	|ErrorSeverity|			Filter
-	|byte|					PrintNewErrors
+	|ErrorPrintMode|		PrintMode
 	|string|				Source
 
 	constructor
@@ -76,8 +76,8 @@ class ErrorReceiver
 			err.StackTrace ?= app.StackTrace
 
 		if err.isbad
-			|| CanPrint = .PrintNewErrors
-			if Canprint and ((CanPrint != ErrorFlags.PrintFirst) or !.errorcount)
+			|| CanPrint = .PrintMode
+			if Canprint and ((CanPrint != PrintFirst) or !.errorcount)
 				printline err.render
 				target debug
 					if err.severity > Errorseverity.problem
@@ -234,6 +234,7 @@ class ErrorReceiver
 
 
 	module
+		visible false
 		|bool| _MemoryOK = true
 			
 		
@@ -246,6 +247,9 @@ class ErrorReceiver
 			
 	constants
 		InternalError = "Internal Error"
+		Silent = 0
+		PrintFirst = 1
+		PrintAll = 2
 	
 
 
@@ -299,10 +303,3 @@ extend faststring
 		cpp_part Fail
 		inlined
 		.GetResult.SyntaxExpect
-
-
-datatype ErrorMarker (int)
-	syntax cast (|bool|)
-		inlined
-		return stderr.errorcount == self
-
