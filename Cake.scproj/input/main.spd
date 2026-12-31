@@ -7,7 +7,7 @@
 main
 	opt NoRefCounts	
 	target debug
-		stderr.PrintNewErrors = ErrorFlags.PrintFirst
+		stderr.PrintMode = ErrorPrintMode.PrintFirst
 		cakerun.TestOffsets
 
 	require Globals.VerifyGlobs
