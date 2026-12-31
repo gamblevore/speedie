@@ -189,8 +189,6 @@ Message is also
 	
 	syx Tmp (Statement)
 		Opt NoRefCounts
-		if .IsRoot and self is BreakPoint
-			fs <~ "/" // i think?
 		|| n = .name
 		if n and (CharSet.NameMid contains n) and !(n[].IsInt)
 			fs <~ n // a lot of fuss for one tmp.
@@ -746,8 +744,9 @@ Message is also
 			fs.AppendQuotedEscape(.name)
 
 		for ch.fast in self
-			if ch is BreakPoint
-				fs <~ '/'
+//			if ch is BreakPoint
+//				fs <~ '/'
+//			// would need to be \n\\\t
 			if AddLine
 				fs.IndentLine
 			fs <~ ch
