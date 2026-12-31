@@ -587,7 +587,7 @@ function Argument (NilTrackerFn)
 		|| prev = rz
 		rz = .SyncJump(s, T ||| nilcheckmode.Disappears)
 		if prev is borked
-			stderr.PrintNewErrors = .oldprint
+			stderr.PrintMode = .oldprint
 			if stderr.ok
 				target debug
 					.SyncJump(s, T ||| nilcheckmode.Disappears)
@@ -735,8 +735,8 @@ function EqualsRel (NilTrackerFn)
 
 
 function Fail (NilTrackerFn)
-	.OldPrint = stderr.PrintNewErrors
-	stderr.PrintNewErrors = 0
+	.OldPrint = stderr.PrintMode
+	stderr.PrintMode = 0
 	return nilstate.borked
 
 

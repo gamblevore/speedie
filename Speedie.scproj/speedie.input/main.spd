@@ -63,9 +63,9 @@ function compiler.SetupEnv
 		app.ThreadName = "SpeedieDebug"
 	options.RainbowTerm = File.Std.Out.IsTerminal
 	target debug
-		stderr.PrintNewErrors = errorflags.PrintFirst
+		stderr.PrintMode = ErrorPrintMode.PrintFirst
 	if app.parent
-		stderr.PrintNewErrors = 0
+		stderr.PrintMode = 0
 		options.RainbowTerm = false
 	file.SpeedieDir
 	

@@ -226,7 +226,7 @@ module Feedback
 			
 		+'breakonerr'  // nothing uses this? remove?
 			Explain(Purpose)$
-			stderr.PrintNewErrors = value.optionint
+			stderr.PrintMode = value.optionint
 		
 		+'path'
 			Explain(Purpose)$

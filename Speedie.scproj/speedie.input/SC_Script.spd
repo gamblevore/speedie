@@ -7,7 +7,7 @@ function compiler.UsingScript (|file| f, |file|)
 	
 	rz = feedback.TryUseProject(f, true).ScriptLocation.file
 	
-	stderr.PrintNewErrors = 0
+	stderr.PrintMode = 0
 	
 	options.output_path = rz
 	options.scripting = true
