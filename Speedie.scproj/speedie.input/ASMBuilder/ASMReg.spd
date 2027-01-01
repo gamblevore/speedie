@@ -345,6 +345,7 @@ datatype ASMReg (uint64)
 			rz.fatindex = index
 
 		function New (|asmreg|)
+			opt inline
 			|| Zero = ASMReg.const ||| asmreg.param ||| datatypecode.uint64
 			zero.FatIndex = 1
 			return zero

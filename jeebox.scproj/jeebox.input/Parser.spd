@@ -1434,10 +1434,10 @@ datatype MessageFlags (uint16)
 		// These are not set during parse, but after.
 		Inserted			= 0x0800				// Jeebox sets this on messages created via "syntax using"".
 		MacroMade			= 0x1000				// This is set via Jeebox's Macro system.
+		MacroInserted		= MacroMade+Inserted
 
 		// These are set during parse.
 //		SplitHere			= 0x2000				// Tells compressed jbin to split the document at this point. // removed
 		Style2				= 0x4000				// Alters render style. +"name" vs name
 		BreakPoint			= 0x8000				// This message begun with a breakpoint. (The '/' char)
-		MacroInserted		= MacroMade+Inserted
 

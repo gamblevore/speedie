@@ -291,8 +291,15 @@ function ConstConvert  (|assembler| self, |message| exp, |ASMReg| dest, |ASMReg|
 	return .NumToReg(exp, dest, K, new)
 
 
-function SetRel (fn_asm)						// function relset (
-	opt	norefcounts								//     x[func()] = y++
+function SetRel (fn_asm)
+	opt	norefcounts
+	if !exp.IReallyDontLikeArchons
+		return SetRelSub(self, exp, dest)
+	return SetRelSub(self, exp, dest).IncrFat	// incrpost and incr-pre should also incr the ASM!
+	
+	
+function SetRelSub (fn_asm)						// function relset (
+	opt	norefcounts								//     x[func()] = y++	
 	|| F = exp.first!.ASMUnbra
 
 	exp = exp.last!
@@ -311,7 +318,6 @@ function SetRel (fn_asm)						// function relset (
 
 	|| Src = .µGetPrms(exp, dest)
 	(Src is Set)
-	// if I change this to incr the ASM, then IncrPost and IncrPre should too.
 	return .µ(F, Src) ||| asmreg.discard
 
 

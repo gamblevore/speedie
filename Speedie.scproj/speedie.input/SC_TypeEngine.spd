@@ -407,7 +407,7 @@ function TypeOfUnit (ExprResolver)
 	|| D = type.typenormal.copydecl
 	|uint64| X = val|int64|					// needs cast to int first, or negative numbers become zero.
 	|| CanFloat = type.TypeInfo.isfloat
-	if !CanFloat// and !(type == typeint and mul != 0.0)
+	if !CanFloat							// and !(type == typeint and mul != 0.0)
 		CanFloat = it.name contains '.'
 	
 	if type == TypeDuration

@@ -2,9 +2,7 @@
 
 							/// Get perry ASMing ///
 
-* order of ASM wrong in tetris
-	* B = '*' ||| Tetronimo.Real
-	* B |= !b // unnecessary BFLG
+* B |= !b // unnecessary BFLG
 * behaviour FrameStep / draw...  getting bad params
 
 *   function IsPale (|bool|)

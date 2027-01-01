@@ -219,3 +219,19 @@ function asmreg.IncrFat (|asmreg|)
 		if .reg and self is Const  // sigh
 	return self
 
+
+function message.IReallyDontLikeArchons (|bool|)
+	description "Negative beings begone! We are dreaming of pink pony land now!"
+	opt norefcounts
+	if self isnt MacroInserted
+		if .second isnt MacroInserted
+			|| fn = SCFunction.CurrFunc!
+			require !fn.MinOpt and !fn.IsLibrary			// lib funcs cant be stepped into.
+			require fn isnt OptInline						// inline should get rid of stuff.
+			|| arg = .MsgArg // what about statement expressions?
+			return !arg or !arg.IsStatementExpr				// why not these too
+
+	
+	
+	
+	
