@@ -77,6 +77,8 @@ typedef int ErrorInt;
 
 typedef int ErrorMarker;
 
+typedef byte ErrorPrintMode;
+
 typedef byte ErrorSeverity;
 
 typedef int ExitCode;
@@ -910,7 +912,7 @@ JBClass ( JB_ErrorReceiver , JB_Object ,
 	JB_Error* Errors;
 	ErrorSeverity Filter;
 	ErrorSeverity LowerErrorsTo;
-	byte PrintNewErrors;
+	ErrorPrintMode PrintMode;
 	int MaxProblems;
 	int ErrorCount;
 	int ProblemCount;
@@ -2217,9 +2219,9 @@ extern ASM SC__ASMType_WriteASM[5];
 #define kJB__ErrorFlags_DontStrip ((uint)1)
 #define kJB__ErrorFlags_PreferNoRenderPath ((uint)2)
 #define kJB__ErrorFlags_Parse ((uint)4)
-#define kJB__ErrorFlags_Silent ((int)0)
-#define kJB__ErrorFlags_PrintFirst ((int)1)
-#define kJB__ErrorFlags_PrintAll ((int)2)
+#define kJB__ErrorPrintMode_Silent ((uint)0)
+#define kJB__ErrorPrintMode_PrintFirst ((uint)1)
+#define kJB__ErrorPrintMode_PrintAll ((uint)2)
 #define JB__ErrorSeverity__ErrorNames JB__.ErrorSeverity__ErrorNames
 #define kJB__ErrorSeverity_OK ((uint)0)
 #define kJB__ErrorSeverity_Hint ((uint)1)
@@ -2283,9 +2285,9 @@ extern ASM SC__ASMType_WriteASM[5];
 #define kJB__MaybeBool_MaybeTrue ((uint)9)
 #define kJB__MessageFlags_Inserted ((uint)2048)
 #define kJB__MessageFlags_MacroMade ((uint)4096)
+#define kJB__MessageFlags_MacroInserted ((uint)6144)
 #define kJB__MessageFlags_Style2 ((uint)16384)
 #define kJB__MessageFlags_BreakPoint ((uint)32768)
-#define kJB__MessageFlags_MacroInserted ((uint)6144)
 #define kJB__MoveCode_Right ((uint)1)
 #define kJB__MoveCode_Left ((uint)2)
 #define kJB__MoveCode_Up ((uint)4)
@@ -2550,6 +2552,9 @@ extern JB_String* SC__Cpp_CppLicenceStr;
 #define kJB__Wrap_kFree ((int)1)
 #define JB__Rec__MemoryOK JB__.Rec__MemoryOK
 #define kJB__Rec_InternalError ((JB_StringC*)JB_LUB[898])
+#define kJB__Rec_Silent ((int)0)
+#define kJB__Rec_PrintFirst ((int)1)
+#define kJB__Rec_PrintAll ((int)2)
 #define kJB__fix_TypeValue ((int)0)
 #define kJB__fix_TypeObj ((int)1)
 #define kJB__fix_TypeStem ((int)2)
@@ -4877,8 +4882,6 @@ ASMReg SC_Reg_xC2xB5TypeSet(ASMReg Self, uint /*DataTypeCode*/ Value);
 
 ASMReg SC_Reg__NewWithIntUint16(int Reg, uint /*u16*/ Index);
 
-ASMReg SC_Reg__NewWith0();
-
 
 
 // ASMType
@@ -4957,6 +4960,8 @@ ASMReg SC_ASMType__ReturnOpt(Assembler* Self, ASMReg Ret);
 ASMReg SC_ASMType__Second(Assembler* Self, Message* Exp, ASMReg Dest);
 
 ASMReg SC_ASMType__SetRel(Assembler* Self, Message* Exp, ASMReg Dest);
+
+ASMReg SC_ASMType__SetRelSub(Assembler* Self, Message* Exp, ASMReg Dest);
 
 ASMReg SC_ASMType__Sheb(Assembler* Self, Message* Exp, ASMReg Dest);
 
@@ -5105,6 +5110,9 @@ bool SC_DeclMode_SyntaxIs(DeclMode Self, DeclMode O);
 
 
 // ErrorMarker
+
+
+// ErrorPrintMode
 
 
 // ErrorSeverity
@@ -7712,8 +7720,6 @@ JB_String* SC_SCObject_Render(SCObject* Self, FastString* Fs_in);
 
 void SC_SCObject_SetLibOrEmbed(SCObject* Self, Message* Node, uint /*SCObjInfo*/ Info);
 
-bool SC_SCObject_syntaxequals(SCObject* Self, JB_String* Name);
-
 void SC_SCObject_Fail(SCObject* Self, JB_String* Error);
 
 bool SC_SCObject_SyntaxIs(SCObject* Self, uint /*SCObjInfo*/ I);
@@ -7925,8 +7931,6 @@ void SC_Str_MiniName(JB_String* Self, FastString* Fs, bool IsClass);
 
 JB_String* JB_Str_Moat(JB_String* Self, JB_String* Prepend);
 
-Message* JB_Str_Msg(JB_String* Self);
-
 JB_String* JB_Str_Name(JB_String* Self);
 
 ivec2 JB_Str_NamePart(JB_String* Self, bool RemovePath);
@@ -8040,8 +8044,6 @@ bool SC_Str_TargetThg(JB_String* Self, Message* Err);
 TerminalColor JB_Str_TerminalColor(JB_String* Self);
 
 JB_String* JB_Str_TitleCase(JB_String* Self, FastString* Fs_in);
-
-bool SC_Str_trap(JB_String* Self, Message* Msg);
 
 JB_String* JB_Str_Trim(JB_String* Self, CharSet CS);
 
@@ -8823,6 +8825,8 @@ Ind SC_Msg_InvisibleReturn(Message* Self, int File);
 
 uint SC_Msg_InvisibleSrcLoc(Message* Self);
 
+bool SC_Msg_IReallyDontLikeArchons(Message* Self);
+
 bool SC_Msg_IsAddr(Message* Self);
 
 MaybeBool SC_Msg_IsAlwaysBool(Message* Self);
@@ -9567,7 +9571,7 @@ void JB_Msg_XPI__(Message* Self, FastString* Fs);
 
 void JB_Msg_XTxt__(Message* Self, FastString* Fs);
 
-bool JB_Msg_Yes(Message* Self, bool Default);
+bool JB_Msg_Yes(Message* Self, bool Value);
 
 void JB_Msg_Yoda__(Message* Self, FastString* Fs);
 
@@ -10734,6 +10738,8 @@ SortComparison SC_File__Sorter(SCFile* Self, SCFile* B);
 
 
 // JB_SCFunction
+void SC_Func_AddBreak(SCFunction* Self, Message* Arg, SCNode* Space);
+
 void SC_Func_AddConstructorReturn(SCFunction* Self, Message* Prms);
 
 void SC_Func_AddConstructorReturn2(SCFunction* Self);
@@ -11325,6 +11331,8 @@ inline bool SC_Reg_IsFloat(ASMReg Self);
 
 inline bool SC_Reg_IsSmall(ASMReg Self);
 
+inline ASMReg SC_Reg__NewWith0();
+
 inline NilState SC_nil_SetNilness(ArchonPurger* Self, SCDecl* D, uint /*NilState*/ New);
 
 inline bool SC_Reg_IsInt(ASMReg Self);
@@ -11538,6 +11546,12 @@ inline bool SC_Reg_IsFloat(ASMReg Self) {
 
 inline bool SC_Reg_IsSmall(ASMReg Self) {
 	return (JB_TC_ByteShift(((DataTypeCode)Self)) < 3);
+}
+
+inline ASMReg SC_Reg__NewWith0() {
+	ASMReg Zero = kSC__Reg_Const | (kSC__Reg_Param | kJB__TC_uint64);
+	Zero = SC_Reg_FatIndexSet(Zero, 1);
+	return Zero;
 }
 
 inline NilState SC_nil_SetNilness(ArchonPurger* Self, SCDecl* D, uint /*NilState*/ New) {
