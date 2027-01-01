@@ -773,6 +773,20 @@ VMOpt __jb_restrict void BridgeEntry (CakeVM& vm, ASM* CodePtr, CakeRegister* r,
 }
 
 
+VMOpt int64 std_clamp2 (int64 v, int64 lo, int64 hi, int64 Op) {
+	if (Compare4_Smallu) {
+		v = v << 32 >> 32;
+		lo = lo << 32 >> 32;
+		hi = hi << 32 >> 32;
+	}
+		
+	if (v < lo)
+		return lo;
+	if (v > hi)
+		return hi;
+	return v;
+}
+
 VMOpt ivec4 QMax (ivec4 A, ivec4 B) {
 	return (ivec4){
 		std::max(A[0], B[0]),

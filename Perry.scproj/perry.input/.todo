@@ -2,11 +2,24 @@
 
 							/// Get perry ASMing ///
 
+* order of ASM wrong in tetris
+	* B = '*' ||| Tetronimo.Real
+	* B |= !b // unnecessary BFLG
+* behaviour FrameStep / draw...  getting bad params
+
 *   function IsPale (|bool|)
 		|| x = .log2
 		// .log2 just becomes "whatever" was last in the buffer...!!! BSST, BFLG, MUL, anything.
 * setting vec3 (ShaderToy.constructor .cam) only writes 8 bytes
 * -30s becomes gtab?
+
+* open/close var jumping around
+	* stepping also jumps scroll of stack to top
+	* loses the selection too easily
+* darker colors for vars, to make more distinct
+* arrays/lists with custom properties (like guicontrol), should have a row named "children" to split it up.
+* "runto" feature!
+
 
 * asmreg.New. Should we always keep ALL the consts? Really? its nice for debugging, but...
 	* 1s*604800 not asm displaying properly (value is ok though)

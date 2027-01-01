@@ -77,9 +77,9 @@
 ı DIV2:;
 	i1 = Div2(i2, Div2_Clearu, Div2_Downu);
 ı ICLM:;
-	i1 = std_clamp(btc(i2), btc(i3), btc(i4));
+	i1 = std_clamp2(i2, i3, i4, Op);
 ı UCLM:;
-	u1 = std_clamp(btc(u2), btc(u3), btc(u4));
+	u1 = std_clamp2(u2, u3, u4, Op);
 ı ADDM:;
 	i1 = i2 + (ii3 << AddOrSubM_Shu);
 ı SUBM:;

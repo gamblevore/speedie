@@ -897,7 +897,7 @@ function Tran_FuncTable (|Message| msg, |bool|) // tran_Dispatch
 
 
 
-function message.NotNilRZ (|scdecl| type,  |SCNode|space)
+function message.NotNilRZ (|scdecl| type, |SCNode| space)
 	opt norefcounts
 	|| rel = .last$
 	|| Nel = rel.last$
