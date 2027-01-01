@@ -99,18 +99,11 @@ And some may prefer a small community. Perhaps a student or someone who enjoys l
 I prefer coding in Speedie to any other language, including C++.
 
 
+# Goals And Contributing
 
-# Goals #
-I have a lot of long-term goals... Overall, I want to make programming a whole lot more fun. Here goes for a partial-list of goals!
+If you are interested in Speedie's future direction have a look at my [goals page](Documentation/Goals.md). Or if you want to contribute, also take a look at my goals. My goals are more focussed on art and spirituality or creativity, despite being highly technical.
 
-* "Stepping backwards-in-time, through code" to see WHERE a problem originated from, would reduce a lot of the pain in debugging. I know how to do this nicely.
-* I want to embed Speedie within a game-engine, that can be used for anything, kind of like Roblox. But designed for fast real-time-action much more than Roblox.
-* I actually want to design a game (someday) where you can do programming without writing code, in fact the shape of the levels and monsters or items within the levels would implicitly write code for you. So basically the whole experience would become very metaphorical and dream-like. You would write code through your adventures.
-* I'd like to create a space for the original goals of Jeebox. This includes perfect translation of human language, and making the computer sensibly work with human commands. This needs a community, theres no way I can do this myself. Using Jeebox for AI is a goal, but this will have to be community driven. It's quite possible that "It won't be fun to do first" and "there are more fun directions to follow first" such as more visual-programming route.
-* I'm still interested in MMI (Mind Machine Interfacing) using quantum-entropy, so perhaps Speedie could be modified to be good at it. But I want to steer clear of "financial predictions" and stick to the "lets use it for play" (like using randomness for games) kind of thing, so it might have to come **after** making a good gaming system? Using MMI for financial-predictions is kind of a cursed-genre.
-* Perhaps visualisation of data-structures within a game-engine could be cool? As a way to explore your data and debug things.
-
-On a personal level, outside of Speedie, I'd love to work on anything helping to restore nature or make technology less harmful. Such as helping retune wifi or EM-emissions of tech to **not** drain our health.
+The biggest goal that needs help is promotion, especially around sponsorship and making people want to support and believe in Speedie. I want Speedie to be a community supported project, so that the influences are always ordinary people (or extraordinary people, just not businesses like Oracle). If you are good at making videos or popular programming websites or social groups, you can contact me at [theo@jeebox.org](mailto:theo@jeebox.org)
 
 
 # Installation #
