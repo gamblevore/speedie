@@ -82,7 +82,7 @@ datatype ASMReg (uint64)
 			return f.f32|float64|
 
 	function Simplify (|asmreg|)
-		return .ReallySimplify ||| (self & tempflags) // OKAsTemp
+		return .ReallySimplify ||| (self & tempflags)
 
 	function ReallySimplify (|asmreg|)
 		return self|uint16||asmreg|
