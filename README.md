@@ -113,15 +113,13 @@ The biggest goal that needs help is promotion, especially around sponsorship and
 
 Thats all!
 
-This little build script, knows how to build Speedie, collect dependancies (SDL2), and works on both MacOS and Linux.
+This little build script, knows how to build Speedie, collect the _(optional)_ SDL2 dependancy. It also works on both MacOS and Linux.
 
-If you downloaded `speedie` without cloning, the script `speedie/make.sh` still works the same.
+`speedie/make.sh` works the same if you downloaded via .zip instead of cloning.
 
-# SymLinks #
+_Some systems may need you to run `sudo speedie/make.sh` to install symlinks into `/usr/local/bin`_
 
-Some systems may need you to run `sudo speedie/make.sh` to install symlinks into `/usr/local/bin`
-
-Installed command-line symlinks will break if the folder is moved after install. So you will want to settle on a fixed location. I recommend using `/usr/local/speedie/`.
+_Installed command-line symlinks will break if the folder is moved after install. So you will want to settle on a fixed location. I recommend using `/usr/local/speedie/`._
 
 
 
