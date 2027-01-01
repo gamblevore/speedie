@@ -13,10 +13,11 @@ Areas that need improvement:
 * Windows compatibility
 * Documentation + examples + fun game-demos
 * Improving the GUI to be more snazzy (SDF fonts would be nice)
-* Work on virtual machine.
+* OpenCL integration
+* The virtual machine
 * Promotion! (main help needed here)
 * Sponsorship or even help towards gaining sponsorship
-* Help building something people can believe in
+* Building something people can believe in
 
 There could be a middle ground: Hiring me to do work in Speedie for you. You'd be getting a programmer and be supporting Speedie's development.
 
