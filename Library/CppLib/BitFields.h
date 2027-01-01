@@ -72,6 +72,4 @@
 #define piv2	(r[n2].Ivec[(VecOpPart_Modeu>>2)&3])
 #define piv3	(r[n3].Ivec[(VecOpPart_Modeu>>4)&3])
 
-#define btc(x)  ((x)<<(Compare4_Smallu<<5))
-
 
