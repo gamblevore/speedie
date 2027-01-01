@@ -1,6 +1,6 @@
 ## Overview
 
-I have a lot of long-term goals... Overall, I want to make programming a whole lot more fun. But lets look at where I need help first.
+Overall, I want to make programming more fun. But lets look at where I need help first.
 
 
 ### Areas That I Need Help With
@@ -11,8 +11,9 @@ Areas that need improvement:
 
 * Linux compatibility
 * Windows compatibility
-* Documentation + examples
-* Making fun game-demos
+* Documentation + examples + fun game-demos
+* Improving the GUI to be more snazzy (SDF fonts would be nice)
+* Work on virtual machine.
 * Promotion! (main help needed here)
 * Sponsorship or even help towards gaining sponsorship
 * Help building something people can believe in
