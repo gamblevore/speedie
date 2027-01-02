@@ -2,13 +2,8 @@
 
 							/// Get perry ASMing ///
 
-* B |= !b // unnecessary BFLG
 * behaviour FrameStep / draw...  getting bad params
 
-*   function IsPale (|bool|)
-		|| x = .log2
-		// .log2 just becomes "whatever" was last in the buffer...!!! BSST, BFLG, MUL, anything.
-* setting vec3 (ShaderToy.constructor .cam) only writes 8 bytes
 
 * open/close var jumping around
 	* stepping also jumps scroll of stack to top
