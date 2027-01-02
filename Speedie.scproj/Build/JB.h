@@ -2191,7 +2191,8 @@ extern ASM SC__ASMType_WriteASM[5];
 #define kJB__TC_Vec4 ((uint)171)
 #define kJB__TC_Int ((uint)40)
 #define kJB__TC_UInt ((uint)104)
-#define kJB__TC_bool ((uint)256)
+#define kJB__TC_BoolBit ((uint)256)
+#define kJB__TC_bool ((uint)320)
 #define kJB__TC_Pointer ((uint)512)
 #define kJB__TC_u32 ((uint)104)
 #define kJB__TC_HFloat ((uint)152)
@@ -4357,8 +4358,6 @@ SCClass* SC_bool_TypeFloat(bool Self);
 
 
 // byte
-bool JB_byte_Failed2(uint /*byte*/ Self);
-
 bool JB_byte_In(uint /*byte*/ Self, uint /*byte*/ A, uint /*byte*/ B);
 
 bool JB_byte_IsHex(uint /*byte*/ Self);
@@ -11537,7 +11536,7 @@ inline bool SC_Reg_IsBig(ASMReg Self) {
 }
 
 inline bool SC_Reg_IsBool(ASMReg Self) {
-	return JB_TC_SyntaxIs(SC_Reg_xC2xB5Type(Self), kJB__TC_bool);
+	return JB_TC_SyntaxIs(SC_Reg_xC2xB5Type(Self), kJB__TC_BoolBit);
 }
 
 inline bool SC_Reg_IsFloat(ASMReg Self) {

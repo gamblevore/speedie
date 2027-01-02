@@ -15527,13 +15527,13 @@ int SC_UseCustomOperators(SCDecl* LC, SCDecl* RC, SCOperator* Comp, Message* Msg
 	}
 	int Extra = 0;
 	if (LN and RN) {
-		bool GotABool = ((kJB__TC_bool == LNT) or (kJB__TC_bool == RNT));
+		bool GotABool = ((kJB__TC_BoolBit & LNT) or (kJB__TC_BoolBit & RNT));
 		if (GotABool) {
 			if (SC_Opp_SyntaxIs(Comp, kSC__OpMode_Multiply)) {
-				if (LNT == kJB__TC_bool) {
+				if (JB_TC_SyntaxIs(LNT, kJB__TC_BoolBit)) {
 					SC_Decl_ConstZeroBoolCheck(LC, RC, MsgRel);
 				}
-				if (RNT == kJB__TC_bool) {
+				if (JB_TC_SyntaxIs(RNT, kJB__TC_BoolBit)) {
 					SC_Decl_ConstZeroBoolCheck(RC, LC, MsgRel);
 				}
 			}
@@ -15650,13 +15650,6 @@ SCClass* SC_bool_TypeFloat(bool Self) {
 	return ((SCClass*)JB_Ternary((Self), SC_TypeFloat64, SC_Typefloat));
 }
 
-
-bool JB_byte_Failed2(uint /*byte*/ Self) {
-	bool Rz = false;
-	//visible;
-	Rz = ((Self == ' ') or ((Self == '\n') or (Self == '\x0D')));
-	return Rz;
-}
 
 bool JB_byte_In(uint /*byte*/ Self, uint /*byte*/ A, uint /*byte*/ B) {
 	return ((uint)(Self - A)) <= ((uint)(B - A));
@@ -16654,13 +16647,11 @@ ASMReg SC_Reg_ExpectSameType(ASMReg Self, ASMReg Expected) {
 	if (JB_TC_IsFloat(Dt)) {
 		return Self;
 	}
-	if (JB_TC_SyntaxIs(Dt, kJB__TC_bool) and (!JB_TC_SyntaxIs(St, kJB__TC_bool))) {
+	if (JB_TC_SyntaxIs(Dt, kJB__TC_BoolBit) and (!JB_TC_SyntaxIs(St, kJB__TC_BoolBit))) {
 		return Self;
 	}
-	if (Dt) {
-		if (JB_TC_ByteCount(Dt) <= JB_TC_ByteCount(St)) {
-			Self = SC_Reg_xC2xB5TypeSet(Self, Dt);
-		}
+	if (Dt and (JB_TC_ByteCount(Dt) <= JB_TC_ByteCount(St))) {
+		Self = SC_Reg_xC2xB5TypeSet(Self, Dt);
 	}
 	return Self;
 }
@@ -16744,7 +16735,14 @@ bool SC_Reg_IsBitCorrect(ASMReg Self) {
 	}
 	FatASM* F = SC_Reg_FAT(Self);
 	if (F) {
-		return SC_FAT_IsRead(F);
+		if (SC_FAT_IsRead(F)) {
+			return true;
+		}
+		if (SC_FAT_OperatorIsa(F, kSC__ASM_BFLG)) {
+			if ((F->Prms[2] + ((uint)SC_Reg_BitCount(Self))) >= 64) {
+				return true;
+			}
+		}
 	}
 	return false;
 }
@@ -16846,7 +16844,7 @@ SCDecl* SC_Reg_PointerMulSub(ASMReg Self, Message* Exp, bool Swapped) {
 ASMParam SC_Reg_Prm(ASMReg Self) {
 	uint I = SC_Reg_FatIndex(Self) << 15;
 	int R = SC_Reg_Reg(Self);
-	int T = (SC_Reg_SyntaxIs(Self, kSC__Reg_Temp)) << 31;
+	uint T = (SC_Reg_SyntaxIs(Self, kSC__Reg_Temp)) << 31;
 	return R | (T | I);
 }
 
@@ -17767,12 +17765,12 @@ ASMReg SC_ASMType__TypeCast(Assembler* Self, Message* Exp, ASMReg Dest) {
 		return From;
 	}
 	uint OldType = SC_Reg_xC2xB5Type(From);
-	if (JB_TC_SyntaxIs(OldType, kJB__TC_bool)) {
+	if (JB_TC_SyntaxIs(OldType, kJB__TC_BoolBit)) {
 		From = SC_Reg_xC2xB5TypeSet(From, NewType);
 		return From;
 	}
-	if (JB_TC_SyntaxIs(NewType, kJB__TC_bool)) {
-		if ((JB_TC_SyntaxIs(OldType, kJB__TC_bool)) and ((!SC_Reg_SyntaxIs(Dest, kSC__Reg_Negate)))) {
+	if (JB_TC_SyntaxIs(NewType, kJB__TC_BoolBit)) {
+		if ((JB_TC_SyntaxIs(OldType, kJB__TC_BoolBit)) and ((!SC_Reg_SyntaxIs(Dest, kSC__Reg_Negate)))) {
 			return From;
 		}
 		return SC_Pac_Exists(Self, Exp, Dest, From);
@@ -17999,7 +17997,7 @@ DataTypeCode JB_TC_Basictype(uint /*DataTypeCode*/ Self) {
 }
 
 int JB_TC_BitCount(uint /*DataTypeCode*/ Self) {
-	if (JB_TC_SyntaxIs(Self, kJB__TC_bool)) {
+	if (JB_TC_SyntaxIs(Self, kJB__TC_BoolBit)) {
 		return 1;
 	}
 	return (JB_TC_VecCount(Self) << JB_TC_ByteShift(Self)) << 3;
@@ -18059,7 +18057,7 @@ int SC_TC_NumericCountBoolsToo(uint /*DataTypeCode*/ Self, SCDecl* D) {
 	if (JB_TC_SyntaxIs(Self, kJB__TC_Numeric)) {
 		return JB_TC_VecCount(Self);
 	}
-	if (Self & kJB__TC_bool) {
+	if (Self & kJB__TC_BoolBit) {
 		return 1;
 	}
 	if (SC__Mod_ConstantsLoadingOverride and (SC_Decl_SyntaxIs(D, kSC__SCDeclInfo_Const))) {
@@ -18073,7 +18071,7 @@ JB_String* JB_TC_Render(uint /*DataTypeCode*/ Self, FastString* Fs_in) {
 	//visible;
 	Self = (Self & kJB__TC_PossibleBits);
 	if (!JB_TC_SyntaxIs(Self, kJB__TC_Numeric)) {
-		if (JB_TC_SyntaxIs(Self, kJB__TC_bool)) {
+		if (JB_TC_SyntaxIs(Self, kJB__TC_BoolBit)) {
 			JB_FS_AppendString(Fs, JB_LUB[1602]);
 		}
 		 else if (JB_TC_SyntaxIs(Self, kJB__TC_Pointer)) {
@@ -18209,6 +18207,7 @@ Dictionary* JB_TC__Types() {
 	(JB_Dict_ValueSet(T_, JB_LUB[2266], JB_Wrap_ConstructorInt(nil, kJB__TC_Vec4)));
 	(JB_Dict_ValueSet(T_, JB_LUB[1864], JB_Wrap_ConstructorInt(nil, kJB__TC_Int)));
 	(JB_Dict_ValueSet(T_, JB_LUB[2238], JB_Wrap_ConstructorInt(nil, kJB__TC_UInt)));
+	(JB_Dict_ValueSet(T_, JB_LUB[1114], JB_Wrap_ConstructorInt(nil, kJB__TC_BoolBit)));
 	(JB_Dict_ValueSet(T_, JB_LUB[1602], JB_Wrap_ConstructorInt(nil, kJB__TC_bool)));
 	(JB_Dict_ValueSet(T_, JB_LUB[2049], JB_Wrap_ConstructorInt(nil, kJB__TC_Pointer)));
 	(JB_Dict_ValueSet(T_, JB_LUB[2232], JB_Wrap_ConstructorInt(nil, kJB__TC_u32)));
@@ -25981,10 +25980,14 @@ FatASM* SC_Pac_ReadOrWriteSub(Assembler* Self, ASMReg Dest, Message* Exp, ASMReg
 	FatASM* Rz = nil;
 	Dest = SC_Reg_SyntaxIsSet(Dest, kSC__Reg_AddrRequest, (!true));
 	uint T = SC_Reg_xC2xB5Type(Dest);
-	int Byte_shift = JB_Int_Log2(JB_TC_ByteCount(T));
-	if (((uint)Byte_shift) > 4) {
+	uint Byte_shift = JB_TC_ByteCount(T);
+	if (Byte_shift == 12) {
+		Byte_shift = 16;
+	}
+	Byte_shift = JB_uint_Log2(Byte_shift);
+	if (Byte_shift > 4) {
 		if (true) {
-			JB_Msg_Fail(Exp, JB_LUB[1114]);
+			JB_Msg_Fail(Exp, kJB__Rec_InternalError);
 		}
 		Byte_shift = 0;
 	}
@@ -29881,7 +29884,7 @@ void SC_Cpp__WriteConst(SCDecl* D, FastStringCpp* T) {
 		JB_FS_AppendByte(T, '(');
 		uint Ti = D->Type->TypeInfo;
 		int Ty = JB_TC_ByteCount(Ti);
-		if ((Ty < 4) and ((!JB_TC_SyntaxIs(Ti, kJB__TC_bool)))) {
+		if ((Ty < 4) and ((!JB_TC_SyntaxIs(Ti, kJB__TC_BoolBit)))) {
 			if (!JB_TC_IsSigned(Ti)) {
 				JB_FS_AppendByte2(T, 'u');
 			}
@@ -30099,7 +30102,7 @@ void SC_Cpp__WriteTypeWithClassFastStringCppBool(SCClass* C, FastStringCpp* Fs, 
 
 void SC_Cpp__WriteTypeWithDeclFS(SCDecl* D, FastString* T) {
 	SCClass* C = D->Type;
-	int Ptrs = SC_Class_IsObject(C) + D->PointerCount;
+	uint Ptrs = SC_Class_IsObject(C) + D->PointerCount;
 	if (SC__Cpp_WriteAPI) {
 		JB_FS_AppendString(T, SC_Class_APIStructName(C));
 	}
@@ -30154,7 +30157,7 @@ JB_String* JB_Wrap_Render(DTWrap* Self, FastString* Fs_in) {
 	}
 	 else {
 		int64 V = Self->PrivValue;
-		if (K == kJB__TC_bool) {
+		if (K & kJB__TC_BoolBit) {
 			JB_bool_Append(((bool)V), Fs);
 		}
 		 else if (!JB_TC_SyntaxIs(K, kJB__TC_Numeric)) {
@@ -38878,7 +38881,7 @@ bool SC_Msg_ExpectInt(Message* Self, SCDecl* Type) {
 		JB_Msg_Fail(Self, JB_LUB[659]);
 		return nil;
 	}
-	if (!(JB_TC_IsInt(Ty) and ((!JB_TC_SyntaxIs(Ty, kJB__TC_bool))))) {
+	if (!(JB_TC_IsInt(Ty) and ((!JB_TC_SyntaxIs(Ty, kJB__TC_BoolBit))))) {
 		JB_Msg_Fail(Self, JB_LUB[785]);
 		return nil;
 	}
@@ -44910,7 +44913,7 @@ bool SC_Msg_TypeCastDoesNothing(Message* Self) {
 	if (JB_TC_IsFloat(Output) != JB_TC_IsFloat(Input)) {
 		return nil;
 	}
-	if ((JB_TC_SyntaxIs(Output, kJB__TC_bool)) == (JB_TC_SyntaxIs(Input, kJB__TC_bool))) {
+	if ((JB_TC_SyntaxIs(Output, kJB__TC_BoolBit)) == (JB_TC_SyntaxIs(Input, kJB__TC_BoolBit))) {
 		return JB_TC_ByteCount(Input) == JB_TC_ByteCount(Output);
 	}
 	return false;
@@ -47342,7 +47345,7 @@ bool SC_Decl_IntsOnly(SCDecl* Self, Message* Exp) {
 	if (SC_Decl_IsNormalNumber(Self) and JB_TC_IsInt(T)) {
 		return true;
 	}
-	if (!(JB_TC_SyntaxIs(T, kJB__TC_Numeric) or JB_TC_SyntaxIs(T, kJB__TC_bool))) {
+	if (!(JB_TC_SyntaxIs(T, kJB__TC_Numeric) or JB_TC_SyntaxIs(T, kJB__TC_BoolBit))) {
 		JB_Msg_Fail(Exp, JB_LUB[669]);
 		return nil;
 	}
@@ -47945,7 +47948,7 @@ int SC_Decl_NumericCountWithBools(SCDecl* Self) {
 	if (SC_Decl_IsCArray(Self)) {
 		return SC_Decl_NumericCountWithBools(Self->Internal);
 	}
-	if (SC_Decl_xC2xB5Type(Self) & kJB__TC_bool) {
+	if (SC_Decl_xC2xB5Type(Self) & kJB__TC_BoolBit) {
 		return 1;
 	}
 	return JB_TC_VecCount(Self->Type->TypeInfo);
@@ -48388,7 +48391,7 @@ byte SC_Decl_Trin(SCDecl* Self) {
 	uint Ty = SC_Decl_TypeInfo(Self);
 	bool ReturnVec = JB_TC_NumericCount(Ty) > 1;
 	Rz = ((byte)JB_Ternary((ReturnVec), 'v', 'f'));
-	if (JB_TC_SyntaxIs(Ty, kJB__TC_bool)) {
+	if (JB_TC_SyntaxIs(Ty, kJB__TC_BoolBit)) {
 		Rz = 'u';
 	}
 	return Rz;
@@ -62076,4 +62079,4 @@ SortComparison SC_Mod__Sorter(SCModule* Self, SCModule* B) {
 
 }
 
-// 1074562369070451727 -3304953595516366645
+// -8535514916162761524 -2500140161164373565

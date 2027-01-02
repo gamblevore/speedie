@@ -1111,7 +1111,7 @@
 "Object default must be real (non-nil)"
 "Object just evaporates here. (Into the clouds)"
 "Object property was read before set"
-"Object to large to access"
+"boolbit"
 "Object too large memory-copy requested. Copy this manually."
 "Only applies to structs or objects"
 "Only library funcs can use this. Use `opt inline` if you want to optimise without affecting linking."

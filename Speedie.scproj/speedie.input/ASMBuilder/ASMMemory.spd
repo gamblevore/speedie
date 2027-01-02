@@ -87,7 +87,7 @@ function ReadOrWriteSub (|ASMReg| Dest, |message| Exp, |asmreg| Base, |asmreg| V
 	
 	|| pinc = .MemOpt(base, index, byte_shift)
 	if (!pinc) and (dest isnt set) and (Byte_Shift == 3) and (!varadd.reg) and (base is temp)
-		// this might be done better as a post-optimisation. SIGH.
+		// This might be done better as a post-optimisation. SIGH.
 		// For now... we have to be very conservative. Or we add extra instructions.
 		// this case is the issue:    inlinedfunc(mod.var) --> v = x[], v++, x[] = v
 		// so the test  (base is temp)  solves that, but loses potential opts
@@ -107,7 +107,7 @@ function ReadOrWriteSub (|ASMReg| Dest, |message| Exp, |asmreg| Base, |asmreg| V
 				if !DestFat.regonly(2) and !DestFat.prms[3]
 					|| input = destfat.prms[1]
 					rz.prms[0] = input
-					destfat.prms[1] = 0 // stop nop going mad.
+					destfat.prms[1] = 0				// stop nop going mad.
 					.nop(destfat)
 					destfat = nil
 			
@@ -120,10 +120,10 @@ function ReadOrWriteSub (|ASMReg| Dest, |message| Exp, |asmreg| Base, |asmreg| V
 	
 	
 	rz._op = op
-	if pinc				// || y = (x++)[]
+	if pinc						// || y = (x++)[]
 		rz.incr
-		rz.Dest(1, base, self) // base is being written to, but it is still an input
-	if rz is const		// what
+		rz.Dest(1, base, self)	// base is being written to, but it is still an input
+	if rz is const				// what
 
 
 function MemOpt (|$asmreg| base, |$int| index, |int| bytes, |int|)
