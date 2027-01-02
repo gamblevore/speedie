@@ -9,6 +9,7 @@ main (|int| amount)
 		app.say "$amount ??"
 		app.say("thats too many bananas")
 		return 0
+	
 	if amount <= 0
 		app.say("you don't like bananas?")
 		return 0
