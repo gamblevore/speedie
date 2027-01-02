@@ -227,12 +227,12 @@ function TypeCast (fn_asm)
 		return from
 
 	|| OldType = from.µtype
-	if oldtype is bool // bools are normally considered bitcorrect. it would be impossible to do jbor otherwise.
+	if oldtype is BoolBit // bools are normally considered bitcorrect. it would be impossible to do jbor otherwise.
 		from.µtype = newtype
 		return from
 
-	if NewType is bool
-		if (OldType is bool) and (dest isnt negate)				// x = true|bool| // why?
+	if NewType is BoolBit
+		if (OldType is BoolBit) and (dest isnt negate)				// x = true|bool| // why?
 			return from
 		return .exists(exp, dest, from)
 
@@ -1006,7 +1006,7 @@ function Message.TypeCastDoesNothing (|bool|)
 	|| Input = .first!.ASMDecl.typeonly
 	require  Output.VecCount == Input.VecCount			// Vectors
 	require  Output.IsFloat  == Input.isfloat			// Floatness
-	if (Output is bool) == (Input is bool)				// Boolness
+	if (Output is BoolBit) == (Input is BoolBit)		// Boolness
 		return Input.ByteCount == Output.ByteCount
 
 

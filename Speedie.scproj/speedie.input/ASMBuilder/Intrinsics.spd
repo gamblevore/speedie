@@ -44,7 +44,7 @@ module Intrinsics
 		|| Ty = .TypeInfo
 		|| ReturnVec = Ty.NumericCount > 1
 		rz = (ReturnVec)('v', 'f')
-		if ty is bool
+		if ty is BoolBit
 			rz = 'u' // isnan
 	
 	

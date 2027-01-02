@@ -366,7 +366,7 @@ function datatypecode.NumericCountBoolsToo (|scdecl| D, |int|)
 	opt norefcounts
 	if Self is numeric
 		return .VecCount
-	if self & bool
+	if self & BoolBit
 		return 1
 	if scmodule.ConstantsLoadingOverride and (d is const)
 		return .VecCount
@@ -377,7 +377,7 @@ function scdecl.NumericCountWithBools (|int|)
 		return 1
 	if .iscarray
 		return .internal!.NumericCountWithBools
-	if .µtype & datatypecode.bool
+	if .µtype & datatypecode.BoolBit
 		return 1
 	return .Type.TypeInfo.VecCount
 		

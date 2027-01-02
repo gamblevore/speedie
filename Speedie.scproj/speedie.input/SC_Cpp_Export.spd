@@ -1179,7 +1179,8 @@ extern "C" JB_StringC** JB_Str__FindGlobals(const char** src, uint64* Hash) {
 	function scdecl.NeedsCppCarrayFix (|bool|)
 		opt norefcounts
 		return .PointerCount and .Internal!.IsCarray
-		
+	
+	
 	function C_RenderBrel (fpMsgExportCpp)
 		opt norefcounts
 		if .name == "&" // address
@@ -1202,7 +1203,7 @@ extern "C" JB_StringC** JB_Str__FindGlobals(const char** src, uint64* Hash) {
 			t <~ "("
 			|| ti = d.Type.TypeInfo
 			|| ty = ti.ByteCount
-			if (ty < 4) and (ti isnt bool)
+			if (ty < 4) and (ti isnt BoolBit)
 				// byte consts don't work so well on linux... So this is a work around
 				// just stick to int/uint
 				if !ti.IsSigned

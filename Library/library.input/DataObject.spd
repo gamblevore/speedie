@@ -64,7 +64,7 @@ class DataObject
 			fs <~ .privvalue.AsFloat
 		  else
 			|| v = .PrivValue
-			if k == datatypecode.bool	
+			if k & datatypecode.BoolBit
 				v|bool|.render(fs)
 			  elseif k isnt numeric // oop
 				fs <~ "0x"

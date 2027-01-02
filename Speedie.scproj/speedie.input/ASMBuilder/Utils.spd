@@ -64,7 +64,7 @@ function asmreg.ExpectSameType (|Asmreg| Expected, |asmreg|)
 				expected.debugprint
 				.debugprint
 				debugger
-		if dt isnt floating and st is bool			// allow
+		if dt isnt floating and st is BoolBit			// allow
 			0
 		  else
 			if (dt is Floating != st Is Floating)
@@ -76,12 +76,11 @@ function asmreg.ExpectSameType (|Asmreg| Expected, |asmreg|)
 		return self									// can't change anything about it...
 
 													// returning more bits seems safe
-	if dt is bool and st isnt bool
+	if dt is BoolBit and st isnt BoolBit
 		return self									// |bool| x = a & b
 
-	if dt
-		if (dt.bytecount <= st.bytecount)
-			.µtype = dt								// correct sign/whatever
+	if dt and (dt.bytecount <= st.bytecount)
+		.µtype = dt									// correct sign/whatever
 	return self
 
 

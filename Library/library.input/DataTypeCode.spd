@@ -21,15 +21,16 @@ datatype DataTypeCode (uint16)
 		iVec4	= 3 + 32 + 0  + 0	+ 8
 		Float16 = 0 + 16 + 0  + 128 + 8
 		Float	= 0 + 32 + 0  + 128 + 8
-		Double  = 0 + 48 + 0  + 128 + 8
+		Double	= 0 + 48 + 0  + 128 + 8
 		Vec2	= 1 + 32 + 0  + 128 + 8
 		Vec3	= 2 + 32 + 0  + 128 + 8		// vec3 sucks kinda
 		Vec4	= 3 + 32 + 0  + 128 + 8
 		Int		= 0 + 32 + 0  + 0	+ 8
 		UInt	= 0 + 32 + 64 + 0	+ 8
-		bool	= 256 //+ 64 // surely this needs to be unsigned?
+		BoolBit	= 256
+		bool	= 256 + 64 // surely this needs to be unsigned?
 		Pointer = 512
-		u32	 = uint
+		u32		= uint
 
 		HFloat = Float16
 		s64	 = int64
@@ -63,7 +64,7 @@ datatype DataTypeCode (uint16)
 		opt norefcounts
 		self = self&PossibleBits
 		if self isnt numeric
-			if self is bool
+			if self is BoolBit
 				fs <~ "bool"
 			  elseif self is Pointer
 				fs <~ "pointer"
@@ -99,21 +100,21 @@ datatype DataTypeCode (uint16)
 	// Can replace datatype code with this, eventually.
 	// this makes more sense, with the bitcount.
 	libinternal DebugCode (|uint|)
-		if self is bool
-			return 64			// bools are unsigned
+		if self is BoolBit
+			return 64					// bools are unsigned
 		
 		rz = self|int|&48
 		if rz == 48
 			rz = 64
 		if rz == 0
 			rz = 8
-		rz = rz.log2			// 1,2,4	// bits
-		rz |= (self&3)<<3		// 8,16		// vector
-		rz |= (self&128)>>2		// 32		// float
-		rz |= (self&64) 		// 64		// unsigned
-		rz |= (self&pointer)>>2 // 128		// pointer		
+		rz = rz.log2					// 1,2,4	// bits
+		rz |= (self&3)<<3				// 8,16		// vector
+		rz |= (self&128)>>2				// 32		// float
+		rz |= (self&64) 				// 64		// unsigned
+		rz |= (self&pointer)>>2 		// 128		// pointer		
 		
-	inline Basictype (|DataTypeCode|) // compares floatness, vector-size, and "IsNumericness"
+	inline Basictype (|DataTypeCode|)	// compares floatness, vector-size, and "IsNumericness"
 		return self & (128 + 8 + 3)		// ignores bit-size and signedness.
 		
 	syntax is (|datatypecode| M, |bool|)
@@ -166,7 +167,7 @@ datatype DataTypeCode (uint16)
 	function BitCount (|int|)
 		// not sure I actually WANT VecCount for most things?
 		// we don't have boolvecs anyhow :)
-		if self is bool
+		if self is BoolBit
 			return 1
 		return (.VecCount << .ByteShift) << 3
 

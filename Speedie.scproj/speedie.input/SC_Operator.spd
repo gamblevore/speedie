@@ -484,11 +484,11 @@ function UseCustomOperators (|SCDecl| LC, |SCDecl| RC, |SCOperator| Comp, |messa
 	
 	|| extra = 0
 	if LN and RN
-		|| GotABool = (DataTypeCode.bool == lnt or rnt)
+		|| GotABool = (DataTypeCode.BoolBit & lnt or rnt)
 			if (comp is Multiply)
-				if lnt == DataTypeCode.bool
+				if lnt is BoolBit
 					lc.ConstZeroBoolCheck(rc, msgrel)
-				if rnt == DataTypeCode.bool
+				if rnt is BoolBit
 					rc.ConstZeroBoolCheck(lc, msgrel)
 			
 		if lnt != rnt

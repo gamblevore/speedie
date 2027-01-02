@@ -213,7 +213,11 @@ datatype ASMReg (uint64)
 		if .reg == 0 // what?
 			return true
 		|| f = .fat
-			return f.IsRead
+			if f.IsRead
+				return true
+			if f isa asm.bflg
+				if f.prms[2] + .bitcount|uint|  >=  64
+					return true // does this ever happen?
 		
 	function Signed (|bool|)
 		return self|DataTypeCode|.issigned
@@ -230,7 +234,7 @@ datatype ASMReg (uint64)
 	
 	function IsBool (|bool|)
 		opt inline
-		return .µType is bool
+		return .µType is BoolBit
 	
 	function µType (|DataTypeCode|)
 		opt inline
