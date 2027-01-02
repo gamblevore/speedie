@@ -39,9 +39,9 @@ class FPSView (GuiControl)
 
 
 class ShaderToy (window)
-	|vec3|			cam
-	|float|			Time
-	|ShaderToyFunc|	Shader
+	|vec3|				Cam
+	|float|				Time
+	|ShaderToyFunc|		Shader
 	linkage: cpp_Part Toy
 
 	constructor (|ShaderToyFunc| fn)
