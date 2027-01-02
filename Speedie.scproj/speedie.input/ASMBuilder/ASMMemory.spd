@@ -67,10 +67,14 @@ function ReadOrWriteSub (|ASMReg| Dest, |message| Exp, |asmreg| Base, |asmreg| V
 	target debug
 		|| readtrap = ++asmtrapper
 		if readtrap == -1
+
 	|| T = dest.µtype
-	|| byte_shift = t.ByteCount.log2	
-	if  (byte_shift|uint| > 4)
-		error (exp, "Object to large to access")				// can we do struct-mem-copy?
+	|uint| byte_shift = t.ByteCount
+	if byte_shift == 12: byte_shift = 16
+	byte_shift = byte_shift.log2
+	
+	if  byte_shift > 4
+		error (exp, ErrorReceiver.InternalError)
 		byte_shift = 0
 	
 	index++
