@@ -35,9 +35,13 @@ datatype Codepoint (int)
 	function LowerCase (|codepoint|)
 		return self ||| (.IsUpper*32)
 	function IsWhite (|bool|)
-//		|uint64| x = 1|uint64|<<.log2
-//		return (x&4_294_977_024|uint64|) != 0
-		return self == ' ' or '\n' or '\r' or '\t'
+		|| x = (self-9)|uint|
+		|| White = x <= 1
+		if x == 4
+			White = true
+		if x == 23
+			White = true
+		return White
 	inline In (|int| a, |int| b, |bool|)
 		return  (self - a)|uint| <= (b-a)|uint|
 	syntax cast (|string|)
