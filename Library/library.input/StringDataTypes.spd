@@ -46,10 +46,10 @@ datatype byte
 		return self == b
 		
 	inline IsLetter (|bool|)
-		return self|codepoint|.isletter
+		return self|codepoint|.IsLetter
 	inline IsAlphaNum (|bool|)
-		return self|codepoint|.isalphanum
-	inline IsWhite (|bool|) // 8388627
+		return self|codepoint|.IsAlphaNum
+	inline IsWhite (|bool|)
 		|| x = (self-9)|uint|
 		|| White = x <= 1
 		if x == 4
@@ -65,17 +65,13 @@ datatype byte
 	inline In (|byte| a, |byte| b, |bool|)
 		return (self - a)|uint| <= (b-a)|uint|
 	
+
 	iterator
 		|| i = 0
 		while i < self
 			yield i
 			++i
 	
-										///// Tests /////
- // Missing a jbor?
-	inline Failed2 (|bool|)
-		visible
-		rz = self == ' ' or '\n' or '\r'
 
 
 
